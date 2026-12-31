@@ -17,7 +17,10 @@ ran more moved to functions of its own:
   such as the owner's. `openAnyRepo()` no longer asks again when Git refuses a bare repository
   under that setting; `openAnyRepoEx()` keeps that retry. `openRepo()` does not ask again either:
   it throws `NonZeroExit` with Git's `cannot use bare repository` line (before, a bare repository
-  gave `NotWorktreeRepo`).
+  gave `NotWorktreeRepo`). `probeBare` defaulted to `true`, so a call that did not pass it also
+  retried: an `openAnyRepo()` of a bare repository under `safe.bareRepository=explicit` now fails
+  without a type error. The message of that refusal names `openBareRepo()` and `openAnyRepoEx()`
+  (`openBareRepo()` for `openRepo()`).
 - A rooted path that is a file fails with the same `Not a git repository: <path> (cannot change to
   '<path>': Not a directory)` message, found with the file system adapter instead of a second
   Git process; the error no longer carries that process's `exitCode` and `stderr`. The adapter

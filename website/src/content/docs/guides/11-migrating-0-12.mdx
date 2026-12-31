@@ -237,6 +237,12 @@ each. What used to run several moved to functions of its own:
   repository under that setting: it throws, and `openAnyRepoEx()` keeps the old retry.
   `openRepo()` does not ask again either: it throws `NonZeroExit` with Git's
   `cannot use bare repository` line (before, a bare repository gave `NotWorktreeRepo`).
+  `probeBare` defaulted to `true`, so the three functions retried even where `probeBare` was not
+  written: code that opens a bare repository with `openAnyRepo()` under
+  `safe.bareRepository=explicit` (set in the user's or system configuration, or through `env`)
+  relied on it without saying so. Such a call now fails, with no type error; its message names
+  `openBareRepo()` and `openAnyRepoEx()` (`openRepo()`'s names `openBareRepo()`). Use
+  `openBareRepo()` when the path is known to be bare, otherwise `openAnyRepoEx()`.
 - A rooted path that is a file now fails with the same `Not a git repository: <path> (cannot change
   to '<path>': Not a directory)` message without a second Git process; the error no longer carries
   that process's `exitCode` and `stderr`.

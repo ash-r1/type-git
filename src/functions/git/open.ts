@@ -913,6 +913,16 @@ function toCliRunnerOptions(
 const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
 
 /**
+ * What the message of a refusal under `safe.bareRepository=explicit` adds, by open function. Git
+ * 2.38 to 2.44 refuse `<worktree>/.git` with the same line, so it says "if".
+ */
+const BARE_REFUSAL_HINT: Partial<Record<OpenFunctionName, string>> = {
+  openRepo: '; if this is a bare repository, open it with openBareRepo',
+  openAnyRepo:
+    '; if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all',
+};
+
+/**
  * Open an existing worktree repository
  *
  * This is the most common use case. Throws GitError if the repository is bare.
@@ -926,8 +936,8 @@ const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
  * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
  *   `path` is not a repository, including when it does not exist, or if Git refuses to use it
  *   from inside, for example for its owner (`detected dubious ownership`) or under
- *   `safe.bareRepository=explicit` (`cannot use bare repository`; Git 2.38 to 2.44 also say so
- *   for `<worktree>/.git`)
+ *   `safe.bareRepository=explicit` (`cannot use bare repository`, and the message names
+ *   `openBareRepo`; Git 2.38 to 2.44 also say so for `<worktree>/.git`)
  * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
  *   `openUntrustedRepo` for an untrusted repository
  */
@@ -1006,7 +1016,7 @@ export async function openBareRepo(
  * @returns WorktreeRepo or BareRepo depending on repository type
  * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) on the same
  *   conditions as {@link openRepo}, and for a bare repository refused under
- *   `safe.bareRepository=explicit`
+ *   `safe.bareRepository=explicit`, whose message names `openBareRepo` and `openAnyRepoEx`
  * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
  *   `openUntrustedAnyRepo` for an untrusted repository
  *
@@ -1154,7 +1164,18 @@ export async function openRepository(
         throw notARepository(path, worktreeArgv, result, undefined, undefined, firstConfigArgv);
       }
       if (!mode.retryBare) {
-        throw notARepository(path, worktreeArgv, result, undefined, undefined, firstConfigArgv);
+        const error = notARepository(
+          path,
+          worktreeArgv,
+          result,
+          undefined,
+          undefined,
+          firstConfigArgv,
+        );
+        // Named in the message, so a caller of openAnyRepo, which retried by default before 0.12,
+        // finds the functions that open such a repository without another Git process here.
+        error.message += BARE_REFUSAL_HINT[fn] ?? '';
+        throw error;
       }
       // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
       // without it, and only its success lets the `--git-dir` probe run.

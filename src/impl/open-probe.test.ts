@@ -75,12 +75,15 @@ describe('open probe failures', () => {
 
     await expect(tg.openRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
-      message: expect.stringContaining("safe.bareRepository is 'explicit'"),
+      message:
+        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo",
       context: { gitDir: '/srv/repo', exitCode: 128, stderr: BARE_REFUSAL },
     });
+    // openAnyRepo retried by default before 0.12, so its message names the functions that open it.
     await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
-      message: expect.stringContaining("safe.bareRepository is 'explicit'"),
+      message:
+        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all",
     });
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(2);
   });
