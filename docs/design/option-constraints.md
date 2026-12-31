@@ -35,7 +35,8 @@ entry points validate typed options through `violationsWith(checkTypedScalar, ..
 - `forbid`: a particular conjunction cannot hold.
 - `unsupported`: these fields cannot be supplied through this typed API.
 - `value`: a supplied value must belong to a finite set.
-- `integer`: runtime validation of safe integer representation.
+- `integer`: runtime validation of an integer; the light rules also bound it to the range of a C
+  `int` (`max`), which every Git build reads alike.
 - `range`: a Git-enforced lower bound, checked at runtime.
 
 Predicates distinguish empty/nonempty operands, blank/nonblank filters, positive numeric or parsed Git LFS byte quantities, an inactive value, an active value (neither omitted nor `false`), a present
@@ -166,7 +167,9 @@ The inventory is the explicit list. Current categories are:
 - Numeric representation: typed counts use safe integers rather than allowing
   JavaScript NaN, infinity, fractional truncation, or imprecise integers. Negative counts are passed through where Git accepts them (for example log
   limits, skip, and abbreviation lengths). Git-enforced lower bounds are separate
-  `git` rules; the safe-integer representation is the wrapper exception.
+  `git` rules; the safe-integer representation is the wrapper exception. The light rules also
+  refuse a value outside the range of a C `int`, which Git builds read differently (a 64-bit
+  `long` keeps the low 32 bits, a 32-bit one saturates).
 
 - Names Git only warns about: an `init` initial branch whose `refs/heads/<name>` is not a
   valid refname is refused even though Git, when it reinitializes an existing repository,

@@ -69,7 +69,7 @@ export async function init(
   const shared = opts?.shared;
   if (typeof shared === 'number' && (shared < -(2 ** 31) || shared > 2 ** 31 - 1)) {
     throw new GitArgumentError(
-      `init: shared must be from -0o20000000000 to 0o17777777777; Git builds read 0o${shared.toString(8)} differently.`,
+      `init: shared must be from -0o20000000000 to 0o17777777777; Git builds read ${shared < 0 ? '-' : ''}0o${Math.abs(shared).toString(8)} differently.`,
     );
   }
   if (path === '') {

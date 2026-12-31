@@ -1756,9 +1756,18 @@ describe('convenience filter validation failure guard', () => {
         runner.validateFilterOptions({ type: 'global' }, 'clone', { filter }),
         filter,
       ).rejects.toThrow(
-        /supported Git filter grammar\. Some Git builds accept this value, but one with a 32-bit C long/,
+        /supported Git filter grammar\. Git builds with a 64-bit C long accept this value, but one with a 32-bit C long/,
       );
     }
+    await expect(
+      runner.validateFetchOptions({ type: 'global' }, { filter: 'blob:limit=4g' }),
+    ).rejects.toThrow('[fetch.filter-grammar]');
+    await expect(
+      runner.validateFilterOptions({ type: 'global' }, 'submoduleUpdate', {
+        filter: 'tree:4294967296',
+        init: true,
+      }),
+    ).rejects.toThrow('a 32-bit C long');
     await expect(
       runner.validateFilterOptions({ type: 'global' }, 'clone', { filter: 'blob:limit=3g' }),
     ).resolves.toBeUndefined();

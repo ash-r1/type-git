@@ -1462,7 +1462,13 @@
       "filter": [
         "undefined",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"invalid\"",
+        "\"blob:none\"",
+        "\"auto\"",
+        "\"tree:0\"",
+        "\"tree:-1\"",
+        "\"combine:+\""
       ],
       "showForcedUpdates": [
         "undefined",
@@ -1500,10 +1506,11 @@
         "true"
       ]
     },
-    "total": "24793904265554659737600",
-    "accepted": "15035795376817824000",
-    "nodes": 308,
+    "total": "74381712796663979212800",
+    "accepted": "24542298260225222400",
+    "nodes": 344,
     "isolatedRuleWitnesses": {
+      "fetch.filter-grammar": "{\"filter\":\"\"}",
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
       "fetch.deepen-unshallow": "{\"deepen\":1,\"unshallow\":true}",

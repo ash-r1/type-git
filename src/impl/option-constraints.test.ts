@@ -214,6 +214,23 @@ describe('option constraints against independent Git executions', () => {
     for (const [id, call] of refused) {
       await expect(call(), id).rejects.toThrow(`[${id}]`);
     }
+    // Checked in the functions themselves, with the same range.
+    const checked: [string, () => Promise<unknown>][] = [
+      ['tagList: lines', () => tg.tagList(repo, { lines: 4294967297 })],
+      ['merge: log', () => tg.merge(repo, 'HEAD', { log: 2147483648 })],
+      ['pull: log', () => tg.pull(repo, { remote: 'origin', log: 4294967297 })],
+      ['submoduleSummary: limit', () => tg.submoduleSummary(repo, { limit: 4294967297 })],
+      ['revParse: short', () => tg.revParse(repo, 'HEAD', { short: 2 ** 32 + 40 })],
+      ['lfsMigrateInfo: top', () => tg.lfsMigrateInfo(repo, { top: 2 ** 32 + 1 })],
+    ];
+    for (const [prefix, call] of checked) {
+      await expect(call(), prefix).rejects.toThrow(`${prefix} must be an integer from -2147483648`);
+    }
+    await expect(tg.fetch(repo, { remote: 'origin', filter: 'blob:limit=4g' })).rejects.toThrow(
+      '[fetch.filter-grammar]',
+    );
+    // The bounds themselves pass the check (Git may still refuse them).
+    expect(await tg.revParse(repo, 'HEAD', { short: 2147483647 })).toMatch(/^[0-9a-f]{40,64}$/);
     expect((await tg.log(repo, { maxCount: 2147483647 })).length).toBeGreaterThan(0);
   });
 

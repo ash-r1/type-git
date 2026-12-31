@@ -1242,41 +1242,21 @@ export class CliRunner {
               checkOptions(name, options, { ...profile, unsignedChar: false });
             }
           } catch (error) {
-            // The first profile is a common 64-bit build; a value it accepts that another build
-            // refuses is refused here with the reason, since the light API does not probe Git.
-            if (
-              !(error instanceof GitArgumentError) ||
-              (depthAtoiBits === 64 && longBits === 64 && !negativeMagnitudes)
-            ) {
+            // A value a 64-bit `long` accepts (a size of 4 GiB or more) but a 32-bit one cannot
+            // hold is refused with that reason, since the light API does not probe Git. The other
+            // profiles only accept more than the first one, and the int range of depth and
+            // mainline is checked by their rules.
+            if (!(error instanceof GitArgumentError) || longBits === 64) {
               throw error;
             }
-            const build =
-              longBits === 32
-                ? 'a 32-bit C long (as on Windows)'
-                : negativeMagnitudes
-                  ? 'a build that reads a negative size such as -0 as a size'
-                  : 'a saturating 32-bit atoi for --depth';
             throw new GitArgumentError(
-              `${error.message} Some Git builds accept this value, but one with ${build} ` +
-                'refuses it or reads it differently, so type-git refuses it on every build; ' +
-                'pass it with raw() or type-git/strict, which probe the build.',
+              `${error.message} Git builds with a 64-bit C long accept this value, but one with ` +
+                'a 32-bit C long (as on Windows) refuses it, so type-git refuses it on every ' +
+                'build; pass it with raw() or type-git/strict, which probe the build.',
             );
           }
         }
       }
-    }
-    // A number valid on every build can still be read differently: a 64-bit `long` narrows
-    // 4294967297 to 1 where a 32-bit one saturates it, so only the range every build reads as
-    // written is accepted.
-    const key = name === 'cherryPick' || name === 'revert' ? 'mainline' : 'depth';
-    const value = (options as Record<string, unknown> | undefined)?.[key];
-    if (
-      typeof value === 'number' &&
-      !(Number.isInteger(value) && value >= 1 && value <= 2147483647)
-    ) {
-      throw new GitArgumentError(
-        `${name}: ${key} must be an integer from 1 to 2147483647; Git builds read ${value} differently`,
-      );
     }
   }
 

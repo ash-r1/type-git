@@ -52,7 +52,8 @@ export const lfsLocksConstraints = [
     min: -2147483648,
     max: 2147483647,
     origin: 'type-git',
-    reason: 'Numeric CLI options use safe integers to prevent truncation and precision loss.',
+    reason:
+      'Numeric options use integers from -2147483648 to 2147483647: git-lfs reads them into a Go int, which is 32 bits on some builds.',
     source: contract,
   },
   {

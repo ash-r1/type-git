@@ -8,6 +8,7 @@ import {
 import { validateOptions } from '../core/option-rules.js';
 import type { MergeControlOpts, MergeOpts, MergeOutput, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { checkedCInt } from '../internal/c-int.js';
 import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import { lfsModeEnv, repoStateOf, withoutCallEnv } from '../internal/repo-state.js';
 
@@ -171,7 +172,7 @@ export async function merge(
     } else if (opts.log === true) {
       args.push('--log');
     } else if (typeof opts.log === 'number') {
-      args.push(`--log=${opts.log}`);
+      args.push(`--log=${checkedCInt('merge', 'log', opts.log)}`);
     }
   }
 

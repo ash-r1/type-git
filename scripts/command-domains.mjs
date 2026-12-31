@@ -93,7 +93,7 @@ export function commandDomains(spec, referencedKeys) {
     // Integer parser objects nested in scalar rules carry no key or min; only rules bound to a key
     // and a lower bound contribute boundary values.
     if ((value.kind === 'range' || value.kind === 'integer') && value.key && value.min !== undefined) for (const number of [value.min - 1, value.min, value.min + 1]) add(value.key, number);
-    if (value.kind === 'range' && value.key && value.max !== undefined) for (const number of [value.max - 1, value.max, value.max + 1]) add(value.key, number);
+    if ((value.kind === 'range' || value.kind === 'integer') && value.key && value.max !== undefined) for (const number of [value.max - 1, value.max, value.max + 1]) add(value.key, number);
     if (value.kind === 'arity') for (const size of [0, value.min, Math.max(0, value.min - 1), (value.max ?? value.min) + 1]) add(value.key, Array(size).fill('value'));
     for (const child of Object.values(value)) visit(child);
   }
