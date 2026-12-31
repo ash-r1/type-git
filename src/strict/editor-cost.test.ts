@@ -119,6 +119,8 @@ describe('strict command() editor cost', () => {
           `import { command } from ${index};`,
           'declare const repo: GitCommandTarget;',
           "export const run = command(repo, 'switch', [['-c', 'a'], ['-C', 'b']]);",
+          "export const words = command(repo, 'log', [['-n5']]);",
+          "export const value = command(repo, 'switch', [['-c'], { operand: 'b' }]);",
           '',
         ].join('\n'),
       );
@@ -150,6 +152,11 @@ describe('strict command() editor cost', () => {
       );
       expect(result.stdout).toContain('No overload matches this call.');
       expect(result.stdout).toContain('Only one branch creation mode is accepted.');
+      // A word outside the command's words is named, with the tuples to write instead.
+      expect(result.stdout).toContain(
+        'unknown option -n5 (give the value in its own element: [\\"-n\\", \\"5\\"])',
+      );
+      expect(result.stdout).toContain('-c takes a value; give it in the same tuple');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
