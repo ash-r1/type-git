@@ -263,11 +263,11 @@ describe('independent initial depth atoi profile', () => {
     for (const name of ['clone', 'submoduleUpdate'] as const) {
       await expect(
         runner.validateFilterOptions({ type: 'global' }, name, { depth: 4294967297 }),
-      ).rejects.toThrow(`${name}: depth must be an integer from 1 to 2147483647`);
+      ).rejects.toThrow(`${name}: [${name}.depth]`);
     }
     await expect(
       runner.validateFetchOptions({ type: 'global' }, { depth: 4294967297 }),
-    ).rejects.toThrow('fetch: depth must be an integer from 1 to 2147483647');
+    ).rejects.toThrow('fetch: [fetch.depth]');
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
   it('preserves native fallback for unknown output and cleans up the observation file', async () => {

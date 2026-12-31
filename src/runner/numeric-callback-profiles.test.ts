@@ -183,7 +183,7 @@ describe('convenience mainline checks across C long widths', () => {
       ).resolves.toBeUndefined();
       await expect(
         runner.validateMainlineOptions(context, name, { mainline: 4294967297 }),
-      ).rejects.toThrow(`${name}: mainline must be an integer from 1 to 2147483647`);
+      ).rejects.toThrow(`${name}: [${name}.mainline]`);
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
   }

@@ -100,10 +100,11 @@ export const fetchConstraints = [
     id: 'fetch.depth',
     kind: 'integer',
     key: 'depth',
-    min: Number.MIN_SAFE_INTEGER,
+    min: -2147483648,
+    max: 2147483647,
     origin: 'type-git',
     reason:
-      'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
+      'Numeric options use integers from -2147483648 to 2147483647: Git reads them into an int, and builds read a larger value differently.',
     source: contract,
   },
   {
@@ -119,20 +120,22 @@ export const fetchConstraints = [
     id: 'fetch.jobs',
     kind: 'integer',
     key: 'jobs',
-    min: Number.MIN_SAFE_INTEGER,
+    min: -2147483648,
+    max: 2147483647,
     origin: 'type-git',
     reason:
-      'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
+      'Numeric options use integers from -2147483648 to 2147483647: Git reads them into an int, and builds read a larger value differently.',
     source: contract,
   },
   {
     id: 'fetch.deepen',
     kind: 'integer',
     key: 'deepen',
-    min: Number.MIN_SAFE_INTEGER,
+    min: -2147483648,
+    max: 2147483647,
     origin: 'type-git',
     reason:
-      'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
+      'Numeric options use integers from -2147483648 to 2147483647: Git reads them into an int, and builds read a larger value differently.',
     source: contract,
   },
   {

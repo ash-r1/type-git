@@ -183,6 +183,27 @@ describe('option constraints against independent Git executions', () => {
     await expect(initRepo(git, '')).rejects.toBeInstanceOf(GitArgumentError);
   });
 
+  it('refuses numbers outside the C int range, which Git builds read differently', async () => {
+    // A 64-bit long narrows 4294967297 to 1 where a 32-bit one saturates it.
+    const head = await tg.revParse(repo, 'HEAD');
+    const refused: [string, () => Promise<unknown>][] = [
+      ['fetch.deepen', () => tg.fetch(repo, { remote: 'origin', deepen: 4294967297 })],
+      ['fetch.deepen', () => tg.fetch(repo, { remote: 'origin', deepen: 2147483648 })],
+      ['pull.deepen', () => tg.pull(repo, { remote: 'origin', deepen: 2147483648 })],
+      ['pull.depth', () => tg.pull(repo, { remote: 'origin', depth: 4294967297 })],
+      ['fetch.jobs', () => tg.fetch(repo, { remote: 'origin', jobs: 4294967297 })],
+      ['log.maxCount', () => tg.log(repo, { maxCount: 4294967297 })],
+      ['log.skip', () => tg.log(repo, { skip: -4294967295 })],
+      ['diff.context', () => tg.diff(repo, 'HEAD', { context: 2147483648 })],
+      ['diff.renameLimit', () => tg.diff(repo, 'HEAD', { renameLimit: 4294967297 })],
+      ['lsTree.abbrev', () => tg.lsTree(repo, head, { abbrev: 4294967297 })],
+    ];
+    for (const [id, call] of refused) {
+      await expect(call(), id).rejects.toThrow(`[${id}]`);
+    }
+    expect((await tg.log(repo, { maxCount: 2147483647 })).length).toBeGreaterThan(0);
+  });
+
   it('preserves boolean ls-tree abbreviation for worktree and bare repositories', async () => {
     const bare = await tg.clone(git, repo.workdir, join(root, 'bare'), { bare: true });
     for (const client of [repo, bare]) {

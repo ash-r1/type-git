@@ -12,3 +12,10 @@ to 1 where a 32-bit one saturates it), a filter size of 4 GiB or more (`blob:lim
 `type-git/strict`. Before, the light API probed the installed Git (`clone --depth` into a
 temporary file, `pack-objects --max-pack-size=-0 -h`, `version --build-options`) and accepted the
 value when that build did. `type-git/strict` keeps its probes.
+
+The other numeric options with this check (`deepen`, `depth` and `jobs` of `fetch` and `pull`,
+`jobs` of `clone`, `maxCount` and `skip` of `log`, `context`, `renameLimit` and `abbrev` of
+`diff`, `abbrev` of `lsTree`, `limit` of `lfsLocks`) also accept only integers from -2147483648 to
+2147483647, the range of a C `int` that every build reads alike; before, any safe integer passed,
+and Git read a larger one according to its build (`fetch({ deepen: 4294967297 })` deepened by 1
+on some and failed on others).
