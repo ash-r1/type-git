@@ -429,7 +429,8 @@ usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earli
 category `conflict`), `error.wouldOverwriteLocalChanges()` (whose `message` lists the paths Git
 names), `error.isNotRepository()` and
 `error.isRevisionNotFound()` (a revision, branch or ref that does not exist) tell the common
-refusals apart. `category` is read from Git's English messages and is `'unknown'` when none
+refusals apart, and `error.lfsLockFailure()` says why `lfsLock` or `lfsUnlock` failed
+(`'lock-refused'`, `'unlock-refused'`, `'no-matching-lock'`, `'uncommitted-changes'`). `category` is read from Git's English messages and is `'unknown'` when none
 matches.
 
 Many invalid literal values are refused before that, at compile time. The type in the error then

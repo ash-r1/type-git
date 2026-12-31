@@ -1,0 +1,72 @@
+/**
+ * Recognition of the `git lfs lock` and `git lfs unlock` failures that are not a network or
+ * authentication error, for `GitError.lfsLockFailure()`. The wording is git-lfs's own
+ * (commands/command_lock.go, command_unlock.go and locking/locks.go in 3.x; `Lock failed:` and
+ * `unable to get lock id: lfs: ...` in 2.x); what follows `failed:` is the lock server's message.
+ */
+
+/**
+ * Why a lock or unlock failed:
+ * - `lock-refused`: the server refused `git lfs lock` (the file is already locked, by anyone, or
+ *   the user may not lock it). The server's own message, which says which, is in `message`.
+ * - `unlock-refused`: the server refused `git lfs unlock` (the lock belongs to someone else and
+ *   `force` was not set, the ID names no lock, or the user may not unlock).
+ * - `no-matching-lock`: `git lfs unlock <path>` found no lock for the path.
+ * - `uncommitted-changes`: `git lfs unlock` refused a file with uncommitted changes (`force` unlocks
+ *   it anyway).
+ */
+export type LfsLockFailure =
+  | 'lock-refused'
+  | 'unlock-refused'
+  | 'no-matching-lock'
+  | 'uncommitted-changes';
+
+const LOCK_REFUSED = /^(?:Locking .+ failed|Lock failed): /m;
+const NO_MATCHING_LOCK = /^unable to get lock (?:ID|id): (?:lfs: )?no matching locks found\r?$/m;
+const UNCOMMITTED = /^Cannot unlock file with uncommitted changes\r?$/m;
+const UNLOCK_BY_ID_REFUSED = /^Unable to unlock .+: /m;
+/** git-lfs's own unlock failures that are not the server's refusal. */
+const UNLOCK_OWN_FAILURE =
+  /^(?:unable to get lock (?:ID|id): |Unable to determine path: |Exactly one of --id or a set of paths must be provided|warning: |fatal: |error: )/;
+
+/** The git-lfs subcommand of `argv` (`git [-C <dir>] [-c ...] lfs <subcommand> ...`). */
+function lfsSubcommand(argv: readonly string[]): string | undefined {
+  for (let i = 0; i + 1 < argv.length; i += 1) {
+    if (argv[i] === 'lfs' && (argv[i + 1] === 'lock' || argv[i + 1] === 'unlock')) {
+      return argv[i + 1];
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The lock failure `stderr` reports for `argv`, or `undefined`. A network or authentication
+ * error inside the same line is the caller's to rule out (by category).
+ */
+export function lfsLockFailure(
+  argv: readonly string[],
+  stderr: string,
+): LfsLockFailure | undefined {
+  const subcommand = lfsSubcommand(argv);
+  if (subcommand === 'lock') {
+    return LOCK_REFUSED.test(stderr) ? 'lock-refused' : undefined;
+  }
+  if (subcommand !== 'unlock') {
+    return undefined;
+  }
+  if (UNCOMMITTED.test(stderr)) {
+    return 'uncommitted-changes';
+  }
+  if (NO_MATCHING_LOCK.test(stderr)) {
+    return 'no-matching-lock';
+  }
+  if (UNLOCK_BY_ID_REFUSED.test(stderr)) {
+    return 'unlock-refused';
+  }
+  // `git lfs unlock <path>` prints the server's refusal alone on its line (the cause of the
+  // unlock error, command_unlock.go handleUnlockError), such as `lock is owned by <name>`.
+  const lines = stderr.split(/\r?\n/).filter((line) => line.trim() !== '');
+  return lines.length > 0 && lines.every((line) => !UNLOCK_OWN_FAILURE.test(line))
+    ? 'unlock-refused'
+    : undefined;
+}

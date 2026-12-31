@@ -1079,6 +1079,13 @@ function hasMissingRepositoryMessage(stderr: string): boolean {
 const OBJECT_ID = '[0-9a-f]{40}(?:[0-9a-f]{24})?';
 
 /** Go's wordings, in git-lfs's output, for a connection that failed or broke off. */
+/**
+ * The prefixes git-lfs puts before the error of a lock request: `Locking <path> failed: `
+ * (`Lock failed: ` in git-lfs 2), `unable to get lock ID: ` (`id` in git-lfs 2) and `Unable to
+ * unlock <id>: ` (commands/command_lock.go, command_unlock.go, locking/locks.go).
+ */
+const LFS_LOCK_PREFIX =
+  'Locking .+ failed: |Lock failed: |unable to get lock (?:ID|id): |Unable to unlock .+: ';
 const LFS_NETWORK_ERRORS: readonly string[] = [
   'dial tcp ',
   'connection refused',
@@ -1123,6 +1130,17 @@ const ERROR_PATTERNS: Array<{
   // plink in batch mode cannot ask for a password or a key's passphrase.
   { pattern: /^FATAL ERROR: Cannot answer interactive prompts in batch mode/m, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
+  // git-lfs: a 401 or 403 from the LFS server without a message of its own (lfshttp/errors.go
+  // defaultErrors, `Authorization error: <url>` before `Check that you have proper access to the
+  // repository`), and a 401 or 403 for one object of a batch response, whose message is the
+  // server's (`[<oid>] <message>: [403] <message>`).
+  {
+    pattern: new RegExp(
+      `^(?:${LFS_SMUDGE_PREFIX})?(?:(?:batch (?:request|response): )?(?:LFS: )?Authorization error: |\\[[0-9a-f]{64}\\] .*: \\[40[13]\\] )`,
+      'm',
+    ),
+    category: 'auth',
+  },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
   {
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
@@ -1248,11 +1266,12 @@ const ERROR_PATTERNS: Array<{
   {
     pattern: new RegExp(
       `^(?:${LFS_SMUDGE_PREFIX})?(?:LFS: |batch (?:request|response): |` +
-        `cannot write data to temp(?:orary )?file ).*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+        `cannot write data to temp(?:orary )?file |${LFS_LOCK_PREFIX}).*(?:${LFS_NETWORK_ERRORS.join('|')})`,
       'im',
     ),
     category: 'network',
   },
+  // git-lfs's lock and unlock commands put the same errors after their own prefix (LFS_LOCK_PREFIX).
   // ssh remotes print their own error, then "Could not read from remote repository" below.
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
 
@@ -1270,6 +1289,12 @@ const ERROR_PATTERNS: Array<{
 
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
+  // git-lfs's wording for a 5xx answer (`Fatal error: <reason>`, errors.NewFatalError, which
+  // `batch response: ` or nothing precedes) and a 429 (`Rate limit exceeded: <url>`).
+  {
+    pattern: /^(?:batch (?:request|response): )?(?:LFS: )?(?:Fatal error: |Rate limit exceeded: )/m,
+    category: 'lfs',
+  },
   { pattern: /batch response:.*error/i, category: 'lfs' },
   { pattern: /smudge filter lfs failed/i, category: 'lfs' },
 

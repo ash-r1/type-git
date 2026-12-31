@@ -28,6 +28,7 @@ import {
   rebaseUnresolved,
   unresolvedConflictReason,
 } from '../core/error-states.js';
+import { lfsLockFailure } from '../core/lfs-lock-failure.js';
 import {
   listsSecretConfig,
   messageLines,
@@ -64,7 +65,12 @@ import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '.
  * Regex patterns for error message extraction
  */
 const FATAL_ERROR_PATTERN = /fatal:\s*(.+)/i;
-const ERROR_PATTERN = /error:\s*(.+)/i;
+/**
+ * An `error:` line, also after another prefix (`remote: error: ...`), but not git-lfs's own
+ * `Fatal error: <reason>` or `Authorization error: <url>`, whose words before `error:` belong to
+ * the reason.
+ */
+const ERROR_PATTERN = /(?<![A-Za-z] )error:\s*(.+)/i;
 /** The closing line of a refused `git cherry-pick` or `git revert` (sequencer.c). */
 const SEQUENCER_SUMMARY = /^(?:cherry-pick|revert) failed$/;
 /**
@@ -122,10 +128,11 @@ const LFS_TRANSFER_SUMMARY =
   /^(?:error: )?failed to (?:fetch some objects from|push some objects to) '/i;
 /**
  * git-lfs lines that say nothing about why it failed: the ref it scans, where it logged a panic,
- * and the warning (with the command it suggests) that the server has no locking API.
+ * and the warnings (with the command they suggest) that the server has no locking API or that it
+ * has one which is not turned on.
  */
 const LFS_NOT_A_REASON =
-  /^(?:Fetching reference |Errors logged to |Use `git lfs logs last`|Remote ".*" does not support the Git LFS locking API\. |\s+\$ git config )/;
+  /^(?:Fetching reference |Errors logged to |Use `git lfs logs last`|Remote ".*" does not support the Git LFS locking API\. |Locking support detected on remote ".*"\. |\s+\$ git config )/;
 /** A message line that Git ends with a list (`:`) or wraps (no closing punctuation). */
 const MESSAGE_CONTINUES = /(?::|[^.!?)'"`\]])$/;
 
@@ -1780,12 +1787,18 @@ export class CliRunner {
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
       const fromStderr = detectErrorCategory(result.stderr);
+      // A lock server's refusal of `git lfs lock` or `unlock` is worded by the server, so only the
+      // command tells it apart (see GitError.lfsLockFailure).
+      const lockFailure =
+        fromStderr === 'unknown' ? lfsLockFailure(argv, result.stderr) : undefined;
       const category =
         fromStderr === 'unknown' &&
         // `rebase --continue` with unmerged paths prints its refusal on stdout.
         (STDOUT_CONFLICT.test(result.stdout) || rebaseUnresolved(result.stdout))
           ? 'conflict'
-          : fromStderr;
+          : lockFailure === 'lock-refused' || lockFailure === 'unlock-refused'
+            ? 'permission'
+            : fromStderr;
 
       return new GitError(
         kind,
@@ -1924,7 +1937,7 @@ export class CliRunner {
     // the server has no locking API, which `lfs push` prints before the reason it failed.
     const lines = stderr.split('\n').filter((line) => line.trim() !== '');
     const firstLine = lines.find(
-      (line) => !FETCH_REPORT_LINE.test(line) && !LFS_NOT_A_REASON.test(line),
+      (line) => !(FETCH_REPORT_LINE.test(line) || LFS_NOT_A_REASON.test(line)),
     );
     if (firstLine) {
       return continuedMessage(

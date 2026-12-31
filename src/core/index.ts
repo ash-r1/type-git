@@ -6,6 +6,7 @@ export * from './adapters.js';
 export * from './clone-config.js';
 export * from './env.js';
 export * from './git.js';
+export type { LfsLockFailure } from './lfs-lock-failure.js';
 export type {
   CommitAuthor,
   CommitDate,

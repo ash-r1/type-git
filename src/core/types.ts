@@ -17,6 +17,7 @@ import {
   hasRevisionNotFound,
   hasUnresolvedConflict,
 } from './error-states.js';
+import { type LfsLockFailure, lfsLockFailure } from './lfs-lock-failure.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
@@ -354,7 +355,10 @@ export type GitErrorCategory =
   | 'conflict'
   /** LFS-specific errors (storage capacity, transfer failure, etc.) */
   | 'lfs'
-  /** Permission errors (directory access, file lock) */
+  /**
+   * Permission errors (directory access, file lock), and a lock server that refused
+   * `git lfs lock` or `git lfs unlock` (see {@link GitError.lfsLockFailure})
+   */
   | 'permission'
   /** Repository corruption */
   | 'corruption'
@@ -514,6 +518,31 @@ export class GitError extends Error {
    */
   public isUnresolvedConflict(): boolean {
     return hasUnresolvedConflict(rawStderr(this), this.context.stdout ?? '');
+  }
+
+  /**
+   * Why `lfsLock` or `lfsUnlock` (`git lfs lock`, `git lfs unlock`) failed, when the lock server
+   * answered or git-lfs refused on its own: `'lock-refused'` (the server refused the lock: the
+   * path is already locked, by the user or someone else, or the user may not lock),
+   * `'unlock-refused'` (the server refused the unlock: the lock belongs to someone else and
+   * `force` was not set, the ID names no lock, or the user may not unlock), `'no-matching-lock'`
+   * (`lfsUnlock` by path found no lock for it) and `'uncommitted-changes'` (git-lfs refuses to
+   * unlock a file with uncommitted changes unless `force` is set). `undefined` for other errors,
+   * and for a lock server git-lfs could not reach or authenticate with (`category` `'network'` or
+   * `'auth'`).
+   *
+   * git-lfs words these failures itself (`Locking <path> failed: <server message>`, `Lock
+   * failed:` in git-lfs 2; `unable to get lock ID: no matching locks found`; `Cannot unlock file
+   * with uncommitted changes`); the server's message, which says why it refused (such as
+   * `already created lock` for a path that is already locked), is the server's own wording and
+   * stays in `message`. The two refusals have `category` `'permission'`; the other two keep
+   * `'unknown'`.
+   */
+  public lfsLockFailure(): LfsLockFailure | undefined {
+    if (this.category === 'network' || this.category === 'auth') {
+      return undefined;
+    }
+    return lfsLockFailure(this.context.argv ?? [], rawStderr(this));
   }
 
   /**
