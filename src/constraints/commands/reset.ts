@@ -17,7 +17,7 @@ export const resetConstraints = [
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/reset.c',
   },
   {
-    id: 'reset.paths-mode',
+    id: 'reset.paths',
     kind: 'conflicts',
     when: { key: 'paths', test: 'nonempty' },
     others: [
@@ -25,18 +25,11 @@ export const resetConstraints = [
       equal('mode', 'hard'),
       equal('mode', 'merge'),
       equal('mode', 'keep'),
+      { key: 'pathspecFromFile', test: 'nonempty' },
     ],
     origin: 'git',
-    reason: 'Git dies with "Cannot do <mode> reset with paths." for every mode but mixed.',
-    source: 'https://github.com/git/git/blob/v2.55.0/builtin/reset.c',
-  },
-  {
-    id: 'reset.pathspec',
-    kind: 'conflicts',
-    when: { key: 'pathspecFromFile', test: 'nonempty' },
-    others: [{ key: 'paths', test: 'nonempty' }],
-    origin: 'git',
-    reason: 'Pathspec files cannot be combined with command-line pathspecs.',
+    reason:
+      'Git dies with "Cannot do <mode> reset with paths." for every mode but mixed, and refuses command-line paths with a nonempty pathspec file.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/reset.c',
   },
   pathspecFileNulRequiresFile('reset', 'builtin/reset.c'),
