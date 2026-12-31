@@ -184,6 +184,8 @@ const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.
  * and revert, or `Automatic merge failed; fix conflicts ...` from `git merge`, which the `resolve`
  * and `octopus` strategies print without a `CONFLICT` line.
  */
+/** The runtimes' wording of a spawn that found no program or no working directory. */
+const SPAWN_NOT_FOUND = /ENOENT|No such cwd|entity not found|NotFound/;
 const STDOUT_CONFLICT = /^(?:CONFLICT \(|Automatic merge failed; fix conflicts)/m;
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;
 
@@ -1477,8 +1479,14 @@ export class CliRunner {
       const reason = error instanceof Error ? error.message : String(error);
       // A repository directory removed after the handle was made: Node and Bun then report the
       // program as missing (`spawn git ENOENT`), so name the directory instead.
-      const missingCwd =
-        !signal?.aborted && cwd !== undefined && !(await this.fs.exists(cwd).catch(() => true));
+      let missingCwd = false;
+      if (!signal?.aborted && cwd !== undefined && SPAWN_NOT_FOUND.test(reason)) {
+        try {
+          missingCwd = !(await this.fs.exists(cwd));
+        } catch {
+          // An FsAdapter that cannot tell leaves the runtime's message as it is.
+        }
+      }
       throw new GitError(
         signal?.aborted ? 'Aborted' : 'SpawnFailed',
         missingCwd ? `The repository directory does not exist: ${cwd} (${reason})` : reason,

@@ -274,9 +274,10 @@ own, and its message differs: Node `spawn <program> ENOENT`, Bun
 `ENOENT: no such file or directory, posix_spawn '<program>'`, Deno
 `Failed to spawn '<program>': No such file or directory (os error 2)` (a `NotFound`). Through
 type-git's functions every one of them becomes a `GitError` of kind `SpawnFailed`. A spawn whose
-`cwd` no longer exists (a repository directory removed after its handle was made) fails the same
+`cwd` no longer exists (a repository directory removed after its handle was made; the runner
+passes a `cwd` for an absolute `workdir` or `gitDir`, and for companion programs) fails the same
 way, and Node and Bun word it as if the program were missing (`spawn git ENOENT`; Deno says
-`No such cwd`); the runner then checks the directory and reports
+`No such cwd`); after a failure worded as not found, the runner checks the directory and reports
 `The repository directory does not exist: <dir> (<the runtime's message>)`.
 
 `handlers.onStderr` is supplied only when progress callbacks or trace hooks need incremental

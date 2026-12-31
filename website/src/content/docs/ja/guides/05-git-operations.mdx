@@ -212,18 +212,18 @@ await git.cherryPick(repo, { continue: true }); // { abort }・{ skip }・{ quit
 await git.revert(repo, { abort: true });
 ```
 
-`continue` は Git が用意したメッセージのままコミットします（エディタで何も変えずに保存したときと同じ）。ライブラリの呼び出しにはエディタを開く端末がないので、type-git は `core.editor=:` を付けて実行します（`cherryPick`・`revert` の `skip` も同じ）。`env` で `GIT_EDITOR` を渡せば、それが動きます。別のオプションでコミットしたいときは、続ける前に `commit()` を呼んでください。`continue`・`skip` と一緒に `edit`・`cleanup`・`strategy` などを渡すときは、コミットを渡す形 `git.cherryPick(repo, [], { continue: true, ... })` を使います。
+`continue` は Git が用意したメッセージのままコミットします（エディタで何も変えずに保存したときと同じ）。ライブラリの呼び出しにはエディタを開く端末がないので、type-git は `core.editor=:` を付けて実行します（`cherryPick`・`revert` の `skip` も同じ）。そのため、そこでは `edit` を渡してもエディタは開きません。`env` で `GIT_EDITOR` を渡したときは、そのエディタが実行されます。解消した手順を別のオプションでコミットしたいときは、`continue` の代わりに `commit()` を呼んでください。merge と、残りのコミットがない cherry-pick・revert はそれで終わります。rebase と、まだコミットが残っている並びは、その後で続けます（Git 2.25 の rebase は `skip` が必要です）。`cherryPick`・`revert` で `continue`・`skip` と一緒に `cleanup`・`strategy`（Git 2.48 以降）などを渡すときは、コミットを渡す形 `git.cherryPick(repo, [], { continue: true, ... })` を使います。
 
-未解決のパスが残っている間は、Git が次の手順を拒否します。このエラーも category は `conflict` で、`isUnresolvedConflict()` が `true` になり、`message` は `Committing is not possible because you have unmerged files.` のように拒否された手順を名指します。ローカルの変更を上書きするコマンドは `wouldOverwriteLocalChanges()` が `true` のエラーで失敗し、`message` には Git が表示するとおりにパスが並びます。
+未解決のパスが残っている間は、Git が次の手順を拒否します。このエラーも category は `conflict` で、`isUnresolvedConflict()` が `true` になり、`message` は `Committing is not possible because you have unmerged files.` のように拒否された手順を示します。ローカルの変更を上書きすることになるコマンドは `wouldOverwriteLocalChanges()` が `true` のエラーで失敗し、`message` には Git が挙げたパスが Git の表示どおりに入ります。
 
 ```text
 Your local changes to the following files would be overwritten by merge:
 	src/a.ts
 ```
 
-`diff(repo, undefined, { stage: 'ours' })`（`'theirs'`・`'base'` も可）は、未解決のパスの片側と作業ツリーを比べます。`commitDryRun(repo, opts)` は `commit()` のパスのオプションで `git commit --dry-run` を実行し、`{ committable, entries }`（Git がコミットを記録するかと、短い status 形式で並ぶパス）を返します。未解決のパスは `U` で並びます。ほかの変更が一緒にステージされていると、`commit()` は拒否するのに Git は `committable: true` と答えます。
+`diff(repo, undefined, { stage: 'ours' })`（`'theirs'`・`'base'` も可）は、未解決のパスの片側と作業ツリーを比べます（ほかのパスはふだんどおり表示されます）。`commitDryRun(repo, opts)` は `commit()` のパスのオプションで `git commit --dry-run` を実行し、`{ committable, entries }`（Git がコミットを記録するかと、短い status 形式で並ぶパス）を返します。未解決のパスは Git の未解決の記号（`UU`・`AA`・`DU` など）で並びます。ほかの変更が一緒にステージされていると、`commit()` は拒否するのに Git は `committable: true` と答えます。
 
-`diff(repo, undefined, { relative: true })` は、ハンドルのサブディレクトリの中のパスだけを、そこからの相対パスで表示します。`relative: 'sub/'` でディレクトリを指定できます。Git はパスの先頭の文字列として比べるので、末尾に `/` を付けてください（`'sub'` は `subway/` にも一致します）。
+サブディレクトリで開いたハンドルでは、`diff(repo, undefined, { relative: true })` はその中のパスだけを、そこからの相対パスで表示します（最上位のハンドルでは何も変わりません）。`relative: 'sub/'` でディレクトリを指定でき、どのハンドルでも作業ツリーの最上位から数えます。Git はパスの先頭部分（接頭辞）として文字列のまま比べるので、末尾に `/` を付けてください（`'sub'` は `subway/` にも一致します）。
 
 ## 関数の一覧
 
