@@ -34,7 +34,7 @@ import {
   validateGuiArguments,
 } from './gui-syntax.js';
 import { initialParserInputs } from './initial-parser-inputs.js';
-import { initialParserPass } from './initial-parser-pass.js';
+import { initialParserPass, usesCherryPickEmptyProfile } from './initial-parser-pass.js';
 import { partitionRemainingArguments, revisionParserPass } from './revision-parser-pass.js';
 import {
   ARGV_STRING_CONSTRAINT,
@@ -1754,7 +1754,10 @@ export function commandUsesFirstPassEmpty(
   if (dispatched) {
     return commandUsesFirstPassEmpty(dispatched.command, dispatched.args);
   }
-  if (!spec.parserExit?.firstPassOptions?.includes('--empty')) {
+  if (
+    !usesCherryPickEmptyProfile(spec) ||
+    !spec.parserExit?.firstPassOptions?.includes('--empty')
+  ) {
     return false;
   }
   const words = commandShapeArguments(command, args, true).slice(spec.argv.length);

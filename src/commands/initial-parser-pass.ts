@@ -18,6 +18,11 @@ type InitialParserPassResult = {
   consumedEndOfOptions?: true;
 };
 
+/** Whether the probed first-pass --empty profile (cherry-pick's initial sequencer pass) applies. */
+export function usesCherryPickEmptyProfile(spec: CommandSpec): boolean {
+  return spec.argv[0] === 'cherry-pick';
+}
+
 /**
  * Execute the source-recorded option pass over serialized words.
  * `literal` marks words supplied as operand objects. When this pass consumes one as an option
@@ -32,9 +37,9 @@ export function initialParserPass(
   onToken?: (token: readonly string[]) => boolean,
   literal?: readonly boolean[],
 ): InitialParserPassResult {
-  // Only a pass that retains unknown options (cherry-pick) can leave a legacy --empty for a
-  // later parser; a pass that refuses unknown options (rebase) always registers it.
-  const keepEmpty = emptyRegistered || exit.unknownOptions === 'error';
+  // The observed --empty profile is cherry-pick's: before Git 2.45 its initial sequencer pass
+  // leaves --empty to a later parser. Other commands (rebase) keep their own --empty.
+  const keepEmpty = emptyRegistered || !usesCherryPickEmptyProfile(spec);
   const recognized = new Set(
     exit.firstPassOptions?.filter(
       (flag) => !exit.flags.includes(flag) && (keepEmpty || flag !== '--empty'),

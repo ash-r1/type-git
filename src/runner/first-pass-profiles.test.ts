@@ -76,11 +76,27 @@ describe('observed initial parser profiles', () => {
       [['--empty', 'drop'], { operand: 'HEAD' }],
       true,
     );
-    expect(vi.mocked(adapters.exec.spawn).mock.calls.at(-1)![0].argv).toEqual([
+    expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].argv).toEqual([
       'git',
       'rebase',
       '--empty=drop',
       'HEAD',
+    ]);
+    // Help after --empty does not need cherry-pick's parser observation either.
+    vi.mocked(adapters.exec.spawn).mockClear();
+    await new StrictCommandRunner(new CliRunner(adapters)).runCommand(
+      { type: 'global' },
+      'rebase',
+      [['--empty', 'drop'], ['-h']],
+      true,
+    );
+    expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].argv).toEqual([
+      'git',
+      'rebase',
+      '--empty=drop',
+      '-h',
     ]);
   });
   it('falls back for an unrelated empty diagnostic instead of selecting an option set', async () => {
