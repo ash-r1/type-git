@@ -9,9 +9,9 @@
   {
     "command": "commitPaths",
     "scope": "operands",
-    "total": "2066715",
-    "accepted": "605430",
-    "nodes": 165
+    "total": "6200145",
+    "accepted": "1858698",
+    "nodes": 176
   },
   {
     "command": "restorePaths",
@@ -2379,8 +2379,8 @@
       ]
     },
     "total": "192805230237696",
-    "accepted": "4662667763712",
-    "nodes": 353,
+    "accepted": "5759766061056",
+    "nodes": 364,
     "isolatedRuleWitnesses": {
       "commit.message-file-reuseMessage": "{\"message\":\"\",\"reuseMessage\":\"\"}",
       "commit.fixup-squash": "{\"fixup\":\"\",\"squash\":\"\"}",
@@ -2390,7 +2390,8 @@
       "commit.author-reset": "{\"author\":\"\",\"resetAuthor\":true}",
       "commit.all-pathspec-file": "{\"all\":true,\"pathspecFromFile\":\"\"}",
       "commit.include-paths": "{\"include\":true}",
-      "commit.paths-all": "{\"paths\":[\"\"],\"pathspecFromFile\":\"\"}",
+      "commit.paths-all": "{\"all\":true,\"paths\":[\"\"]}",
+      "commit.pathspec": "{\"paths\":[\"\"],\"pathspecFromFile\":\"value\"}",
       "commit.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
@@ -3142,12 +3143,12 @@
       ]
     },
     "total": "23328",
-    "accepted": "7920",
-    "nodes": 41,
+    "accepted": "8784",
+    "nodes": 39,
     "isolatedRuleWitnesses": {
       "reset.intent-to-add-mode": "{\"intentToAdd\":true,\"mode\":\"soft\"}",
       "reset.paths-mode": "{\"mode\":\"soft\",\"paths\":[\"\"]}",
-      "reset.pathspec": "{\"paths\":[\"\"],\"pathspecFromFile\":\"\"}",
+      "reset.pathspec": "{\"paths\":[\"\"],\"pathspecFromFile\":\"value\"}",
       "reset.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },

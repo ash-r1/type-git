@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract, git, pathspecFileNulRequiresFile, present } from './helpers.js';
+import { active, contract, git, pathspecFileNulRequiresFile } from './helpers.js';
 
 export const commitConstraints = [
   {
@@ -78,10 +78,18 @@ export const commitConstraints = [
     id: 'commit.paths-all',
     kind: 'conflicts',
     when: { key: 'paths', test: 'nonempty' },
-    others: [active('all'), present('pathspecFromFile')],
+    others: [active('all')],
     origin: 'git',
-    reason:
-      'Git dies with "paths ... with -a does not make sense", and refuses a pathspec file together with command-line paths.',
+    reason: 'Git dies with "paths ... with -a does not make sense".',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
+  },
+  {
+    id: 'commit.pathspec',
+    kind: 'conflicts',
+    when: { key: 'pathspecFromFile', test: 'nonempty' },
+    others: [{ key: 'paths', test: 'nonempty' }],
+    origin: 'git',
+    reason: 'Pathspec files cannot be combined with command-line pathspecs.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
   },
   pathspecFileNulRequiresFile('commit', 'builtin/commit.c'),

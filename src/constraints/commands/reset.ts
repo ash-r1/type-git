@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, equal, pathspecFileNulRequiresFile, present } from './helpers.js';
+import { active, equal, pathspecFileNulRequiresFile } from './helpers.js';
 
 export const resetConstraints = [
   {
@@ -33,7 +33,7 @@ export const resetConstraints = [
   {
     id: 'reset.pathspec',
     kind: 'conflicts',
-    when: present('pathspecFromFile'),
+    when: { key: 'pathspecFromFile', test: 'nonempty' },
     others: [{ key: 'paths', test: 'nonempty' }],
     origin: 'git',
     reason: 'Pathspec files cannot be combined with command-line pathspecs.',

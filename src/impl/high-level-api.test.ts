@@ -367,6 +367,16 @@ describe('High-level API', () => {
       await tg.commit(repo, { message: 'include', paths: ['README.md'], include: true });
       const both = await tg.raw(repo, ['show', '--name-only', '--format=', 'HEAD']);
       expect(both.stdout).toBe('README.md\nb.txt\n');
+
+      await writeFile(join(repoPath, '-x'), 'dash');
+      await writeFile(join(repoPath, 'c.txt'), 'c');
+      await tg.add(repo, ['c.txt']);
+      await tg.add(repo, '-x');
+      await tg.commit(repo, { message: 'only dash', paths: ['-x'], only: true });
+      const dash = await tg.raw(repo, ['show', '--name-only', '--format=', 'HEAD']);
+      expect(dash.stdout).toBe('-x\n');
+      const left = await tg.raw(repo, ['diff', '--cached', '--name-only']);
+      expect(left.stdout).toBe('c.txt\n');
     });
 
     it('refuses paths with all, an empty path, and include without paths', async () => {
@@ -379,6 +389,9 @@ describe('High-level API', () => {
       await expect(tg.commit(repo, { message: 'm', paths: [''] })).rejects.toThrow(
         GitArgumentError,
       );
+      await expect(
+        tg.commit(repo, { message: 'm', fixup: 'reword:HEAD', paths: ['README.md'] }),
+      ).rejects.toThrow(GitArgumentError);
       // @ts-expect-error -- include needs paths or a pathspec file
       await expect(tg.commit(repo, { message: 'm', include: true, paths: [] })).rejects.toThrow(
         GitArgumentError,
@@ -552,6 +565,19 @@ describe('High-level API', () => {
         tg.reset(repo, 'HEAD', { pathspecFromFile: 'list.txt', paths: ['README.md'] }),
       ).rejects.toThrow(GitArgumentError);
       await expect(tg.reset(repo, 'HEAD', { mode: 'mixed', paths: [] })).resolves.toBeUndefined();
+    });
+
+    it('passes a path that looks like an option after --, and accepts mixed with paths', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      await writeFile(join(repoPath, '--hard'), 'dash');
+      await writeFile(join(repoPath, 'a.txt'), 'a');
+      await tg.add(repo, '--hard');
+      await tg.add(repo, 'a.txt');
+      await tg.reset(repo, undefined, { paths: ['--hard'] });
+      expect((await tg.raw(repo, ['diff', '--cached', '--name-only'])).stdout).toBe('a.txt\n');
+      await tg.reset(repo, 'HEAD', { mode: 'mixed', paths: ['a.txt'] });
+      expect((await tg.raw(repo, ['diff', '--cached', '--name-only'])).stdout).toBe('');
     });
   });
 

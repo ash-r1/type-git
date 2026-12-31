@@ -249,7 +249,7 @@ describe('status and commit path operands', () => {
     ]);
   });
 
-  it('applies the same path requirements to commit(), which emits no paths', async () => {
+  it('applies the same path requirements to commit()', async () => {
     const refused = [
       { message: 'message', include: true },
       { message: 'message', include: true, pathspecFromFile: '' },
@@ -259,6 +259,8 @@ describe('status and commit path operands', () => {
       // Reword fixups exclude content selection.
       { only: true, fixup: 'reword:HEAD' },
       { all: true, fixup: 'reword:HEAD' },
+      { fixup: 'reword:HEAD', paths: ['file'] },
+      { message: 'message', only: true, paths: [] },
     ];
     for (const opts of refused) {
       expect(() => {
@@ -270,6 +272,9 @@ describe('status and commit path operands', () => {
       { message: 'message', only: true, allowEmpty: true },
       { message: 'message', only: true, amend: true },
       { message: 'message', include: true, pathspecFromFile: 'paths' },
+      { message: 'message', include: true, paths: ['file'] },
+      { message: 'message', only: true, paths: ['file'] },
+      { fixup: 'reword:HEAD', paths: [] },
       { only: true, fixup: 'amend:HEAD' },
       // validateInput leaves an empty fixup to repo.commit, which refuses it before Git runs.
       { only: true, amend: true, fixup: '' },

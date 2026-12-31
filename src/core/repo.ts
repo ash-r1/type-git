@@ -1609,7 +1609,8 @@ export type CommitOpts = CheckedOptions<
     /**
      * Paths to commit, as `git commit -- <paths>`: by default only their current working-tree
      * contents are committed and other staged changes stay staged (`--only`); with `include`
-     * they are staged on top of the index. Cannot be combined with `all` or `pathspecFromFile`.
+     * they are staged on top of the index. Cannot be combined with `all`, a nonempty
+     * `pathspecFromFile` or a `reword:` fixup.
      */
     paths?: string[];
     /** Before committing, also stage the given paths (`paths` or `pathspecFromFile`) */
@@ -2170,9 +2171,9 @@ export type ResetOpts = CheckedOptions<
     intentToAdd?: boolean;
     /**
      * Paths whose index entries are reset to `target` (HEAD when `target` is left out), as
-     * `git reset [<target>] -- <paths>`; the working tree and HEAD are left alone. Only with
-     * `mode: 'mixed'` or no mode: Git refuses the other modes with paths. Cannot be combined
-     * with `pathspecFromFile`.
+     * `git reset [<target>] -- <paths>`; the working tree and HEAD are left alone. Leave `mode`
+     * out: Git refuses soft, hard, merge and keep with paths, and accepts `mode: 'mixed'` with
+     * a deprecation warning on stderr. Cannot be combined with a nonempty `pathspecFromFile`.
      */
     paths?: string[];
     /** Read pathspecs from file instead of command line */
