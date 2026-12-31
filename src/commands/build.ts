@@ -1115,7 +1115,7 @@ function buildArguments(
     }
     if (!option) {
       throw new GitArgumentError(
-        `${command}: unknown option ${flag}${unknownOptionHint(command, flag, activeOptions)}`,
+        `${command}: unknown option ${flag === '' ? '"" (an empty word)' : flag}${unknownOptionHint(command, flag, activeOptions)}`,
       );
     }
     if (

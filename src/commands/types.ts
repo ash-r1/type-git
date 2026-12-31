@@ -3611,7 +3611,9 @@ type VocabularyReason<C extends GitCommandName, A extends readonly unknown[]> = 
   : never;
 type WordReason<G, E> = E extends readonly [infer W extends string, ...infer V]
   ? [Extract<G, readonly [W, ...unknown[]]>] extends [never]
-    ? `unknown option ${W}${AttachedHint<G, W>}`
+    ? W extends ''
+      ? 'unknown option "" (an empty word)'
+      : `unknown option ${W}${AttachedHint<G, W>}`
     : V extends readonly []
       ? `${W} takes a value; give it in the same tuple, as in ["${W}", "<value>"]`
       : [TakesValue<G, W>] extends [never]

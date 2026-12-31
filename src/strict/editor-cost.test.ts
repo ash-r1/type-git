@@ -124,6 +124,7 @@ describe('strict command() editor cost', () => {
           "export const long = command(repo, 'log', [['--bogus']]);",
           "export const flag = command(repo, 'log', [['--oneline=1']]);",
           "export const cluster = command(repo, 'status', [['-sb']]);",
+          "export const empty = command(repo, 'log', [['']]);",
           '',
         ].join('\n'),
       );
@@ -160,6 +161,7 @@ describe('strict command() editor cost', () => {
       expect(result.stdout).toContain('-c takes a value; give it in the same tuple');
       // No hint where none applies: an unknown long option, and a flag given a value with =.
       expect(result.stdout).toContain('"unknown option --bogus">');
+      expect(result.stdout).toContain('unknown option \\"\\" (an empty word)');
       expect(result.stdout).toContain('"unknown option --oneline=1">');
       expect(result.stdout).toContain(
         'unknown option -sb (write each short option in its own tuple)',

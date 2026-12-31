@@ -51,6 +51,7 @@ describe('unknown option hints', () => {
     expect(refusal('log', [['--definitely-not']])).toBe('log: unknown option --definitely-not');
     expect(refusal('status', [['-sQ']])).toBe('status: unknown option -sQ');
     expect(refusal('log', [['--nope=1']])).toBe('log: unknown option --nope=1');
+    expect(refusal('log', [['']])).toBe('log: unknown option "" (an empty word)');
     // A flag takes no value, so no value is suggested for it.
     expect(refusal('log', [['--oneline=1']])).toBe('log: unknown option --oneline=1');
   });
