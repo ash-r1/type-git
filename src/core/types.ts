@@ -361,7 +361,7 @@ export type GitErrorKind =
   | 'NotBareRepo'
   /** Git version is below minimum supported version */
   | 'UnsupportedGitVersion'
-  /** A repository opened with `untrusted: true` has configuration that can run a program */
+  /** A repository opened with an untrusted open function has configuration that can run a program */
   | 'UnsafeRepoConfig'
   /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
   | 'StdinWriteFailed'
@@ -954,15 +954,18 @@ export type ExecutionContext =
 // =============================================================================
 
 /**
+ * An option that was removed: no value but `undefined` fits its type, and the type error names
+ * the replacement.
+ */
+export type RemovedOpenOption<Message extends string> =
+  | { readonly [K in Message]: never }
+  | undefined;
+
+/**
  * Options for opening a repository with environment isolation (§6.3)
  *
  * Provides declarative environment configuration for Git operations.
  */
-/**
- * An option that was removed: its type is the message that says what to use instead, so passing
- * any other value names the replacement in the type error.
- */
-export type RemovedOpenOption<Message extends string> = Message | undefined;
 
 export type GitOpenOptions = {
   /** Custom HOME directory (~/.gitconfig source) */
@@ -1027,8 +1030,8 @@ export type GitOpenOptions = {
   lfs?: LfsMode | undefined;
   /**
    * Removed: open an untrusted repository with `openUntrustedRepo`, `openUntrustedBareRepo` or
-   * `openUntrustedAnyRepo`, which make the checks this option made. Any value throws
-   * `GitArgumentError`, so the checks are never skipped silently.
+   * `openUntrustedAnyRepo`, which make the checks this option made. Any value but `undefined`
+   * throws `GitArgumentError`, so the checks are never skipped silently.
    *
    * @deprecated Use `openUntrustedRepo`, `openUntrustedBareRepo` or `openUntrustedAnyRepo`.
    */
@@ -1036,7 +1039,7 @@ export type GitOpenOptions = {
   /**
    * Removed: `openRepo`, `openBareRepo` and `openAnyRepo` run one Git process and never ask
    * again. `openBareRepo` opens a bare repository also under `safe.bareRepository=explicit`, and
-   * `openAnyRepoEx` asks Git again for one it refused. Any value throws `GitArgumentError`.
+   * `openAnyRepoEx` asks Git again for one it refused. Any value but `undefined` throws `GitArgumentError`.
    *
    * @deprecated Use `openBareRepo`, or `openAnyRepoEx` for the retry.
    */

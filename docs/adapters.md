@@ -588,6 +588,9 @@ The runner and command functions call these `FsAdapter` methods:
   it must succeed when the path does not exist (the built-in adapters ignore a missing path).
 - `readFile` / `writeFile` (optional): when missing, the probes that need them are skipped and
   the command runs without that extra validation.
+- `readDirectory` and `readFile` (optional): when an open cannot start Git in a rooted `<path>`,
+  they tell a file (reported as `Not a git repository: <path> (cannot change to '<path>': Not a
+  directory)`) from a directory; without them the spawn failure is reported unchanged.
 
 `tail` and `tailStreaming` are part of the interface but are not called by the runner.
 

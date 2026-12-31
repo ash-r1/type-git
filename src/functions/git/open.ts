@@ -61,7 +61,7 @@ async function listDirectory(fs: RuntimeAdapters['fs'], dirPath: string): Promis
   if (fs.readDirectory === undefined) {
     throw new GitError(
       'CapabilityMissing',
-      'untrusted: true needs a file system adapter that implements readDirectory',
+      'the untrusted open functions need a file system adapter that implements readDirectory',
     );
   }
   return await fs.readDirectory(dirPath);
@@ -710,6 +710,7 @@ function notARepository(
   worktreeResult: RawResult,
   bareResult: RawResult | undefined,
   label = 'Not a git repository',
+  configArgv: readonly string[] = [],
 ): GitError {
   const cause = worktreeResult.stderr.match(FATAL_LINE_PATTERN)?.[0];
   // Without a second probe, the top-level result is the first probe's.
@@ -723,7 +724,7 @@ function notARepository(
       ...(last.signal ? { signal: last.signal } : {}),
       stderr: last.stderr,
       firstProbe: {
-        argv: ['-C', path, ...worktreeArgv],
+        argv: [...configArgv, '-C', path, ...worktreeArgv],
         exitCode: worktreeResult.exitCode,
         ...(worktreeResult.signal ? { signal: worktreeResult.signal } : {}),
         stderr: worktreeResult.stderr,
@@ -919,15 +920,14 @@ const BARE_REPOSITORY_REFUSAL = /^fatal: cannot use bare repository /m;
  * @param path - Path to the repository working directory
  * @param opts - Environment isolation and credential options
  * @returns WorktreeRepo
- * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
  * Runs one Git process, `git -C <path> rev-parse --is-bare-repository`.
  *
- * @throws GitError with kind 'NotWorktreeRepo' also when Git refuses a bare repository under
- *   `safe.bareRepository=explicit` (`fatal: cannot use bare repository`)
+ * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
  * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
  *   `path` is not a repository, including when it does not exist, or if Git refuses to use it
- *   from inside, for example for its owner (`detected dubious ownership`) or for a non-bare Git
- *   directory (such as `<worktree>/.git`) under `safe.bareRepository=explicit`
+ *   from inside, for example for its owner (`detected dubious ownership`) or under
+ *   `safe.bareRepository=explicit` (`cannot use bare repository`; Git 2.38 to 2.44 also say so
+ *   for `<worktree>/.git`)
  * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
  *   `openUntrustedRepo` for an untrusted repository
  */
@@ -959,13 +959,14 @@ export async function openRepo(
  * @param path - Path to the bare repository (git-dir)
  * @param opts - Environment isolation and credential options
  * @returns BareRepo
- * @throws GitError with kind 'NotBareRepo' if the repository is not bare
  * Runs one Git process, `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository`:
  * Git discovers the repository from inside `path` and applies its other checks, such as the
  * owner's (`safe.directory`), so a bare repository opens also under `safe.bareRepository=explicit`.
  *
- * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) on the same
- *   conditions as {@link openRepo}
+ * @throws GitError with kind 'NotBareRepo' if the repository is not bare
+ * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) if `path` is not
+ *   a repository, including when it does not exist, or if Git refuses to use it, for example for
+ *   its owner (`detected dubious ownership`)
  * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
  *   `openUntrustedBareRepo` for an untrusted repository
  */
@@ -1113,7 +1114,7 @@ export async function openRepository(
       if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
         throw new GitError(
           'UnsupportedGitVersion',
-          `untrusted: true needs Git ${UNTRUSTED_REPO_MIN_GIT_VERSION} or later (found ${gitVersion})`,
+          `the untrusted open functions need Git ${UNTRUSTED_REPO_MIN_GIT_VERSION} or later (found ${gitVersion})`,
         );
       }
     }
@@ -1126,6 +1127,7 @@ export async function openRepository(
       '--is-bare-repository',
       ...(untrusted ? ['--is-inside-git-dir'] : []),
     ];
+    const firstConfigArgv = mode.bareProbe ? ['-c', 'safe.bareRepository=all'] : [];
     let result: RawResult;
     try {
       // Read in English, so a refusal for ownership is recognized below.
@@ -1149,18 +1151,10 @@ export async function openRepository(
       // `--git-dir`, is opened that way. Any other refusal (a repository owned by another user, an
       // unreadable `.git` file, ...) stands, since `--git-dir` would skip the checks Git made.
       if (!BARE_REPOSITORY_REFUSAL.test(result.stderr)) {
-        throw notARepository(path, worktreeArgv, result, undefined);
-      }
-      if (fn === 'openRepo') {
-        // Git refused it as a bare repository: no second process is needed to say so.
-        throw new GitError(
-          'NotWorktreeRepo',
-          `Expected worktree repository but found bare repository: ${path}`,
-          { gitDir: path, exitCode: result.exitCode, stderr: result.stderr },
-        );
+        throw notARepository(path, worktreeArgv, result, undefined, undefined, firstConfigArgv);
       }
       if (!mode.retryBare) {
-        throw notARepository(path, worktreeArgv, result, undefined);
+        throw notARepository(path, worktreeArgv, result, undefined, undefined, firstConfigArgv);
       }
       // Git applies that rule before its other checks, such as the owner's, so `-C` is asked again
       // without it, and only its success lets the `--git-dir` probe run.

@@ -228,14 +228,15 @@ each. What used to run several moved to functions of its own:
 - `{ untrusted: true }` is replaced by `openUntrustedRepo()`, `openUntrustedBareRepo()` and
   `openUntrustedAnyRepo()`. They make the same checks and give the handle the same `-c`
   overrides. The `untrusted` option is refused, never ignored: its type names the new functions,
-  and any value throws `GitArgumentError` before Git runs, so an open cannot skip the checks
+  and any value but `undefined` throws `GitArgumentError` before Git runs, so an open cannot skip the checks
   silently.
-- `probeBare` is removed (any value throws `GitArgumentError`). `openBareRepo()` now runs
+- `probeBare` is removed (any value but `undefined` throws `GitArgumentError`). `openBareRepo()` now runs
   `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository`, so it opens a bare
   repository under `safe.bareRepository=explicit` with that one process, and still applies Git's
   other checks, such as the owner's. `openAnyRepo()` no longer asks again when Git refuses a bare
   repository under that setting: it throws, and `openAnyRepoEx()` keeps the old retry.
-  `openRepo()` reports such a repository as `NotWorktreeRepo` without asking again.
+  `openRepo()` does not ask again either: it throws `NonZeroExit` with Git's
+  `cannot use bare repository` line (before, a bare repository gave `NotWorktreeRepo`).
 - A rooted path that is a file now fails with the same `Not a git repository: <path> (cannot change
   to '<path>': Not a directory)` message without a second Git process; the error no longer carries
   that process's `exitCode` and `stderr`.

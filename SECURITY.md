@@ -25,7 +25,8 @@ type-git itself breaks a promise of its [security model](README.md#security-mode
 
 - a value passed to a typed function being read by Git as an option or as a different argument;
 - a value that type-git documents as hidden appearing in a `GitError` or an audit event;
-- a repository opened with `untrusted: true` still running one of its hooks or configured programs.
+- a repository opened with `openUntrustedRepo`, `openUntrustedBareRepo` or `openUntrustedAnyRepo`
+  still running one of its hooks or configured programs.
 
 Behavior that comes from Git itself, from the user's Git configuration, or from a repository the
 caller chose to open is generally out of scope, unless type-git changes how Git would treat it.

@@ -1755,8 +1755,7 @@ export function commandUsesFirstPassEmpty(
     return commandUsesFirstPassEmpty(dispatched.command, dispatched.args);
   }
   if (
-    !usesCherryPickEmptyProfile(spec) ||
-    !spec.parserExit?.firstPassOptions?.includes('--empty')
+    !(usesCherryPickEmptyProfile(spec) && spec.parserExit?.firstPassOptions?.includes('--empty'))
   ) {
     return false;
   }
