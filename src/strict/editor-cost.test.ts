@@ -119,6 +119,12 @@ describe('strict command() editor cost', () => {
           `import { command } from ${index};`,
           'declare const repo: GitCommandTarget;',
           "export const run = command(repo, 'switch', [['-c', 'a'], ['-C', 'b']]);",
+          "export const words = command(repo, 'log', [['-n5']]);",
+          "export const value = command(repo, 'switch', [['-c'], { operand: 'b' }]);",
+          "export const long = command(repo, 'log', [['--bogus']]);",
+          "export const flag = command(repo, 'log', [['--oneline=1']]);",
+          "export const cluster = command(repo, 'status', [['-sb']]);",
+          "export const empty = command(repo, 'log', [['']]);",
           '',
         ].join('\n'),
       );
@@ -150,6 +156,16 @@ describe('strict command() editor cost', () => {
       );
       expect(result.stdout).toContain('No overload matches this call.');
       expect(result.stdout).toContain('Only one branch creation mode is accepted.');
+      // A word outside the command's words is named, with the tuples to write instead.
+      expect(result.stdout).toContain('unknown option -n5 (write it as [\\"-n\\", \\"5\\"])');
+      expect(result.stdout).toContain('-c takes a value; give it in the same tuple');
+      // No hint where none applies: an unknown long option, and a flag given a value with =.
+      expect(result.stdout).toContain('"unknown option --bogus">');
+      expect(result.stdout).toContain('unknown option \\"\\" (an empty word)');
+      expect(result.stdout).toContain('"unknown option --oneline=1">');
+      expect(result.stdout).toContain(
+        'unknown option -sb (write each short option in its own tuple)',
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -164,5 +180,40 @@ describe('strict command() editor cost', () => {
     );
     expect(names).toContain('--short');
     expect(names).toContain('--untracked-files');
+    // The editor resolves the call with the word being completed typed any. Such a list is refused
+    // before the grammar runs: the full check and its refusal reason took about 0.19 million
+    // instantiations (about half a second) for each completion, against about 35 thousand now.
+    const program = languageService.getProgram() as ts.Program & {
+      getInstantiationCount(): number;
+    };
+    expect(program.getInstantiationCount()).toBeLessThan(100_000);
   });
+
+  it('completes the command name without checking the arguments against every command', () => {
+    // The editor resolves the call with the name left out, so the command is every name there.
+    // Checking the arguments against each of them took several seconds for each completion; the
+    // check is skipped for the whole union. Counted against checking one named call.
+    const types = (source: string, position?: number): number => {
+      const languageService = service(source);
+      if (position === undefined) {
+        languageService.getSemanticDiagnostics(file);
+      } else {
+        const names = (
+          languageService.getCompletionsAtPosition(file, position, {})?.entries ?? []
+        ).map((entry) => entry.name);
+        expect(names).toContain('status');
+        expect(names).toContain('commit');
+      }
+      return (
+        languageService.getProgram() as ts.Program & { getTypeCount(): number }
+      ).getTypeCount();
+    };
+    const named = types(
+      `${header}\nexport const run = command(repo, 'status', [['--porcelain']]);\n`,
+    );
+    const text = `${header}\nexport const run = command(repo, '', [['--porcelain']]);\n`;
+    const completed = types(text, text.indexOf("''") + 1);
+    // About 92 thousand against 83 thousand; checking every command made it about 167 thousand.
+    expect(completed).toBeLessThan(named * 1.5);
+  }, 120_000);
 });

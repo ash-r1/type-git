@@ -200,8 +200,18 @@ await command(repo, 'commit', [['-m', 'message'], ['--no-verify']]);
 
 Only Git's canonical option names are accepted, not abbreviations such as `--max-cnt`; use
 the negated spelling (`['--no-verify']`) to turn a flag off. When a literal list does not fit
-the grammar, the compiler reports `No overload matches this call`. When the list breaks one of
-the command's rules, the last line names the command and the rule:
+the grammar, the compiler reports `No overload matches this call`, and the lines after it name
+the command and the reason. A word that is not one of the command's words is named, with the
+tuples to write when Git would read it as an option with its value attached:
+
+```text
+Property '[refusedArguments]' is missing in type '[["-n5"]]' but required in type
+'RefusedCommandArguments<"log", "unknown option -n5 (write it as [\"-n\", \"5\"])">'.
+```
+
+An option without its value says to give the value in the same tuple, and a flag given a value
+says that it takes none. When every word is the command's but the list breaks one of its rules,
+the rule is named:
 
 ```text
 Property '[refusedArguments]' is missing in type '[["-m", "x"], ["-F", "f"]]' but required in type
@@ -209,10 +219,9 @@ Property '[refusedArguments]' is missing in type '[["-m", "x"], ["-F", "f"]]' bu
 ```
 
 Remove or change one of the arguments the rule names. Other refusals give a general reason (a
-word out of place, an option without its value, a NUL, or a value Git cannot parse), and for an
-unknown option the detail can compare it with an unrelated option. Check the tuple shape first,
-or run the call: the runtime check throws a `GitArgumentError` whose message names the option or
-rule, such as `log: unknown option --max-count=5`.
+word out of place, an option without its value, a NUL, or a value Git cannot parse). The runtime check throws a
+`GitArgumentError` whose message names the option or rule in the same way, such as
+`log: unknown option --max-count=5 (give the value in its own element: ["--max-count", "5"])`.
 
 With TypeScript 5.9 and 6.0, a literal written after a spread tuple, as in
 `[...words, { operand: 'main' }]`, is widened to `string` and the call is refused; write the
@@ -437,7 +446,7 @@ run no Git:
 try {
   await git.push(repo, { remote: 'origin', refspec: ['main', 'topic'], porcelain: true });
 } catch (error) {
-  if (!(error instanceof GitError)) throw error;
+  if (!(error instanceof git.GitError)) throw error;
   for (const update of error.pushRefUpdates()) {
     console.log(update.ref, update.status, update.reason); // 'refs/heads/main' 'rejected' 'fetch first'
   }

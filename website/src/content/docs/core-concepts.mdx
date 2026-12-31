@@ -126,9 +126,11 @@ await command(repo, 'log', [['--oneline'], ['--max-count', '5'], { operand: 'mai
 ```
 
 When a literal list does not fit the grammar, the compiler reports `No overload matches this
-call`, and the detail can name an unrelated option. Check the tuple shape first, or run the
-call: the runtime check throws a `GitArgumentError` that names the option or rule, such as
-`log: unknown option --max-count=5`.
+call`, and the lines after it name the command and the reason: a word that is not one of the
+command's words (with the tuples to write, as for `-n5`: `write it as ["-n", "5"]`), an option
+without its value, a flag given a value, or the rule the list breaks. The runtime check throws a
+`GitArgumentError` whose message names the option or rule in the same way, such as
+`log: unknown option --max-count=5 (give the value in its own element: ["--max-count", "5"])`.
 
 ## Repository Opening
 

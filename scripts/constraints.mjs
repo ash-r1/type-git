@@ -41,9 +41,15 @@ try {
 
   for (const { file, source } of sources) {
     for (const declaration of source.statements) {
-      if (!ts.isTypeAliasDeclaration(declaration) || !ts.isTypeReferenceNode(declaration.type)) continue;
-      if (declaration.type.typeName.getText(source) !== 'CheckedOptions') continue;
-      const [declared, name] = declaration.type.typeArguments;
+      if (!ts.isTypeAliasDeclaration(declaration)) continue;
+      // `CheckedOptions<...> & States`: an option type that also writes out some of its rules
+      // (typedByOptionType) is checked as a whole.
+      const checked = ts.isIntersectionTypeNode(declaration.type)
+        ? declaration.type.types[0]
+        : declaration.type;
+      if (!ts.isTypeReferenceNode(checked)) continue;
+      if (checked.typeName.getText(source) !== 'CheckedOptions') continue;
+      const [declared, name] = checked.typeArguments;
       // The options are a type literal, or an intersection of type literals and aliases of them,
       // or `Omit<options, 'key' | ...>` of those.
       const literals = (node) =>
@@ -119,7 +125,7 @@ try {
     '| Command | Rule | Origin | Condition | Reason / source |',
     '| --- | --- | --- | --- | --- |'];
   for (const [command, rules] of Object.entries(COMMAND_CONSTRAINTS)) {
-    for (const { id, origin, reason, source, ...condition } of rules) {
+    for (const { id, origin, reason, source, typedByOptionType: _typed, ...condition } of rules) {
       const target = source.startsWith('http') ? source : './option-constraints.md';
       report.push(`| ${command} | ${id} | ${origin} | \`${JSON.stringify(condition).replaceAll('|', '\\|')}\` | [${reason}](${target}) |`);
     }

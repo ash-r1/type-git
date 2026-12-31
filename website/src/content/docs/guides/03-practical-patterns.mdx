@@ -200,7 +200,7 @@ The `category` property provides semantic classification of errors:
 try {
   await git.push(repo);
 } catch (error) {
-  if (error instanceof GitError) {
+  if (error instanceof git.GitError) {
     switch (error.category) {
       case 'auth':
         console.log('Authentication failed - check credentials');

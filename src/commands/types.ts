@@ -3576,6 +3576,80 @@ export type Explained<C extends GitCommandName, A extends readonly unknown[], Ch
     ? never // An argument typed any stays refused.
     : RefusedCommandArguments<C, RefusalReason<C, A>>
   : Checked;
+/**
+ * Whether a word of the argument list is typed `any`. Such a list is refused (the grammar cannot
+ * check the word); saying so before the grammar runs matters for an editor, which completes a word
+ * by resolving the call with that word typed `any`, and the full check of such a list took about
+ * half a second for every completion of an option word.
+ */
+type AnyWord<A extends readonly unknown[]> = true extends (
+  A[number] extends infer E
+    ? E extends readonly unknown[]
+      ? 0 extends 1 & E[number]
+        ? true
+        : false
+      : E extends { readonly operand: infer O }
+        ? 0 extends 1 & O
+          ? true
+          : false
+        : false
+    : false
+)
+  ? true
+  : false;
+/**
+ * Why the first argument outside the command's words is refused, for the error message of the
+ * reporting overload only; never when every argument is one of the command's words.
+ */
+type VocabularyReason<C extends GitCommandName, A extends readonly unknown[]> = A extends readonly [
+  infer E,
+  ...infer Rest,
+]
+  ? E extends GitCommandArgument<C>
+    ? VocabularyReason<C, Rest>
+    : WordReason<GitCommandArgument<C>, E>
+  : never;
+type WordReason<G, E> = E extends readonly [infer W extends string, ...infer V]
+  ? [Extract<G, readonly [W, ...unknown[]]>] extends [never]
+    ? W extends ''
+      ? 'unknown option "" (an empty word)'
+      : `unknown option ${W}${AttachedHint<G, W>}`
+    : V extends readonly []
+      ? `${W} takes a value; give it in the same tuple, as in ["${W}", "<value>"]`
+      : [TakesValue<G, W>] extends [never]
+        ? `${W} takes no value`
+        : `this value of ${W} is not accepted`
+  : E extends { readonly operand: unknown }
+    ? 'an operand is a string'
+    : 'each argument is an option tuple, ["--"], or { operand: string }';
+/** The tuples of option W that have a value slot (required or optional). */
+type TakesValue<G, W extends string> = Exclude<
+  Extract<G, readonly [W, ...unknown[]]>,
+  readonly [W]
+>;
+/** Whether every letter of a short-option cluster is a flag of the command. */
+type AllFlags<G, R extends string> = R extends `${infer L}${infer Rest}`
+  ? [Extract<G, readonly [`-${L}`]>] extends [never]
+    ? false
+    : AllFlags<G, Rest>
+  : true;
+type AttachedHint<G, W extends string> = W extends `--${infer N}=${infer V}`
+  ? N extends ''
+    ? ''
+    : [TakesValue<G, `--${N}`>] extends [never]
+      ? ''
+      : ` (give the value in its own element: ["--${N}", "${V}"])`
+  : W extends `--${string}`
+    ? ''
+    : W extends `-${infer L}${infer R}`
+      ? R extends ''
+        ? ''
+        : [TakesValue<G, `-${L}`>] extends [never]
+          ? AllFlags<G, `${L}${R}`> extends true
+            ? ' (write each short option in its own tuple)'
+            : ''
+          : ` (write it as ["-${L}", "${R}"])`
+      : '';
 type GenericRefusal =
   'a word out of place, an option without its value, a NUL, or a value Git cannot parse';
 /** The first final rule a refused state breaks, for the error message only; see CheckRules. */
@@ -3625,12 +3699,26 @@ type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [Di
  * overload, and only these overloads describe the argument words of the named command. The text
  * overload is repeated last because TypeScript 7 reports only the last overload whose arity fits
  * a refused call, and only this one names the rule that the arguments break.
+ *
+ * When `C` is every command name, the check is skipped (`Checked` is `unknown`). An editor
+ * completing the command name resolves the call with the name left out, so `C` is the whole
+ * union there, and checking the arguments against each command took several seconds for every
+ * completion. A name typed as the whole `GitCommandName` gets only the word check of `A` at compile
+ * time; the runtime check still applies the command's rules.
  */
 export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3640,7 +3728,15 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3650,7 +3746,15 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,
@@ -3720,7 +3824,39 @@ export interface GitCommandFunction {
   <
     C extends GitCommandName,
     const A extends readonly GitCommandArgument<NoInfer<C>>[],
-    Checked = Explained<C, A, CheckedCommandArguments<C, A>>,
+    Checked = unknown extends C
+      ? never // A command name typed any stays refused.
+      : GitCommandName extends C
+        ? unknown
+        : 0 extends 1 & A
+          ? never // An argument list typed any stays refused.
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : Explained<C, A, CheckedCommandArguments<C, A>>,
+  >(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<Checked>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
+  // Reporting only: reached when every overload above refused the call, as the last overload it
+  // gives the error TypeScript 7 prints. Its words are not limited to the command's, so the error
+  // names the first word that is not one of them, or else the rule the arguments break. It accepts
+  // nothing the text overload above refuses.
+  <
+    C extends GitCommandName,
+    const A extends readonly unknown[],
+    Checked = unknown extends C
+      ? never
+      : GitCommandName extends C
+        ? RefusedCommandArguments<C, GenericRefusal>
+        : 0 extends 1 & A
+          ? never
+          : AnyWord<A> extends true
+            ? RefusedCommandArguments<C, GenericRefusal>
+            : [VocabularyReason<C, A>] extends [never]
+              ? Explained<C, A, CheckedCommandArguments<C, A>>
+              : RefusedCommandArguments<C, VocabularyReason<C, A>>,
   >(
     target: GitCommandTarget,
     command: C,

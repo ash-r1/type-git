@@ -174,8 +174,10 @@ await git.logLineRange(repo, '10,20:src/app.ts');
 await git.logLineRange(repo, [':main:src/main.c', '/^export/,+5:src/index.ts'], { maxCount: 5 });
 ```
 
-Git digs the ranges from one commit, so `ref` is that commit or a range with one positive end,
-and the options `all` and `paths` are not accepted.
+Git digs the ranges from one commit: `ref`, a range with one positive end, or what the ref
+selectors (`all`, `branches`, `tags`, `remotes`, `glob`) name. Git fails when they give it two
+starting points or more (`all` gives `HEAD` and its branch, so it fails in most repositories) or
+none. `paths` and `follow` are not accepted.
 
 ### Ref updates of fetch and push
 

@@ -193,7 +193,7 @@ try {
 try {
   await git.push(repo);
 } catch (error) {
-  if (error instanceof GitError) {
+  if (error instanceof git.GitError) {
     switch (error.category) {
       case 'auth':
         console.log('認証に失敗しました。資格情報を確認してください');

@@ -110,7 +110,7 @@ await command(repo, 'remote add', [{ operand: 'origin' }, { operand: '/path/to/u
 await command(repo, 'log', [['--oneline'], ['--max-count', '5'], { operand: 'main' }, ['--'], { operand: 'src/' }]);
 ```
 
-リテラルのリストが文法に合わないと、コンパイラーは `No overload matches this call` を報告し、その詳細に無関係なオプション名が出ることがあります。まずタプルの形を確かめるか、実行してみてください。実行時の検査は、`log: unknown option --max-count=5` のように、オプションや規則の名前を含む `GitArgumentError` を投げます。
+リテラルのリストが文法に合わないと、コンパイラーは `No overload matches this call` を報告し、続く行にコマンドと理由を出します。理由は、コマンドの語でない語（`-n5` なら `write it as ["-n", "5"]` のように書くべきタプルも出ます）、値のないオプション、値を渡されたフラグ、またはリストが破った規則です。実行時の検査も、`log: unknown option --max-count=5 (give the value in its own element: ["--max-count", "5"])` のように、同じ形でオプションや規則を名指しする `GitArgumentError` を投げます。
 
 ## リポジトリを開く
 

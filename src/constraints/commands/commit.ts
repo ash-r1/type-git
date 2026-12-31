@@ -20,6 +20,7 @@ export const commitConstraints = [
   },
   {
     id: 'commit.include-only-all',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'exclusive',
     keys: ['include', 'only', 'all'],
     origin: 'git',
@@ -54,6 +55,7 @@ export const commitConstraints = [
   },
   {
     id: 'commit.all-pathspec-file',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'exclusive',
     keys: ['all', 'pathspecFromFile'],
     origin: 'git',
@@ -64,6 +66,7 @@ export const commitConstraints = [
   // cannot open and newer Git ignores, so it supplies no paths.
   {
     id: 'commit.include-paths',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'requiresAny',
     when: active('include'),
     choices: [
@@ -76,6 +79,7 @@ export const commitConstraints = [
   },
   {
     id: 'commit.paths',
+    typedByOptionType: true, // CommitPathStates in src/core/repo.ts
     kind: 'conflicts',
     when: { key: 'paths', test: 'nonempty' },
     others: [active('all'), { key: 'pathspecFromFile', test: 'nonempty' }],
@@ -84,5 +88,5 @@ export const commitConstraints = [
       'Git refuses command-line paths with -a ("paths ... with -a does not make sense") and with a nonempty pathspec file.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
   },
-  pathspecFileNulRequiresFile('commit', 'builtin/commit.c'),
+  { ...pathspecFileNulRequiresFile('commit', 'builtin/commit.c'), typedByOptionType: true },
 ] as const satisfies readonly Constraint[];
