@@ -278,7 +278,10 @@ type-git's functions every one of them becomes a `GitError` of kind `SpawnFailed
 passes a `cwd` for an absolute `workdir` or `gitDir`, and for companion programs) fails the same
 way, and Node and Bun word it as if the program were missing (`spawn git ENOENT`; Deno says
 `No such cwd`); after a failure worded as not found, the runner checks the directory and reports
-`The repository directory does not exist: <dir> (<the runtime's message>)`.
+`The repository directory does not exist: <dir> (<the runtime's message>)`. A directory replaced by
+a file gives `spawn ENOTDIR` (Node), `ENOTDIR: not a directory, posix_spawn 'git'` (Bun) or
+`cwd is not a directory` (Deno), reported as `The repository directory is not a directory: <dir>
+(...)`.
 
 `handlers.onStderr` is supplied only when progress callbacks or trace hooks need incremental
 stderr; call it with each chunk as it arrives. `handlers.onStdout` is not used by the runner.

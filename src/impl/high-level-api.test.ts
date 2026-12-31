@@ -812,6 +812,12 @@ describe('High-level API', () => {
       expect((error as GitError).message).toMatch(
         /^The repository directory does not exist: .*repo \(/,
       );
+      // Replaced by a file: Node says only `spawn ENOTDIR`.
+      await writeFile(repoPath, 'not a directory');
+      const notDirectory = await tg.status(repo).catch((e: unknown) => e);
+      expect((notDirectory as GitError).message).toMatch(
+        /^The repository directory is not a directory: .*repo \(/,
+      );
     });
   });
 

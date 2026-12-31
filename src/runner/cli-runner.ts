@@ -185,7 +185,8 @@ const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.
  * and `octopus` strategies print without a `CONFLICT` line.
  */
 /** The runtimes' wording of a spawn that found no program or no working directory. */
-const SPAWN_NOT_FOUND = /ENOENT|No such cwd|entity not found|NotFound/;
+const SPAWN_NOT_FOUND =
+  /ENOENT|ENOTDIR|No such cwd|cwd is not a directory|entity not found|NotFound|Not a directory/;
 const STDOUT_CONFLICT = /^(?:CONFLICT \(|Automatic merge failed; fix conflicts)/m;
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;
 
@@ -1477,19 +1478,25 @@ export class CliRunner {
         throw error;
       }
       const reason = error instanceof Error ? error.message : String(error);
-      // A repository directory removed after the handle was made: Node and Bun then report the
-      // program as missing (`spawn git ENOENT`), so name the directory instead.
-      let missingCwd = false;
+      // A repository directory removed (or replaced by a file) after the handle was made: Node and
+      // Bun then word it as a problem of the program (`spawn git ENOENT`, `spawn ENOTDIR`), so
+      // name the directory instead.
+      let cwdProblem: string | undefined;
       if (!signal?.aborted && cwd !== undefined && SPAWN_NOT_FOUND.test(reason)) {
         try {
-          missingCwd = !(await this.fs.exists(cwd));
+          // `<dir>/.` exists only when `<dir>` is a directory.
+          cwdProblem = !(await this.fs.exists(cwd))
+            ? 'does not exist'
+            : !(await this.fs.exists(`${cwd}/.`))
+              ? 'is not a directory'
+              : undefined;
         } catch {
           // An FsAdapter that cannot tell leaves the runtime's message as it is.
         }
       }
       throw new GitError(
         signal?.aborted ? 'Aborted' : 'SpawnFailed',
-        missingCwd ? `The repository directory does not exist: ${cwd} (${reason})` : reason,
+        cwdProblem ? `The repository directory ${cwdProblem}: ${cwd} (${reason})` : reason,
         {
           argv,
           ...(target.type === 'worktree'
