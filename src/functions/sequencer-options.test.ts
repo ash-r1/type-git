@@ -10,12 +10,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { cherryPick } from './cherry-pick.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { merge } from './merge.js';
 import { rebase } from './rebase.js';
@@ -47,7 +47,7 @@ describe('sequencer options', () => {
   /** A repository whose `main` and `topic` both change `file.txt`, so picks conflict. */
   async function conflicting(): Promise<WorktreeRepo> {
     counter += 1;
-    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+    const repo = (await initRepo(git, join(tempDir, `repo-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const file = join(repo.workdir, 'file.txt');

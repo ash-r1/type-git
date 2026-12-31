@@ -11,13 +11,13 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { withoutRepositoryEnv } from '../../test/support/git-env.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { LogOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { diff } from './diff.js';
 import { diffEx } from './extended/diff.js';
-import { init } from './git/init.js';
 import { log } from './log.js';
 import { show } from './show.js';
 
@@ -82,7 +82,7 @@ describe('log commit selection', () => {
       home: join(root, 'home'),
       env: { GIT_CONFIG_NOSYSTEM: '1', ...identity },
     };
-    repo = (await init(git, join(root, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(root, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     write('a.txt', 'hello\n');
     sh(['add', 'a.txt']);
     commit('add a', '2020-01-01T00:00:00Z');

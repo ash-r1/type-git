@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitError } from '../core/types.js';
@@ -21,7 +22,7 @@ beforeAll(async () => {
   tempDir = await mkdtemp(join(tmpdir(), 'type-git-revision-file-name-'));
   const env = { GIT_CONFIG_GLOBAL: join(tempDir, 'global'), GIT_CONFIG_NOSYSTEM: '1' };
   await writeFile(env.GIT_CONFIG_GLOBAL, '');
-  repo = await tg.init(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
+  repo = await initRepo(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
   await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
   await tg.raw(repo, ['config', 'user.name', 'Test User']);
   await writeFile(join(repo.workdir, 'fileonly'), 'one\n');

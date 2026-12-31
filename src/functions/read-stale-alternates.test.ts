@@ -7,11 +7,11 @@ import { mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { init } from './git/init.js';
 import { grep, grepFiles } from './grep.js';
 import { nameRev } from './name-rev.js';
 import { raw } from './repository.js';
@@ -37,7 +37,7 @@ describe('read functions with a stale alternates entry', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     const git: GitContext = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'a.txt'), 'hello\n');
     await run(['add', 'a.txt']);
     await run(['commit', '-m', 'one']);

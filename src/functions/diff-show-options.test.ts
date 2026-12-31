@@ -9,13 +9,13 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withoutRepositoryEnv } from '../../test/support/git-env.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { DiffOutput, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { diff, hasDiff } from './diff.js';
 import { diffEx } from './extended/diff.js';
-import { init } from './git/init.js';
 import { show } from './show.js';
 
 const identity = {
@@ -53,7 +53,7 @@ describe('diff and show diff options', () => {
   describe('whitespace and algorithm', () => {
     let repo: WorktreeRepo;
     beforeAll(async () => {
-      repo = (await init(git, join(root, 'ws'), { initialBranch: 'main' })) as WorktreeRepo;
+      repo = (await initRepo(git, join(root, 'ws'), { initialBranch: 'main' })) as WorktreeRepo;
       await writeFile(join(repo.workdir, 'a.txt'), 'one two\nend\n');
       await writeFile(join(repo.workdir, 'b.txt'), 'x\ny\n');
       await writeFile(join(repo.workdir, 'c.txt'), 'line\n');
@@ -168,7 +168,7 @@ describe('diff and show diff options', () => {
   describe('a merge commit in show', () => {
     let repo: WorktreeRepo;
     beforeAll(async () => {
-      repo = (await init(git, join(root, 'merge'), { initialBranch: 'main' })) as WorktreeRepo;
+      repo = (await initRepo(git, join(root, 'merge'), { initialBranch: 'main' })) as WorktreeRepo;
       await writeFile(join(repo.workdir, 'f'), 'a\nx\n');
       await writeFile(join(repo.workdir, 'g'), 'q\n');
       sh(repo, 'add', '.');
@@ -254,7 +254,9 @@ describe('diff and show diff options', () => {
   describe('stage during a merge conflict', () => {
     let repo: WorktreeRepo;
     beforeAll(async () => {
-      repo = (await init(git, join(root, 'conflict'), { initialBranch: 'main' })) as WorktreeRepo;
+      repo = (await initRepo(git, join(root, 'conflict'), {
+        initialBranch: 'main',
+      })) as WorktreeRepo;
       await writeFile(join(repo.workdir, 'f'), 'base\n');
       sh(repo, 'add', '.');
       sh(repo, 'commit', '-q', '-m', 'base');

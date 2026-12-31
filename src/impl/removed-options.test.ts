@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -20,7 +21,7 @@ describe('options removed from the types', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-removed-options-'));
     git = { runtime: createNodeAdapters(), home: root, env: { GIT_CONFIG_NOSYSTEM: '1' } };
-    repo = await tg.init(git, join(root, 'repo'), { initialBranch: 'main' });
+    repo = await initRepo(git, join(root, 'repo'), { initialBranch: 'main' });
   });
 
   afterAll(async () => {

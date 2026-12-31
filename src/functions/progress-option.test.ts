@@ -7,6 +7,7 @@ import { cp, mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters, SpawnOptions, StreamHandler } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
@@ -14,7 +15,6 @@ import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, type GitProgress, type LfsProgress } from '../core/types.js';
 import { checkout } from './checkout.js';
 import { mergeEx } from './extended/merge.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { merge } from './merge.js';
 import { raw } from './repository.js';
@@ -55,7 +55,7 @@ describe('progress option of switch, checkout and merge', { timeout: 120_000 }, 
 
   /** Built once and copied per test: building it runs many processes, which is slow on Windows. */
   async function template(): Promise<void> {
-    const repo = (await init(git, join(tempDir, 'template'), {
+    const repo = (await initRepo(git, join(tempDir, 'template'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const lines = (i: number): string =>

@@ -8,12 +8,12 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { clone } from './git/clone.js';
-import { init } from './git/init.js';
 import { raw } from './repository.js';
 import { worktreeAdd, worktreeMove, worktreeRepair } from './worktree.js';
 
@@ -42,7 +42,7 @@ describe('worktree and init options', () => {
   /** A repository on `main` with two commits. */
   async function twoCommits(): Promise<WorktreeRepo> {
     counter += 1;
-    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+    const repo = (await initRepo(git, join(tempDir, `repo-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await run(repo, ['commit', '--allow-empty', '-m', 'one']);
@@ -244,7 +244,7 @@ describe('worktree and init options', () => {
 
   it.skipIf(!atLeast(2, 45))('init refFormat chooses the ref storage format', async () => {
     counter += 1;
-    const repo = (await init(git, join(tempDir, `reftable-${counter}`), {
+    const repo = (await initRepo(git, join(tempDir, `reftable-${counter}`), {
       refFormat: 'reftable',
     })) as WorktreeRepo;
     expect(await run(repo, ['rev-parse', '--show-ref-format'])).toBe('reftable');
@@ -252,7 +252,7 @@ describe('worktree and init options', () => {
 
   it('init refuses an unknown ref format', async () => {
     await expect(
-      init(git, join(tempDir, 'bogus-format'), { refFormat: 'bogus' as never }),
+      initRepo(git, join(tempDir, 'bogus-format'), { refFormat: 'bogus' as never }),
     ).rejects.toThrow(GitArgumentError);
   });
 });

@@ -238,25 +238,22 @@ describe('independent initial depth atoi profile', () => {
       ['end', ['git', 'fetch', '--all', '--depth=2147483648']],
     ]);
   });
-  it('validates convenience depth against the observed saturation profile', async () => {
+  it('refuses a convenience depth that only a 64-bit atoi reads, without starting Git', async () => {
     const adapters = createNodeAdapters();
-    adapters.fs.createTempFile = vi.fn().mockResolvedValue('/fixture/depth-profile');
-    adapters.fs.deleteFile = vi.fn().mockResolvedValue(undefined);
-    adapters.fs.writeFile = vi.fn().mockResolvedValue(undefined);
-    adapters.exec.spawn = vi
-      .fn()
-      .mockResolvedValue(
-        result(
-          128,
-          "fatal: destination path '/fixture/depth-profile' already exists and is not an empty directory.\n",
-        ),
-      );
+    adapters.exec.spawn = vi.fn();
+    adapters.fs.createTempFile = vi.fn();
+    const runner = new CliRunner(adapters);
     await expect(
-      new CliRunner(adapters).validateFilterOptions({ type: 'global' }, 'clone', {
-        depth: 2147483648,
-      }),
+      runner.validateFilterOptions({ type: 'global' }, 'clone', { depth: 2147483648 }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      runner.validateFetchOptions({ type: 'global' }, { depth: 2147483648 }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      runner.validateFilterOptions({ type: 'global' }, 'clone', { depth: 2147483647 }),
     ).resolves.toBeUndefined();
-    expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    expect(adapters.fs.createTempFile).not.toHaveBeenCalled();
   });
   it('preserves native fallback for unknown output and cleans up the observation file', async () => {
     const adapters = createNodeAdapters();

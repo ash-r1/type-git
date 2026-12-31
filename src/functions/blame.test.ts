@@ -7,12 +7,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { BlameOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { blame, parseBlamePorcelain } from './blame.js';
-import { init } from './git/init.js';
 import { raw } from './repository.js';
 
 describe('blame', () => {
@@ -40,7 +40,7 @@ describe('blame', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'f'), 'alpha\nbeta\n');
     await run(['add', 'f']);
     await run(['commit', '-m', 'first'], {
@@ -78,7 +78,7 @@ describe('blame', () => {
   });
 
   it('reads names and summaries as UTF-8 whatever i18n.logOutputEncoding says', async () => {
-    const latin = (await init(git, join(tempDir, 'latin'), {
+    const latin = (await initRepo(git, join(tempDir, 'latin'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await writeFile(join(latin.workdir, 'f'), 'x\n');

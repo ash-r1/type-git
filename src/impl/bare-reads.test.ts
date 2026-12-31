@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { ExecAdapter } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
@@ -31,7 +32,7 @@ describe('bare repository reads and ref updates', () => {
   beforeAll(async () => {
     base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-bare-reads-')));
     git = { runtime: createNodeAdapters(), env };
-    const work = await tg.init(git, join(base, 'work'), { initialBranch: 'main' });
+    const work = await initRepo(git, join(base, 'work'), { initialBranch: 'main' });
     await writeFile(join(base, 'work', 'a'), 'a\n');
     await tg.add(work, ['a']);
     await tg.commit(work, { message: 'first' });

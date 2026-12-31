@@ -9,6 +9,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -18,7 +19,6 @@ import { cherryPick } from '../functions/cherry-pick.js';
 import { openUntrustedRepo } from '../functions/extended/open.js';
 import { fetch } from '../functions/fetch.js';
 import { clone } from '../functions/git/clone.js';
-import { init } from '../functions/git/init.js';
 import { openRepo } from '../functions/git/open.js';
 import { raw } from '../functions/repository.js';
 import { revert } from '../functions/revert.js';
@@ -49,7 +49,7 @@ describe('options are read once', () => {
 
   /** A repository on `main` whose tip merges a side branch. */
   async function withMerge(): Promise<WorktreeRepo> {
-    const repo = (await init(git, path('repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, path('repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'a.txt'), 'a\n');
     await run(repo, ['add', 'a.txt']);
     await run(repo, ['commit', '-m', 'root']);
@@ -151,7 +151,7 @@ describe('options are read once', () => {
 
   it('init keeps the kind of repository it was asked for', async () => {
     const opts: { bare?: boolean } = {};
-    const pending = init(git, path('init'), opts);
+    const pending = initRepo(git, path('init'), opts);
     opts.bare = true;
     expect((await pending).kind).toBe('worktree');
   });
@@ -174,6 +174,6 @@ describe('options are read once', () => {
         return true;
       }
     }
-    expect((await init(git, path('init'), new InitOptions())).kind).toBe('bare');
+    expect((await initRepo(git, path('init'), new InitOptions())).kind).toBe('bare');
   });
 });

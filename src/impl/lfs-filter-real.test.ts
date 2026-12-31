@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { withoutRepositoryEnv } from '../../test/support/git-env.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -131,7 +132,7 @@ describe.skipIf(!HAS_GIT_LFS)('Git LFS filters against real git-lfs', () => {
     home = join(tempDir, 'home');
     await mkdir(home);
     const git: GitContext = { runtime: createNodeAdapters(), home };
-    const created = await tg.init(git, join(tempDir, 'repo'), { initialBranch: 'main' });
+    const created = await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' });
     if (!('workdir' in created)) {
       throw new Error('Expected a worktree repository');
     }

@@ -6,11 +6,11 @@ import { chmod, mkdir, mkdtemp, rm, symlink, unlink, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { StashShowOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { raw } from './repository.js';
 import { parseStashShow, stashShow } from './stash.js';
@@ -38,7 +38,7 @@ describe('stashShow', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'a'), '1\n2\n3\n4\n5\n6\n7\n');
     await writeFile(join(repo.workdir, 'bin'), 'x\0y');
     await writeFile(join(repo.workdir, 'keep'), 'k\n');
@@ -183,7 +183,9 @@ describe('stashShow', () => {
   });
 
   it('lists submodules whatever the ignore settings say', async () => {
-    const sub = (await init(git, join(tempDir, 'sub'), { initialBranch: 'main' })) as WorktreeRepo;
+    const sub = (await initRepo(git, join(tempDir, 'sub'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
     await writeFile(join(sub.workdir, 'f'), 'one\n');
     await raw(sub, ['add', 'f']);
     await raw(sub, ['commit', '-m', 'one']);

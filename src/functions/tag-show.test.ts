@@ -7,11 +7,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { raw } from './repository.js';
 import { tagShow } from './tag.js';
@@ -44,7 +44,7 @@ describe('tagShow', () => {
         GIT_COMMITTER_DATE: '1700000000 +0900',
       },
     };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await run(['commit', '--allow-empty', '-m', 'first commit message']);
     head = await run(['rev-parse', 'HEAD']);
   });

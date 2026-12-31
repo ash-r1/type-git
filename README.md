@@ -56,7 +56,9 @@ This library wraps Git CLI with a focus on:
 | `--show-stash` in status | 2.35.0 |
 | Partial clone (`--filter`) | 2.18.0 |
 | Sparse checkout (`--sparse`) | 2.25.0 |
+| `init(ctx, path, { initialBranch })` | 2.28.0 |
 | SHA-256 repositories | 2.29.0 |
+| `remoteGetUrl(repo, name, { allowMissing: true })` resolving `undefined` | 2.30.0 |
 | Untrusted repositories (`openUntrustedRepo()` and its bare and any variants) | 2.38.0 |
 
 ### `type-git/strict` on older Git

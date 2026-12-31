@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { withoutRepositoryEnv } from '../../test/support/git-env.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
@@ -227,7 +228,7 @@ describe('diff rename, copy and rewrite detection values', () => {
         env: { HOME: home, XDG_CONFIG_HOME: join(home, 'xdg'), GIT_CONFIG_NOSYSTEM: '1' },
       };
       const workdir = join(tempDir, 'repo');
-      repo = (await tg.init(git, workdir, { initialBranch: 'main' })) as WorktreeRepo;
+      repo = (await initRepo(git, workdir, { initialBranch: 'main' })) as WorktreeRepo;
       const sh = (...argv: string[]): string =>
         execFileSync('git', ['-C', workdir, ...argv], {
           encoding: 'utf8',

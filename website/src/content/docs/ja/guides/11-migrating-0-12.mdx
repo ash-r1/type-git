@@ -207,3 +207,12 @@ const locks = await lfs.lfsLocks(repo).catch((error: unknown) => {
 - `git lfs lock`・`git lfs unlock`（パス指定・ID 指定とも）のあとの git-lfs の既定の 404 のメッセージ（`Repository or object not found: ...`）は、category が `lfs` で再試行できないものになり、`error.lfsLockFailure()` は `undefined` を返します。以前は `permission`（`lfsLockFailure()` は `'lock-refused'` か `'unlock-refused'`）か `unknown` でした。ロック API のないサーバーはこう答えます。
 - push 前のロックの検証（`lfs.locksverify`）をサーバーが 401 か 403 で拒んだとき（`error: Authentication error: ...`、git-lfs 2 では `ERROR:`）は、category が `auth` になりました。
 - LFS の転送でオブジェクト1つに 5xx か 429 が返ったとき（`[<oid>] ...: [503] ...`）は、`unknown` ではなく category が `lfs` で再試行できるものになりました。507（容量不足）は以前から `lfs` で、再試行できないままです。
+
+## ほかの関数も起動する Git が1回になった
+
+0.12 の後のリリースで、次の関数が起動していた余分な Git をなくしました。
+
+- `init(ctx, path, { initialBranch })` は、`--initial-branch` のない Git 2.28 未満への回避をやめました。Git の拒否はそのまま例外になります。そのような Git では、`init(ctx, path)` のあとに `symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')` を呼んでください。
+- `remoteGetUrl(repo, name, { allowMissing: true })` が `undefined` を返すのは、Git の終了コードが 2 のときだけです。Git 2.30 以降は設定にないリモートでそう終了します。それより前の Git は 128 で終了し、この呼び出しは `git remote` に聞き直さずに例外を投げます。そこでは先に `remoteList(repo)` で確かめてください。
+- `mergeBaseForkPoint()` は Git の答えをそのまま返すので、`undefined` には Git が読めない履歴の場合も含まれます。両者を区別するには、以前の `mergeBaseForkPoint()` と同じく聞き直す `mergeBaseForkPointEx()` を使ってください。
+- `clone`・`fetch`・`submoduleUpdate`・`cherryPick`・`revert` は、Git のビルドによって意味の変わる数（2147483647 を超える `depth`、`mainline: 2147483648`、`blob:limit=-0` のような負のサイズ）を、手元の Git を調べずに `GitArgumentError` で拒否します。

@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { CloneOpts } from '../core/git.js';
@@ -17,7 +18,6 @@ import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { fetch } from './fetch.js';
 import { clone as cloneRepo } from './git/clone.js';
-import { init } from './git/init.js';
 import { merge } from './merge.js';
 import { pull } from './pull.js';
 import { push } from './push.js';
@@ -72,7 +72,7 @@ describe('transport options', () => {
         '[gc]\n\tauto = 0\n[protocol]\n\tversion = 2\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    upstream = (await init(git, join(tempDir, 'upstream'), {
+    upstream = (await initRepo(git, join(tempDir, 'upstream'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await commit(upstream, 'one');
@@ -217,7 +217,7 @@ describe('transport options', () => {
 
     it('passes an empty shallowSince, which Git reads as now', async () => {
       // Git reads an empty date as now, so with only older commits it selects none and fails.
-      const old = (await init(git, join(tempDir, 'old-upstream'), {
+      const old = (await initRepo(git, join(tempDir, 'old-upstream'), {
         initialBranch: 'main',
       })) as WorktreeRepo;
       const date = '2001-01-01T00:00:00Z';

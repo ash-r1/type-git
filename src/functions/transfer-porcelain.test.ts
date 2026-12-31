@@ -7,6 +7,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -14,7 +15,6 @@ import { parseFetchPorcelain, parsePushPorcelain } from '../core/transfer-porcel
 import { GitArgumentError, GitError } from '../core/types.js';
 import { fetch } from './fetch.js';
 import { clone } from './git/clone.js';
-import { init } from './git/init.js';
 import { openBareRepo, openRepo } from './git/open.js';
 import { version } from './git/version.js';
 import { push } from './push.js';
@@ -42,7 +42,7 @@ describe('fetch and push with porcelain', () => {
   /** A bare remote holding `main` and two clones of it. */
   async function setup(): Promise<{ bare: string; a: WorktreeRepo; b: WorktreeRepo }> {
     counter += 1;
-    const seed = (await init(git, join(tempDir, `seed-${counter}`), {
+    const seed = (await initRepo(git, join(tempDir, `seed-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await writeFile(join(seed.workdir, 'f'), 'base\n');

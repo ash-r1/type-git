@@ -3,7 +3,6 @@ import type { InitOpts } from '../../core/git.js';
 import type { NonEmptyLiteral } from '../../core/literal-values.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import { validateOptions } from '../../core/option-rules.js';
-import { messageLines } from '../../core/redact.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { removeAbortedDestination } from '../../internal/aborted-destination.js';
@@ -99,8 +98,8 @@ export async function init(
     }
   }
 
-  // Initial branch (Git 2.28+; older Git falls back to symbolic-ref below). Git refuses an empty
-  // separate git dir in every version.
+  // Initial branch (Git 2.28+; older Git refuses the option). Git refuses an empty separate git
+  // dir in every version.
   const initialBranch = opts?.initialBranch;
   const separateGitDir = opts?.separateGitDir;
   if (initialBranch !== undefined) {
@@ -109,8 +108,9 @@ export async function init(
   if (separateGitDir !== undefined) {
     checkedOptionValue('init', 'separateGitDir', separateGitDir);
   }
-  // Spliced in just before the path below, so the fallback can drop it.
-  const branchArgs = initialBranch ? ['--initial-branch', initialBranch] : [];
+  if (initialBranch) {
+    args.push('--initial-branch', initialBranch);
+  }
 
   // Object format
   if (opts?.objectFormat) {
@@ -131,28 +131,10 @@ export async function init(
   const destinationExisted = await ctx.runtime.fs.exists(path);
   const alreadyAborted = opts?.signal?.aborted;
   try {
-    try {
-      await runner.runOrThrow({ type: 'global' }, [...args, ...branchArgs, pathOperand], {
-        signal: opts?.signal,
-        onProgress: opts?.onProgress,
-      });
-    } catch (error) {
-      // Git before 2.28 has no --initial-branch: init without it, then point HEAD at the branch.
-      // No version probe is needed, and newer Git never takes this path.
-      if (!(branchArgs.length > 0 && isUnknownInitialBranchOption(error))) {
-        throw error;
-      }
-      await runner.runOrThrow({ type: 'global' }, [...args, pathOperand], {
-        signal: opts?.signal,
-        onProgress: opts?.onProgress,
-      });
-      const context = opts?.bare
-        ? { type: 'bare' as const, gitDir: path }
-        : { type: 'worktree' as const, workdir: path };
-      await runner.runOrThrow(context, ['symbolic-ref', 'HEAD', `refs/heads/${initialBranch}`], {
-        signal: opts?.signal,
-      });
-    }
+    await runner.runOrThrow({ type: 'global' }, [...args, pathOperand], {
+      signal: opts?.signal,
+      onProgress: opts?.onProgress,
+    });
   } catch (error) {
     // Clean up on abort if cleanupOnAbort is true (default)
     if (
@@ -172,18 +154,4 @@ export async function init(
   }
 
   return createWorktreeRepo(baseRunner, path);
-}
-
-/**
- * Whether Git refused `--initial-branch` as an unknown option (Git before 2.28). Git exits 129
- * for a usage error and names the option on the first line; the wording itself is translated,
- * so only the exit code and the option name are matched.
- */
-function isUnknownInitialBranchOption(error: unknown): boolean {
-  if (!(error instanceof GitError) || error.kind === 'Aborted' || error.context.exitCode !== 129) {
-    return false;
-  }
-  const firstLine =
-    messageLines(error.context.stderr ?? '').find((line) => line.trim() !== '') ?? '';
-  return firstLine.includes('initial-branch');
 }

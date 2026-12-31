@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -20,7 +22,7 @@ describe('remote URLs and tag deletion', () => {
 
   async function repository(): Promise<WorktreeRepo> {
     counter += 1;
-    const repo = (await tg.init(git, join(tempDir, `repo-${counter}`), {
+    const repo = (await initRepo(git, join(tempDir, `repo-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await tg.raw(repo, ['commit', '--allow-empty', '-m', 'base'], { throwOnNonZero: true });
@@ -130,9 +132,13 @@ describe('remote URLs and tag deletion', () => {
     expect(await tg.remoteGetUrl(repo, 'origin', { all: true })).toEqual([
       'https://example.com/fetch.git',
     ]);
-    await expect(
-      tg.remoteGetUrl(repo, 'nope', { all: true, allowMissing: true }),
-    ).resolves.toBeUndefined();
+    // Git before 2.30 exits with 128 for a missing remote, which throws.
+    const missing = tg.remoteGetUrl(repo, 'nope', { all: true, allowMissing: true });
+    if (gitAtLeast(2, 30)) {
+      await expect(missing).resolves.toBeUndefined();
+    } else {
+      await expect(missing).rejects.toMatchObject({ context: { exitCode: 128 } });
+    }
     await expect(tg.remoteGetUrl(repo, 'nope', { all: true })).rejects.toBeInstanceOf(GitError);
   });
 

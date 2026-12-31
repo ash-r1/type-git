@@ -43,7 +43,7 @@ describe('0.4 typed output contracts (real Git)', () => {
         GIT_COMMITTER_EMAIL: 'test@example.com',
       },
     };
-    repo = await tg.init(git, join(root, 'repo'), { initialBranch: 'main' });
+    repo = await initRepo(git, join(root, 'repo'), { initialBranch: 'main' });
     await tg.commit(repo, { message: 'initial', allowEmpty: true });
   });
   afterEach(async () => {
@@ -121,7 +121,7 @@ describe('0.4 typed output contracts (real Git)', () => {
   });
 
   it('returns actual config values including whitespace, newlines, tabs, and empty strings in all contexts', async () => {
-    const bare = await tg.init(git, join(root, 'bare'), { bare: true });
+    const bare = await initRepo(git, join(root, 'bare'), { bare: true });
     // The same checks run against repository config and global config.
     const repoView = (target: tg.Repo) => ({
       get: (key: 'core.filemode' | 'push.default') => tg.configGet(target, key),
@@ -224,7 +224,7 @@ describe('0.4 typed output contracts (real Git)', () => {
     await mkdir(destination);
     await writeFile(join(destination, 'keep'), 'user data');
     for (const operation of [
-      () => tg.init(git, destination, { signal: AbortSignal.abort() }),
+      () => initRepo(git, destination, { signal: AbortSignal.abort() }),
       () => tg.clone(git, repo.workdir, destination, { signal: AbortSignal.abort() }),
     ]) {
       await expect(operation()).rejects.toMatchObject({ kind: 'Aborted' });
@@ -233,7 +233,7 @@ describe('0.4 typed output contracts (real Git)', () => {
   });
 
   it('uses the complete transport option set for bare repositories', async () => {
-    const destination = await tg.init(git, join(root, 'remote'), { bare: true });
+    const destination = await initRepo(git, join(root, 'remote'), { bare: true });
     const bare = await tg.clone(git, repo.workdir, join(root, 'source'), { bare: true });
     await tg.remoteAdd(bare, 'destination', destination.gitDir);
     await tg.push(bare, { remote: 'destination', refspec: 'main', dryRun: true });
@@ -334,7 +334,7 @@ it('commit stats are independent of human-readable quiet output', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-commit-stats-'));
   try {
     const git = { runtime: createNodeAdapters(), home: directory };
-    const repo = await tg.init(git, join(directory, 'repo'));
+    const repo = await initRepo(git, join(directory, 'repo'));
     await tg.configSet(repo, 'user.name', 'Test');
     await tg.configSet(repo, 'user.email', 'test@example.com');
     await writeFile(join(repo.workdir, 'file'), 'one\ntwo\n');
@@ -356,6 +356,7 @@ it('commit stats are independent of human-readable quiet output', async () => {
 });
 
 import { checkWorkflowContract } from '../../test/contracts/workflow.js';
+import { initRepo } from '../../test/support/init-repo.js';
 
 it('shared workflow contracts through the type-git/node createContext entrypoint', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-node-workflow-'));

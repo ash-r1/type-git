@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -38,7 +39,7 @@ describe('command functions', () => {
     env = { GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: '1' };
     await writeFile(globalConfig, '');
     git = { runtime: createNodeAdapters(), env };
-    repo = await tg.init(git, join(tempDir, 'repo'), { initialBranch: 'main' });
+    repo = await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' });
     await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
     await tg.raw(repo, ['config', 'user.name', 'Test User']);
   });
@@ -71,51 +72,27 @@ describe('command functions', () => {
     expect((await branchList(repo)).map((b) => b.name).sort()).toEqual(['main', 'topic']);
   });
 
-  it('falls back to symbolic-ref when Git does not know --initial-branch', async () => {
+  it('passes on the refusal of a Git without --initial-branch, with one process', async () => {
     const runtime = createNodeAdapters();
-    const spawn = runtime.exec.spawn.bind(runtime.exec);
     const argvs: string[][] = [];
-    runtime.exec.spawn = async (options, handlers) => {
+    runtime.exec.spawn = async (options) => {
       argvs.push(options.argv);
-      if (options.argv.includes('--initial-branch')) {
-        // Git before 2.28, in a translated locale: only the exit code and option name are stable.
-        return {
-          stdout: '',
-          stderr: "Fehler: unbekannte Option `initial-branch'\nusage: git init\n",
-          exitCode: 129,
-          aborted: false,
-        };
-      }
-      return spawn(options, handlers);
-    };
-    const path = join(tempDir, 'old-git');
-    const created = await tg.init({ runtime }, path, { initialBranch: 'trunk' });
-    expect(argvs.map((argv) => argv.slice(1).filter((arg) => arg !== path))).toEqual([
-      ['init', '--initial-branch', 'trunk'],
-      ['init'],
-      ['-C', 'symbolic-ref', 'HEAD', 'refs/heads/trunk'],
-    ]);
-    expect((await tg.raw(created, ['symbolic-ref', 'HEAD'])).stdout.trim()).toBe(
-      'refs/heads/trunk',
-    );
-  });
-
-  it('does not fall back on other usage errors', async () => {
-    const runtime = createNodeAdapters();
-    let calls = 0;
-    runtime.exec.spawn = async () => {
-      calls += 1;
+      // Git before 2.28, in a translated locale.
       return {
         stdout: '',
-        stderr: 'error: unknown option `bogus\n',
+        stderr: "Fehler: unbekannte Option `initial-branch'\nusage: git init\n",
         exitCode: 129,
         aborted: false,
       };
     };
-    await expect(
-      tg.init({ runtime }, join(tempDir, 'other-error'), { initialBranch: 'trunk' }),
-    ).rejects.toMatchObject({ kind: 'NonZeroExit' });
-    expect(calls).toBe(1);
+    const path = join(tempDir, 'old-git');
+    await expect(tg.init({ runtime }, path, { initialBranch: 'trunk' })).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      context: { exitCode: 129 },
+    });
+    expect(argvs.map((argv) => argv.slice(1).filter((arg) => arg !== path))).toEqual([
+      ['init', '--initial-branch', 'trunk'],
+    ]);
   });
 
   it('follows setLfsMode through the shared state', () => {
@@ -132,7 +109,7 @@ describe('command functions', () => {
   });
 
   it('refuses copies and objects that inherit a handle', async () => {
-    const bare = await tg.init(git, join(tempDir, 'inherited.git'), { bare: true });
+    const bare = await initRepo(git, join(tempDir, 'inherited.git'), { bare: true });
     for (const handle of [repo, bare] as const) {
       const inherited = Object.create(handle) as typeof handle;
       expect(() => repoStateOf(inherited)).toThrow(/created by type-git/);
@@ -143,7 +120,7 @@ describe('command functions', () => {
 
   it('registers state on every repository type-git creates', async () => {
     await ensureCommit();
-    const bare = await tg.init(git, join(tempDir, 'registered.git'), { bare: true });
+    const bare = await initRepo(git, join(tempDir, 'registered.git'), { bare: true });
     expect(repoStateOf(bare).context).toEqual({ type: 'bare', gitDir: bare.gitDir });
     const cloned = await tg.clone(git, repo.workdir, join(tempDir, 'clone'), {});
     expect(repoStateOf(cloned).context).toEqual({ type: 'worktree', workdir: cloned.workdir });
@@ -159,7 +136,7 @@ describe('command functions', () => {
   });
 
   it('runs the shared commands on a bare repository', async () => {
-    const created = await tg.init(git, join(tempDir, 'shared.git'), { bare: true });
+    const created = await initRepo(git, join(tempDir, 'shared.git'), { bare: true });
     const bare = await tg.openBareRepo(git, created.gitDir);
     await remoteAdd(bare, 'origin', repo.workdir);
     expect(await remoteList(bare)).toEqual([
@@ -190,7 +167,7 @@ describe('command functions', () => {
     expect(repoStateOf(worktree).context).toEqual({ type: 'worktree', workdir: repo.workdir });
     expect((await status(worktree)).entries).toEqual((await status(repo)).entries);
 
-    const created = await tg.init(git, join(tempDir, 'audited.git'), { bare: true });
+    const created = await initRepo(git, join(tempDir, 'audited.git'), { bare: true });
     const bare = await tg.openBareRepo(audited, created.gitDir);
     await remoteList(bare);
     expect(repoStateOf(bare).context).toEqual({ type: 'bare', gitDir: created.gitDir });

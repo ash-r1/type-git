@@ -7,12 +7,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { fetch } from './fetch.js';
-import { init } from './git/init.js';
 import { version } from './git/version.js';
 import { raw } from './repository.js';
 
@@ -31,7 +31,7 @@ describe('fetch from several remotes', () => {
   }
 
   async function repository(name: string): Promise<WorktreeRepo> {
-    return (await init(git, join(tempDir, `${name}-${counter}`), {
+    return (await initRepo(git, join(tempDir, `${name}-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
   }

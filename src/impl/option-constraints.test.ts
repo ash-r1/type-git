@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { COMMAND_CONSTRAINTS } from '../constraints/commands.js';
 import { type Assignment, assignments } from '../constraints/explore.js';
@@ -62,7 +63,7 @@ describe('option constraints against independent Git executions', () => {
       inheritEnv: false,
       env: environment,
     };
-    repo = await tg.init(git, join(root, 'source'));
+    repo = await initRepo(git, join(root, 'source'));
     await tg.raw(repo, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     await writeFile(join(repo.workdir, 'file'), 'initial\n');
     await tg.add(repo, 'file');
@@ -152,9 +153,9 @@ describe('option constraints against independent Git executions', () => {
       const native = raw(['init', '-q', ...spelled, target()]);
       const label = `${String(shared)}: ${native.stderr}`;
       if (native.status === 0) {
-        await expect(tg.init(git, target(), { shared }), label).resolves.toBeDefined();
+        await expect(initRepo(git, target(), { shared }), label).resolves.toBeDefined();
       } else {
-        await expect(tg.init(git, target(), { shared }), label).rejects.toBeInstanceOf(
+        await expect(initRepo(git, target(), { shared }), label).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
@@ -165,8 +166,12 @@ describe('option constraints against independent Git executions', () => {
       const valid = raw(['check-ref-format', `refs/heads/${name}`]).status === 0;
       const directory = target();
       if (valid) {
-        await expect(tg.init(git, directory, { initialBranch: name }), name).resolves.toBeDefined();
+        await expect(
+          initRepo(git, directory, { initialBranch: name }),
+          name,
+        ).resolves.toBeDefined();
       } else {
+        // Refused before Git runs, so on every Git version.
         await expect(tg.init(git, directory, { initialBranch: name }), name).rejects.toBeInstanceOf(
           GitArgumentError,
         );
@@ -175,7 +180,7 @@ describe('option constraints against independent Git executions', () => {
     }
     expect(raw(['-C', root, 'init', '-q', '']).status).not.toBe(0);
     // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
-    await expect(tg.init(git, '')).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(initRepo(git, '')).rejects.toBeInstanceOf(GitArgumentError);
   });
 
   it('preserves boolean ls-tree abbreviation for worktree and bare repositories', async () => {
@@ -1844,7 +1849,7 @@ describe('option constraints against independent Git executions', () => {
   });
 
   it('passes accepted force/lease and tag combinations through to Git', async () => {
-    const remote = await tg.init(git, join(root, 'remote'), { bare: true });
+    const remote = await initRepo(git, join(root, 'remote'), { bare: true });
     await tg.remoteAdd(repo, 'origin', remote.gitDir);
     await tg.push(repo, {
       remote: 'origin',

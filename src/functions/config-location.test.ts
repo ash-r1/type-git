@@ -8,6 +8,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -27,7 +28,6 @@ import {
   configUnset,
   configUnsetRaw,
 } from './config.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { raw } from './repository.js';
 
@@ -50,7 +50,7 @@ describe('config location', () => {
         GIT_CONFIG_NOSYSTEM: '1',
       },
     };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await raw(repo, ['config', 'user.name', 'Local User']);
     await raw(repo, ['config', 'user.email', 'local@example.com']);
   });

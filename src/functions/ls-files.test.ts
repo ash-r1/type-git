@@ -8,11 +8,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { LsFilesEntry, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { lsFiles, parseLsFiles } from './ls-files.js';
 import { raw } from './repository.js';
@@ -35,7 +35,7 @@ describe('lsFiles', () => {
   /** A repository with two committed files, an ignored file and an untracked file. */
   async function fixture(): Promise<WorktreeRepo> {
     counter += 1;
-    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+    const repo = (await initRepo(git, join(tempDir, `repo-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const at = (name: string) => join(repo.workdir, name);
@@ -261,7 +261,7 @@ describe('lsFiles', () => {
 
   it.skipIf(!gitAtLeast(2, 29))('reads SHA-256 object names', async () => {
     counter += 1;
-    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+    const repo = (await initRepo(git, join(tempDir, `repo-${counter}`), {
       initialBranch: 'main',
       objectFormat: 'sha256',
     })) as WorktreeRepo;

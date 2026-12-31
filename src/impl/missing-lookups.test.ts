@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
@@ -119,13 +120,20 @@ describe('lookups that may find nothing', () => {
       expect([2, 128]).toContain((error as GitError).context.exitCode);
     });
 
+    /** Git 2.30+ exits with 2 for a missing remote; older Git exits with 128, which throws. */
+    async function expectMissing(call: Promise<unknown>): Promise<void> {
+      if (gitAtLeast(2, 30)) {
+        await expect(call).resolves.toBeUndefined();
+      } else {
+        await expect(call).rejects.toMatchObject({ context: { exitCode: 128 } });
+      }
+    }
+
     it('returns undefined for a missing remote with allowMissing', async () => {
       const repo = await initRepoWithCommit();
 
-      await expect(tg.remoteGetUrl(repo, 'nope', { allowMissing: true })).resolves.toBeUndefined();
-      await expect(
-        tg.remoteGetUrl(repo, 'nope', { allowMissing: true, push: true }),
-      ).resolves.toBeUndefined();
+      await expectMissing(tg.remoteGetUrl(repo, 'nope', { allowMissing: true }));
+      await expectMissing(tg.remoteGetUrl(repo, 'nope', { allowMissing: true, push: true }));
     });
 
     it('returns the URL of an existing remote with allowMissing', async () => {
@@ -163,7 +171,7 @@ describe('lookups that may find nothing', () => {
     });
 
     it.skipIf(process.platform === 'win32')(
-      'treats exit 128 as missing only when git remote does not know the name (Git < 2.30)',
+      'throws for exit 128 with one Git process, as Git before 2.30 exits for a missing remote',
       async () => {
         // Git before 2.30 dies with 128 for a missing remote. Emulate that for get-url.
         const shim = join(tempDir, 'git-shim.sh');
@@ -187,15 +195,14 @@ describe('lookups that may find nothing', () => {
         };
         const legacy = await tg.openRepo(legacyGit, repo.workdir);
 
-        await expect(
-          tg.remoteGetUrl(legacy, 'nope', { allowMissing: true }),
-        ).resolves.toBeUndefined();
-        // A remote that exists but fails with 128 still throws.
-        const error = await tg
-          .remoteGetUrl(legacy, 'origin', { allowMissing: true })
-          .catch((e: unknown) => e);
-        expect(error).toBeInstanceOf(GitError);
-        expect((error as GitError).context.exitCode).toBe(128);
+        // Exit 128 is also every other failure, so it is not read as a missing remote.
+        for (const name of ['nope', 'origin']) {
+          const error = await tg
+            .remoteGetUrl(legacy, name, { allowMissing: true })
+            .catch((e: unknown) => e);
+          expect(error).toBeInstanceOf(GitError);
+          expect((error as GitError).context.exitCode).toBe(128);
+        }
         await expect(tg.remoteGetUrl(legacy, 'nope')).rejects.toThrow(GitError);
       },
     );
@@ -203,7 +210,7 @@ describe('lookups that may find nothing', () => {
     it('returns undefined for a missing remote of a bare repository with allowMissing', async () => {
       const bare = (await tg.init(git, join(tempDir, 'bare.git'), { bare: true })) as BareRepo;
 
-      await expect(tg.remoteGetUrl(bare, 'nope', { allowMissing: true })).resolves.toBeUndefined();
+      await expectMissing(tg.remoteGetUrl(bare, 'nope', { allowMissing: true }));
       await expect(tg.remoteGetUrl(bare, 'nope')).rejects.toThrow(GitError);
     });
   });

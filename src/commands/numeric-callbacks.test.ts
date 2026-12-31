@@ -316,13 +316,18 @@ describe('source-audited numeric callback stages', () => {
     run('reset', '--hard', 'HEAD^');
     const git = createContext({ home: root, inheritEnv: false, env });
     const repo = await tg.openRepo(git, directory);
-    await tg.cherryPick(repo, delta, {
-      noCommit: true,
-      mainline: cLongBits === 64 ? -4294967295 : 1,
-    });
+    // Git on a 64-bit long reads -4294967295 as mainline 1; the light API refuses a value whose
+    // reading depends on the build instead of probing it.
+    await expect(
+      tg.cherryPick(repo, delta, { noCommit: true, mainline: -4294967295 }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      tg.revert(repo, 'HEAD', { noCommit: true, mainline: -4294967295 }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await tg.cherryPick(repo, delta, { noCommit: true, mainline: 1 });
     expect(run('diff', '--cached', '--name-only')).toBe('file');
     run('reset', '--hard', delta);
-    await tg.revert(repo, 'HEAD', { noCommit: true, mainline: cLongBits === 64 ? -4294967295 : 1 });
+    await tg.revert(repo, 'HEAD', { noCommit: true, mainline: 1 });
     expect(run('diff', '--cached', '--name-only')).toBe('file');
     await expect(tg.cherryPick(repo, delta, { mainline: 0 })).rejects.toBeInstanceOf(
       GitArgumentError,
