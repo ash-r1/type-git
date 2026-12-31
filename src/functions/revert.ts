@@ -2,6 +2,7 @@ import { checkedOperands, checkedOptionChoice, checkedOptionValue } from '../cor
 import { validateInput } from '../core/option-rules.js';
 import type { RevertOpts, SequencerControlOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import {
   EXEC_OPTION_KEYS,
   optionKeys,
@@ -35,6 +36,10 @@ const REVERT_OPTION_KEYS = [
  * Revert existing commits
  *
  * Wraps: `git revert`
+ *
+ * `continue` runs `git -c core.editor=: revert --continue`, which commits the resolved step with
+ * the message Git prepared, as when it is saved unchanged in the editor (Git 2.25 opens the
+ * editor for it even without a terminal). A `GIT_EDITOR` passed in the environment still runs.
  *
  * @example
  * ```typescript
@@ -88,7 +93,9 @@ export async function revert(
   await runner.validateMainlineOptions(context, 'revert', opts, {
     signal: opts?.signal,
   });
-  const args = ['revert'];
+  // --continue commits the resolved pick through an editor for the prepared message (Git 2.25
+  // opens it even without a terminal); see CONTINUE_WITHOUT_EDITOR.
+  const args = [...(opts?.continue ? CONTINUE_WITHOUT_EDITOR : []), 'revert'];
   if (opts?.abort) {
     args.push('--abort');
   }

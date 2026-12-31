@@ -672,6 +672,12 @@ describe('High-level API', () => {
       await expect(tg.revert(repo, 'HEAD~1')).rejects.toThrow(GitError);
       await tg.revert(repo, { abort: true });
       expect((await tg.raw(repo, ['status', '--porcelain'])).stdout).toBe('');
+      // Continuing commits the prepared message without an editor, also on Git 2.25.
+      await expect(tg.revert(repo, 'HEAD~1')).rejects.toThrow(GitError);
+      await writeFile(join(repoPath, 'README.md'), 'reverted');
+      await tg.add(repo, 'README.md');
+      await tg.revert(repo, { continue: true });
+      expect((await tg.raw(repo, ['log', '-1', '--format=%s'])).stdout).toMatch(/^Revert "main"/);
       // The commits form still takes the control options.
       await expect(tg.cherryPick(repo, [], { continue: true })).rejects.toThrow(GitError);
       await expect(

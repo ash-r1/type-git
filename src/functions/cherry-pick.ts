@@ -2,6 +2,7 @@ import { checkedOperands, checkedOptionChoice, checkedOptionValue } from '../cor
 import { validateInput } from '../core/option-rules.js';
 import type { CherryPickOpts, SequencerControlOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { CONTINUE_WITHOUT_EDITOR } from '../internal/continue-editor.js';
 import {
   EXEC_OPTION_KEYS,
   optionKeys,
@@ -40,6 +41,10 @@ const CHERRY_PICK_OPTION_KEYS = [
  * Apply changes from existing commits
  *
  * Wraps: `git cherry-pick`
+ *
+ * `continue` runs `git -c core.editor=: cherry-pick --continue`, which commits the resolved step with
+ * the message Git prepared, as when it is saved unchanged in the editor (Git 2.25 opens the
+ * editor for it even without a terminal). A `GIT_EDITOR` passed in the environment still runs.
  *
  * @example
  * ```typescript
@@ -93,7 +98,9 @@ export async function cherryPick(
   await runner.validateMainlineOptions(context, 'cherryPick', opts, {
     signal: opts?.signal,
   });
-  const args = ['cherry-pick'];
+  // --continue commits the resolved pick through an editor for the prepared message (Git 2.25
+  // opens it even without a terminal); see CONTINUE_WITHOUT_EDITOR.
+  const args = [...(opts?.continue ? CONTINUE_WITHOUT_EDITOR : []), 'cherry-pick'];
   if (opts?.abort) {
     args.push('--abort');
   }
