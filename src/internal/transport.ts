@@ -350,6 +350,8 @@ export async function push(
   const progress = opts?.progress;
   const onProgress = opts?.onProgress;
   const onLfsProgress = opts?.onLfsProgress;
+  // Read once, so the argv and the result follow the same value
+  const porcelain = opts?.porcelain;
   if (progress === true || (progress === undefined && (onProgress || onLfsProgress))) {
     args.push('--progress');
   } else if (progress === false) {
@@ -420,7 +422,7 @@ export async function push(
   }
 
   // Ref updates on stdout, one line per ref (parsed into the result)
-  if (opts?.porcelain) {
+  if (porcelain) {
     args.push('--porcelain');
   }
 
@@ -524,7 +526,7 @@ export async function push(
     onProgress,
     onLfsProgress,
   });
-  return opts?.porcelain ? parsePushPorcelain(result.stdout) : undefined;
+  return porcelain ? parsePushPorcelain(result.stdout) : undefined;
 }
 
 /** The fetch remote, refused when empty: Git 2.56 and later fetch nothing and still exit 0. */

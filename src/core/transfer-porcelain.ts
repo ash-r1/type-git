@@ -107,22 +107,35 @@ export function parseFetchPorcelain(...outputs: string[]): FetchRefUpdate[] {
   return updates;
 }
 
+// `<flag>\t<from>:<to>\t<rest>` (transport.c, print_ref_status). Git writes the source as the
+// caller spelled it, so it can hold a tab or a colon (`:/<text>` names a commit by its message);
+// the destination is a full ref name (`refs/...`), which holds neither. The rest (summary and
+// reason) can hold a tab too, so the first `:refs/...` followed by a tab ends the source.
+const PUSH_LINE = /^(.)\t(.*?):(refs\/[^\t:]*)\t(.*)$/s;
+
+/** The fields of one `git push --porcelain` status line, or undefined for any other line. */
+export function splitPushPorcelainLine(
+  line: string,
+): { flag: string; source: string; ref: string; rest: string } | undefined {
+  const match = PUSH_LINE.exec(line);
+  return match
+    ? {
+        flag: match[1] as string,
+        source: match[2] as string,
+        ref: match[3] as string,
+        rest: match[4] as string,
+      }
+    : undefined;
+}
+
 /** One `<flag>\t<from>:<to>\t<summary>[ (<reason>)]` line, or undefined. */
 function pushLine(line: string, url: string): PushRefUpdate | undefined {
-  // A remote's reason can hold a tab, so only the first two tabs separate fields.
-  const [flag, refs, ...tail] = line.split('\t');
-  if (refs === undefined || tail.length === 0) {
+  const fields = splitPushPorcelainLine(line);
+  const status = fields ? PUSH_STATUS[fields.flag] : undefined;
+  if (!fields || status === undefined) {
     return undefined;
   }
-  const rest = tail.join('\t');
-  const status = PUSH_STATUS[flag as string];
-  // The source is a ref name, `(delete)` or empty, so the last colon separates it.
-  const colon = refs.lastIndexOf(':');
-  if (status === undefined || colon === -1) {
-    return undefined;
-  }
-  const from = refs.slice(0, colon);
-  const ref = refs.slice(colon + 1);
+  const { source: from, ref, rest } = fields;
   // transport.c prints the summary, then ` (<reason>)` when there is one; a remote's reason
   // can hold anything, so only the first ` (` ends the summary.
   const open = rest.indexOf(' (');

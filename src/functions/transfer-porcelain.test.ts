@@ -170,6 +170,33 @@ describe('fetch and push with porcelain', () => {
     ]);
   });
 
+  it('a rejected push whose source holds a tab keeps the source whole', async () => {
+    const { a, b } = await setup();
+    await commit(a, 'a\n');
+    await push(a);
+    // `:/<text>` names the commit whose message matches; Git prints the source as spelled
+    await commit(b, 'tab\there\n');
+    const error = await push(b, {
+      remote: 'origin',
+      refspec: ':/tab\there:refs/heads/main',
+      porcelain: true,
+    }).then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    expect((error as GitError).pushRejections()).toEqual([
+      {
+        ref: 'refs/heads/main',
+        source: ':/tab\there',
+        reason: expect.stringMatching(NON_FAST_FORWARD),
+        remote: false,
+      },
+    ]);
+    expect((error as GitError).pushRefUpdates()).toMatchObject([
+      { status: 'rejected', source: ':/tab\there', ref: 'refs/heads/main', summary: '[rejected]' },
+    ]);
+  });
+
   it('a push the remote hook declines reads as a remote rejection', async () => {
     const { bare, a } = await setup();
     const hook = join(bare, 'hooks', 'pre-receive');
@@ -498,6 +525,16 @@ describe('fetch and push with porcelain', () => {
         expect.objectContaining({ status: 'new', newOid: next, ref: 'refs/remotes/second/main' }),
       ]),
     );
+  });
+
+  it('reads the porcelain lines when the Git binary is named like a command', () => {
+    const stdout = 'To /r\n!\trefs/heads/a:refs/heads/a\t[rejected] (fetch first)\nDone\n';
+    const error = new GitError('NonZeroExit', 'failed', {
+      argv: ['config', '-C', '/repo', 'push', '--porcelain'],
+      stdout,
+    });
+    expect(error.pushRejections()).toMatchObject([{ ref: 'refs/heads/a', reason: 'fetch first' }]);
+    expect(error.pushRefUpdates()).toMatchObject([{ status: 'rejected', ref: 'refs/heads/a' }]);
   });
 
   it('parsers skip lines they do not know and keep reasons whole', () => {

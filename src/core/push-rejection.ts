@@ -1,5 +1,7 @@
 /** Recognition of the refs a push reports as rejected, for `GitError.pushRejections()`. */
 
+import { splitPushPorcelainLine } from './transfer-porcelain.js';
+
 /** One ref that `git push` reports as rejected. */
 export type GitPushRejection = {
   /**
@@ -121,8 +123,7 @@ export function parsePushRejections(stderr: string): GitPushRejection[] {
 
 // `git push --porcelain` writes the status lines to stdout instead: `!\t<src>:<dst>\t[rejected]
 // (<reason>)`, with full ref names and `(delete)` or nothing as the source of a deletion
-// (transport.c, print_ref_status). The source is a ref name or `(delete)`, so the last colon
-// before the second tab separates it.
+// (transport.c, print_ref_status); see splitPushPorcelainLine for how the fields are separated.
 const LINE_BREAK = /\r\n|\n/;
 const PORCELAIN_STATUS = /^\[(rejected|remote rejected|remote failure)\](?: \((.*)\))?$/s;
 
@@ -130,19 +131,14 @@ const PORCELAIN_STATUS = /^\[(rejected|remote rejected|remote failure)\](?: \((.
 export function parsePorcelainPushRejections(stdout: string): GitPushRejection[] {
   const rejections: GitPushRejection[] = [];
   for (const line of stdout.split(LINE_BREAK)) {
-    // A remote's reason can hold a tab, so only the first two tabs separate fields.
-    const [flag, refs, ...tail] = line.split('\t');
-    if (flag !== '!' || refs === undefined || tail.length === 0) {
+    const fields = splitPushPorcelainLine(line);
+    const status = fields?.flag === '!' ? PORCELAIN_STATUS.exec(fields.rest) : null;
+    if (!(fields && status)) {
       continue;
     }
-    const colon = refs.lastIndexOf(':');
-    const status = PORCELAIN_STATUS.exec(tail.join('\t'));
-    if (colon === -1 || !status) {
-      continue;
-    }
-    const source = refs.slice(0, colon);
+    const { source } = fields;
     rejections.push({
-      ref: refs.slice(colon + 1),
+      ref: fields.ref,
       ...(source !== '' ? { source } : {}),
       reason: status[2] ?? '',
       remote: status[1] !== 'rejected',

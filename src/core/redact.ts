@@ -424,11 +424,12 @@ const RECOGNIZED_COMMAND = new Set(['config', 'submodule', 'bisect', 'for-each-r
  * The index of the command word, or -1. Git's global options before it (and the arguments of
  * `-c`, `-C`, `--git-dir`, `--work-tree`, `--namespace`, `--super-prefix`, `--attr-source`,
  * `--config-env` and `--shallow-file`) are skipped, and so is a first word that names the program
- * (any first word other than `config`, `submodule`, `bisect` or `for-each-repo`).
+ * (any first word other than `config`, `submodule`, `bisect` or `for-each-repo`). With `start`
+ * (an argv whose first word is known to be the program), the search starts there instead.
  */
-export function commandIndex(argv: readonly string[]): number {
-  let index = 0;
-  let program = true;
+export function commandIndex(argv: readonly string[], start = 0): number {
+  let index = start;
+  let program = start === 0;
   while (index < argv.length) {
     const word = argv[index] as string;
     if (GLOBAL_ARGUMENT_OPTION.test(word)) {

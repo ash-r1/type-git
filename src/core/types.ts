@@ -646,8 +646,10 @@ export class GitError extends Error {
 
   /**
    * The ref lines of a failed `fetch(repo, { porcelain: true })`, read from the error's output
-   * without running Git: the refs Git updated before it failed, and the ones it rejected
-   * (`status: 'rejected'`; Git prints no reason for them). Empty for any other error.
+   * without running Git: the lines Git printed for the refs it updated, and for the ones it
+   * rejected (`status: 'rejected'`; Git prints no reason for them). Empty for any other error.
+   * After a failed `atomic` fetch, Git updates no ref, although it printed lines for the refs
+   * that would have been updated.
    *
    * @example
    * ```typescript
@@ -696,7 +698,8 @@ export class GitError extends Error {
  * named `push` does not.
  */
 function porcelainCommand(argv: readonly string[] | undefined): string | undefined {
-  const index = argv ? commandIndex(argv) : -1;
+  // argv[0] is the Git binary, whatever its name (even `config` or `submodule`)
+  const index = argv ? commandIndex(argv, 1) : -1;
   return index !== -1 && argv?.includes('--porcelain', index + 1) ? argv[index] : undefined;
 }
 
