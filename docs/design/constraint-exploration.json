@@ -1225,6 +1225,12 @@
         "\"\"",
         "\"value\""
       ],
+      "remotes": [
+        "undefined",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
+      ],
       "refspec": [
         "undefined",
         "\"\"",
@@ -1452,9 +1458,9 @@
         "true"
       ]
     },
-    "total": "6198476066388664934400",
-    "accepted": "16739711599043462400",
-    "nodes": 230,
+    "total": "24793904265554659737600",
+    "accepted": "17650716311916576000",
+    "nodes": 370,
     "isolatedRuleWitnesses": {
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
@@ -1462,6 +1468,7 @@
       "fetch.depth-shallow-since-exclude": "{\"shallowSince\":\"\",\"unshallow\":true}",
       "fetch.all-remote": "{\"all\":true,\"remote\":\"\"}",
       "fetch.all-refspec": "{\"all\":true,\"refspec\":[]}",
+      "fetch.remotes-conflicts": "{\"remote\":\"\",\"remotes\":[]}",
       "fetch.refspec-remote": "{\"refspec\":\"\"}",
       "fetch.tag-shorthand": "{\"refspec\":\"tag\",\"remote\":\"value\"}",
       "fetch.unsupported": null,

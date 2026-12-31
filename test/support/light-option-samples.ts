@@ -361,6 +361,7 @@ export const FETCH = {
   unshallow: true,
   deepen: 1,
   remote: 'origin',
+  remotes: ['origin', 'upstream'],
   refspec: withOptions('main', { remote: 'origin' }),
   tags: true,
   dryRun: true,

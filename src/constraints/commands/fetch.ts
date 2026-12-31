@@ -58,6 +58,16 @@ export const fetchConstraints = [
     source: git('builtin/fetch.c'),
   },
   {
+    id: 'fetch.remotes-conflicts',
+    kind: 'conflicts',
+    when: present('remotes'),
+    others: [present('remote'), active('all'), active('atomic'), present('filter')],
+    origin: 'git',
+    reason:
+      'With --multiple Git reads every word as a remote or group, so remotes replaces remote, and Git refuses --all with a repository argument and --atomic and --filter there, even for one remote, because it fetches each remote in a child git fetch.',
+    source: git('builtin/fetch.c'),
+  },
+  {
     id: 'fetch.refspec-remote',
     kind: 'requires',
     when: { key: 'refspec', test: 'sent' },
@@ -83,7 +93,7 @@ export const fetchConstraints = [
     keys: ['multiple'],
     removed: true,
     origin: 'type-git',
-    reason: 'The single-remote API has no multiple-remote operand list.',
+    reason: 'remotes passes --multiple together with the remote list it applies to.',
     source: contract,
   },
   {

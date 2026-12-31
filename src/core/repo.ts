@@ -676,10 +676,31 @@ export type FetchOpts = CheckedOptions<
   {
     // Existing options
     /**
-     * Remote name to fetch from. An empty name is refused: Git fetches nothing and still
-     * exits 0, so the call would look like a successful fetch.
+     * Remote name to fetch from, or a remote group (`remotes.<group>`), which Git fetches like
+     * `remotes` and refuses together with `refspec`. An empty name is refused: Git fetches nothing
+     * and still exits 0, so the call would look like a successful fetch.
      */
     remote?: string;
+    /**
+     * Fetch from these remotes or remote groups (`remotes.<group>`) in one `git fetch --multiple`.
+     * Git fetches each one in its own child `git fetch`, in parallel with `jobs`, and passes on
+     * only some options: `dryRun`, `prune`, `pruneTags`, `updateHeadOk`, `force`, `keep`,
+     * `recurseSubmodules` (`false`/`'no'` from Git 2.41), `tags`, `noTags`, `verbose`, `quiet`
+     * and `porcelain`, plus `ipv4`/`ipv6` from Git 2.29, `writeFetchHead: false` from 2.41 and
+     * `serverOption` from 2.48. The parent still applies `append`, `writeCommitGraph`,
+     * `autoMaintenance` and `jobs`, and still checks `depth`, `deepen` and `unshallow` (Git
+     * refuses `unshallow` in a complete repository), but the child fetches get none of the
+     * shallow options, `refetch`, `setUpstream`, `prefetch`, `negotiationTip` or
+     * `showForcedUpdates`, so those have no effect. The same holds with `all` or a group in
+     * `remote`, and with a single remote in `remotes`. A remote named twice (also through a
+     * group) is fetched twice.
+     *
+     * Git refuses `atomic` and `filter` here, and reads every word as a remote, so `remote`, `all`
+     * and `refspec` cannot be combined with it. An empty list is refused, as `git fetch
+     * --multiple` alone fetches the default remote, and so is an empty name. A name that is
+     * neither a remote nor a group makes Git exit with "no such remote or remote group".
+     */
+    remotes?: string[];
     /** Refspec(s) to fetch */
     refspec?: string | string[];
     /**

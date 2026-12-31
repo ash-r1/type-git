@@ -191,6 +191,16 @@ try {
 
 Git は `fetch --porcelain` とサブモジュールの再帰を一緒に受け付けないので、`porcelain` と `recurseSubmodules: true`・`'yes'`・`'on-demand'` の組は型と実行時の両方で拒否します。
 
+### 複数のリモートから取得する
+
+`remote` に渡せるのは、リモート1つかリモートグループ（設定の `remotes.<group>`）1つです。複数のリモートやグループを1回で指定するには `remotes` を使います。`git fetch --multiple` を実行します。
+
+```typescript
+await git.fetch(repo, { remotes: ['origin', 'upstream'], jobs: 2, prune: true });
+```
+
+Git は各リモートを子の `git fetch` で取得し、オプションは一部（`prune`・`force`・`tags`・`porcelain` など。一覧は `FetchOpts.remotes` にあります）しか引き継ぎません。`depth` などそれ以外は、`all: true` のときと同じく効きません。Git は `--multiple` と `atomic`・`filter` を一緒に受け付けないので、`remotes` との組は `remote`・`all`・`refspec` との組と同じく、型と実行時の両方で拒否します。
+
 ## 関数の一覧
 
 実行時に使える公開要素（関数・クラス・値）をすべて、機能ごとに分類しています。型はここには載せていません。各要素のオプション・結果・エラーは、サイドバーの API リファレンスにあります（メインエントリーは「API Reference」、ほかのエントリーは「API Reference: other entries」）。
