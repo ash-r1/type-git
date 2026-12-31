@@ -102,11 +102,17 @@ function redactUrlUserinfo(word: string): string {
  * much as user information is. A fragment after the query is hidden with it.
  */
 function redactUrlQuery(word: string): string {
-  return word.includes('?') ? word.replace(URL_QUERY, `$1${REDACTED}`) : word;
+  return word.includes('?') && word.includes('://')
+    ? word.replace(URL_QUERY, `$1${REDACTED}`)
+    : word;
 }
 
-/** A URL up to and including the `?` of its query, then the query (not quotes or white space). */
-const URL_QUERY = /([a-z][a-z0-9+.-]*:\/\/[^\s'"?]*\?)[^\s'"]+/gi;
+/**
+ * A URL up to and including the `?` of its query, then the query (not quotes or white space). The
+ * scheme starts where a run of scheme characters starts, so a long run is tried once, not from
+ * each of its characters.
+ */
+const URL_QUERY = /(?<![a-z0-9+.-])([a-z][a-z0-9+.-]*:\/\/[^\s'"?]*\?)[^\s'"]+/gi;
 
 function redactUserinfo(word: string): string {
   const lastAt = word.lastIndexOf('@');

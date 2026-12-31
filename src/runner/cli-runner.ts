@@ -1557,12 +1557,12 @@ export class CliRunner {
       if (!signal?.aborted && cwd !== undefined && SPAWN_NOT_FOUND.test(reason)) {
         try {
           // `<dir>/.` exists only when `<dir>` is a directory, except on Windows, which drops a
-          // trailing `.` from a path (Node and Bun then also word a file as `spawn git ENOENT`).
-          // There a file reads as an empty directory, and a repository directory is never empty.
+          // trailing `.` from a path (Node and Bun then also word a file as `spawn git ENOENT`),
+          // so there the path is also read as a file.
           cwdProblem = !(await this.fs.exists(cwd))
             ? 'does not exist'
             : !(await this.fs.exists(`${cwd}/.`)) ||
-                (process.platform === 'win32' && (await this.listsNothing(cwd)))
+                (process.platform === 'win32' && (await this.isFile(cwd)))
               ? 'is not a directory'
               : undefined;
         } catch {
@@ -1747,15 +1747,24 @@ export class CliRunner {
     return null;
   }
 
-  /** Whether listing `directory` finds no entry or fails (as it does for a file). */
-  private async listsNothing(directory: string): Promise<boolean> {
-    if (this.fs.readDirectory === undefined) {
+  /**
+   * Whether `path`, which `exists()` and `exists(path + '/.')` both report, is a file: a listing
+   * finds nothing (as for an empty directory) and it can be read as a file. Used on Windows,
+   * where a trailing `.` does not tell the two apart.
+   */
+  private async isFile(path: string): Promise<boolean> {
+    const { readDirectory, readFile } = this.fs;
+    if (readDirectory === undefined || readFile === undefined) {
       return false;
     }
     try {
-      return (await this.fs.readDirectory(directory)).length === 0;
-    } catch {
+      if ((await readDirectory.call(this.fs, path)).length > 0) {
+        return false;
+      }
+      await readFile.call(this.fs, path);
       return true;
+    } catch {
+      return false;
     }
   }
 
