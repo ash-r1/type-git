@@ -152,10 +152,11 @@ export async function tagCreate(
  * Wraps: `git tag -d <name>...` (one call for every name)
  *
  * When some names are not tags, Git still deletes the others, reports "tag '<name>' not found."
- * for each missing one and exits 1, so the call throws a `GitError` after the deletions. A name
- * given twice is passed once: Git 2.25 reports the second as not found, and later releases delete
- * none of the names ("multiple updates for ref"). An empty list runs `git tag -d` with no name,
- * which deletes nothing.
+ * for each missing one and exits 1, so the call throws a `GitError` after the deletions. The names
+ * are passed as given, so a name given twice reaches Git twice: Git 2.25 deletes the tag and
+ * reports the second as not found (exit 1), and later releases (such as 2.56 and 2.98) delete none of the names and fail
+ * with "multiple updates for ref". An empty list runs `git tag -d` with no name, which deletes
+ * nothing.
  */
 export async function tagDelete(
   repo: Repo,
@@ -165,7 +166,7 @@ export async function tagDelete(
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
   const names = typeof name === 'string' ? [name] : checkedOperands('tagDelete', 'name', name);
-  const checked = [...new Set(names)].map((tag) =>
+  const checked = names.map((tag) =>
     checkedTagName('tagDelete', 'name', checkedOperand('tagDelete', 'name', tag)),
   );
   await runner.runOrThrow(context, ['tag', '-d', ...checked], {
