@@ -64,6 +64,16 @@ type BareStagedDiffOpts<M extends boolean | undefined> = DiffOptsWithoutTarget<M
 export function diff<T extends string>(
   repo: WorktreeRepo,
   target: NonEmptyOperand<T>,
+  opts?: DiffOpts & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: WorktreeRepo,
+  target?: NonEmptyOperand<T>,
+  opts?: DiffOptsWithoutTarget<M> & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
+export function diff<T extends string>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T>,
   opts: DiffOpts & NameOnly & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
@@ -81,16 +91,6 @@ export function diff<T extends string, const M extends boolean | undefined = boo
   target: NonEmptyOperand<T> | undefined,
   opts: DiffOptsWithoutTarget<M> & NameStatus & ExecOpts,
 ): Promise<DiffNameStatus>;
-export function diff<T extends string>(
-  repo: WorktreeRepo,
-  target: NonEmptyOperand<T>,
-  opts?: DiffOpts & AsPrinted & ExecOpts,
-): Promise<DiffOutput>;
-export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
-  repo: WorktreeRepo,
-  target?: NonEmptyOperand<T>,
-  opts?: DiffOptsWithoutTarget<M> & AsPrinted & ExecOpts,
-): Promise<DiffOutput>;
 export function diff<T extends string>(
   repo: WorktreeRepo,
   target: NonEmptyOperand<T>,
@@ -119,6 +119,16 @@ export function diff<T extends string, const M extends boolean | undefined = boo
 export function diff<T extends string>(
   repo: BareRepo | Repo,
   target: BareDiffRange<T>,
+  opts?: BareRangeDiffOpts & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: BareRepo | Repo,
+  target: BareStagedTarget<T> | undefined,
+  opts: BareStagedDiffOpts<M> & AsPrinted & ExecOpts,
+): Promise<DiffOutput>;
+export function diff<T extends string>(
+  repo: BareRepo | Repo,
+  target: BareDiffRange<T>,
   opts: BareRangeDiffOpts & NameOnly & ExecOpts,
 ): Promise<string[]>;
 export function diff<T extends string>(
@@ -126,11 +136,6 @@ export function diff<T extends string>(
   target: BareDiffRange<T>,
   opts: BareRangeDiffOpts & NameStatus & ExecOpts,
 ): Promise<DiffNameStatus>;
-export function diff<T extends string>(
-  repo: BareRepo | Repo,
-  target: BareDiffRange<T>,
-  opts?: BareRangeDiffOpts & AsPrinted & ExecOpts,
-): Promise<DiffOutput>;
 export function diff<T extends string>(
   repo: BareRepo | Repo,
   target: BareDiffRange<T>,
@@ -151,11 +156,6 @@ export function diff<T extends string, const M extends boolean | undefined = boo
   target: BareStagedTarget<T> | undefined,
   opts: BareStagedDiffOpts<M> & NameStatus & ExecOpts,
 ): Promise<DiffNameStatus>;
-export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
-  repo: BareRepo | Repo,
-  target: BareStagedTarget<T> | undefined,
-  opts: BareStagedDiffOpts<M> & AsPrinted & ExecOpts,
-): Promise<DiffOutput>;
 export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
   repo: BareRepo | Repo,
   target: BareStagedTarget<T> | undefined,
