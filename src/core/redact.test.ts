@@ -652,6 +652,11 @@ describe('URL queries, credential helper lines and inline helpers', () => {
     expect(redactStdout('local\0http.extraHeader\nAuthorization: x\0')).toBe(
       'local\0http.extraHeader\n***\0',
     );
+    // CRLF line ends stay, and only the lines with a URL or a header change.
+    expect(redactStdout('a\r\ncredential.helper=!x\r\nhttps://u:p@h/r\r\nb')).toBe(
+      'a\r\ncredential.helper=***\r\nhttps://***@h/r\r\nb',
+    );
+    expect(redactStdout('x https://h/r?t=1')).toBe('x https://h/r?***');
     // A value that only mentions such a key stays.
     expect(redactStdout('alias.x=config credential.helper\n')).toBe(
       'alias.x=config credential.helper\n',

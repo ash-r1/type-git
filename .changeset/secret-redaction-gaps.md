@@ -18,5 +18,6 @@ Hide more credentials in what type-git reports.
   names an `extraHeader`, and empty for `credential-store get` and `credential-cache get` (as for
   `credential fill`). So `remoteGetUrl()`, `remoteList()` and `configList()` no longer put a remote
   URL's credentials or a header value in the audit log. Other secrets Git prints on stdout are
-  still reported, and so is binary stdout (`stdoutBytes`). The values the functions return,
+  still reported, and so is binary stdout (`stdoutBytes`). Only the lines with a URL or an
+  `extraHeader` mention are rewritten, so a large output costs a search, not a pass per line. The values the functions return,
   `GitError.context.stdout` and `raw()` results are unchanged.

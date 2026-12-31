@@ -174,17 +174,25 @@ export function redactStdout(text: string): string {
   const keyed = SECRET_CONFIG_KEYS.test(text)
     ? text.replace(SECRET_CONFIG_ENTRY, `$1$2${REDACTED}`)
     : text;
-  if (!keyed.includes('://') && !EXTRA_HEADERS_ANYWHERE.test(keyed)) {
-    return keyed;
+  // Only the lines with a URL or an `extraHeader` mention can change: each is found by a search
+  // and redacted alone, so a large output with a few URLs is not split into lines (the header
+  // patterns of curl traces and credential warnings belong to stderr, not to stdout).
+  let result = '';
+  let done = 0;
+  STDOUT_MARKER.lastIndex = 0;
+  for (let match = STDOUT_MARKER.exec(keyed); match !== null; match = STDOUT_MARKER.exec(keyed)) {
+    const start = keyed.lastIndexOf('\n', match.index) + 1;
+    const newline = keyed.indexOf('\n', match.index);
+    const end = newline === -1 ? keyed.length : newline + 1;
+    result += keyed.slice(done, start) + redactLine(keyed.slice(start, end));
+    done = end;
+    STDOUT_MARKER.lastIndex = end;
   }
-  return keyed
-    .split(/(?<=\n)/)
-    .map((line) => redactLine(line))
-    .join('');
+  return done === 0 ? keyed : result + keyed.slice(done);
 }
 
-/** `extraheader` anywhere, in any case. */
-const EXTRA_HEADERS_ANYWHERE = /extraheader/i;
+/** What marks a line of stdout that redaction can change: a URL's `://`, an `extraheader`. */
+const STDOUT_MARKER = /:\/\/|extraheader/gi;
 
 /** A config key whose value is a secret: an `extraHeader`, a credential helper, an SMTP password. */
 const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
@@ -192,10 +200,10 @@ const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
 /**
  * A config entry with such a key, as `git config` prints it: `<key>=<value>` (`--list`),
  * `<key> <value>` (`--get-regexp`), or `<key><LF><value>` with `-z`, each at the start of a line
- * or after a NUL. Group 1 is the key, group 2 the separator; the value runs to a line feed or NUL.
+ * or after a NUL. Group 1 is the key, group 2 the separator; the value runs to a line end or NUL.
  */
 const SECRET_CONFIG_ENTRY =
-  /((?:^|[\n\0])[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([=\n ])[^\n\0]*/gim;
+  /((?:^|[\n\0])[^\s=\0]*(?:extraheader|\.smtppass|credential\.[^\s=\0]*\.?helper))([=\n ])[^\r\n\0]*/gim;
 
 /**
  * The lines of `text` that are neither trace lines nor the continuation of a command line a trace
