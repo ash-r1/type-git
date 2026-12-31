@@ -27,6 +27,7 @@ import type {
   CliRunnerOptions,
   CloneOpts,
   CommandExecOpts,
+  CommitDryRunOpts,
   CommitOpts,
   ConfigGetOpts,
   ConfigListOpts,
@@ -101,6 +102,7 @@ import type {
   RevParseRefOpts,
   RevertOpts,
   RmOpts,
+  SequencerControlOpts,
   ShortlogOpts,
   ShowOpts,
   ShowRefOpts,
@@ -190,6 +192,7 @@ expectType<true>(true as NoneRefuse<CleanOpts>);
 expectType<true>(true as NoneRefuse<CliRunnerOptions>);
 expectType<true>(true as NoneRefuse<CloneOpts>);
 expectType<true>(true as NoneRefuse<CommandExecOpts>);
+expectType<true>(true as NoneRefuse<CommitDryRunOpts>);
 expectType<true>(true as NoneRefuse<CommitOpts>);
 expectType<true>(true as NoneRefuse<ConfigGetOpts>);
 expectType<true>(true as NoneRefuse<ConfigListOpts>);
@@ -264,6 +267,7 @@ expectType<true>(true as NoneRefuse<RevParseRefBaseOpts>);
 expectType<true>(true as NoneRefuse<RevParseRefOpts>);
 expectType<true>(true as NoneRefuse<RevertOpts>);
 expectType<true>(true as NoneRefuse<RmOpts>);
+expectType<true>(true as NoneRefuse<SequencerControlOpts>);
 expectType<true>(true as NoneRefuse<ShortlogOpts>);
 expectType<true>(true as NoneRefuse<ShowOpts>);
 expectType<true>(true as NoneRefuse<ShowRefOpts>);

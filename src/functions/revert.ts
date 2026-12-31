@@ -39,7 +39,9 @@ const REVERT_OPTION_KEYS = [
  *
  * `continue` runs `git -c core.editor=: revert --continue`, which commits the resolved step with
  * the message Git prepared, as when it is saved unchanged in the editor (Git 2.25 opens the
- * editor for it even without a terminal). A `GIT_EDITOR` passed in the environment still runs.
+ * editor for it even without a terminal). `skip` runs with the same option, so `edit` saved by the
+ * starting call opens no editor for the later steps either. A `GIT_EDITOR` passed in the
+ * environment still runs.
  *
  * @example
  * ```typescript
@@ -94,8 +96,10 @@ export async function revert(
     signal: opts?.signal,
   });
   // --continue commits the resolved pick through an editor for the prepared message (Git 2.25
-  // opens it even without a terminal); see CONTINUE_WITHOUT_EDITOR.
-  const args = [...(opts?.continue ? CONTINUE_WITHOUT_EDITOR : []), 'revert'];
+  // opens it even without a terminal), and --continue and --skip open one for each later pick
+  // when the sequence was started with --edit; see CONTINUE_WITHOUT_EDITOR.
+  const resumes = opts?.continue === true || opts?.skip === true;
+  const args = [...(resumes ? CONTINUE_WITHOUT_EDITOR : []), 'revert'];
   if (opts?.abort) {
     args.push('--abort');
   }

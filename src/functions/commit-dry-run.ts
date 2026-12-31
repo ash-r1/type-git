@@ -11,6 +11,7 @@ import { type ExecOpts, GitError } from '../core/types.js';
 import { pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
+import { untranslatedTextDomainDir } from '../runner/cli-runner.js';
 import { checkedPathList } from './shared.js';
 
 const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
@@ -21,9 +22,12 @@ const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
  * Wraps: `git commit --dry-run --porcelain -z [...]` (once)
  *
  * Resolves with `committable` (Git's exit code: 0 when there is something to commit, 1 when
- * there is nothing, or when paths are unmerged, which Git lists with `U`) and the paths Git
- * lists for the commit. A failure that Git reports on an `error:` or `fatal:` line, such as a
- * path that matches no file, throws `GitError`. Hooks do not run and no message is needed.
+ * there is nothing) and the paths Git lists for the commit. Unmerged paths are listed with `U`
+ * and do not count as something to commit, but another staged change still makes `committable`
+ * `true` although `commit()` would refuse them. A failure that Git reports on an `error:` or
+ * `fatal:` line, such as a path that matches no file, throws `GitError`; Git's messages are kept
+ * untranslated for this, whatever `localizedMessages` says. Hooks do not run and no message is
+ * needed.
  *
  * @example
  * ```typescript
@@ -75,9 +79,13 @@ export async function commitDryRun(
     args.push('--', ...paths);
   }
 
-  const result = await runner.runNames(context, args, { signal: opts?.signal });
-  // Exit 1 is Git's "nothing to commit" answer (also with unmerged paths, which it lists), but
-  // Git also exits 1 after an error line, such as a pathspec that matches nothing.
+  // Error lines are recognised by their untranslated prefix.
+  const result = await runner.runNames(context, args, {
+    signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
+  });
+  // Exit 1 is Git's "nothing to commit" answer, but Git also exits 1 after an error line, such
+  // as a pathspec that matches nothing.
   const refused = result.exitCode === 1 && /^(?:error|fatal): /m.test(result.stderr);
   if (result.aborted || refused || (result.exitCode !== 0 && result.exitCode !== 1)) {
     runner.checkResult(context, args, { ...result, stdout: plainText(result.stdout) });

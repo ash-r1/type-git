@@ -350,7 +350,7 @@ export type CliRunnerOptions = {
    * `isRevisionNotFound()` read them
    * too. `pushRejections()` is not affected: Git does not translate the ` ! [rejected]` lines.
    * Functions whose result is parsed from Git's messages
-   * (`branchList`, `clean`, `grep`, `nameRev`, ...) and type-git's own probes keep them
+   * (`branchList`, `clean`, `commitDryRun`, `grep`, `nameRev`, ...) and type-git's own probes keep them
    * untranslated in either case, so their errors are reported in English. Git skips the rest of its
    * translation setup too: it does not apply `LC_TIME` (`%a`, `%b` and `%c` in date formats
    * stay English), and Git before 2.39 does not apply `LC_CTYPE` either (case-insensitive

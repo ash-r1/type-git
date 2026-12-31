@@ -1695,10 +1695,6 @@ type CommitFileWithoutPaths = CommitNoPaths & {
 };
 
 /**
- * Commit result
- */
-/** `commit()`: what `git commit` printed on standard output. */
-/**
  * Options for `commitDryRun()`: the options of `commit()` that choose what would be committed.
  * Git refuses the same combinations as for `commit()`.
  */
@@ -1729,7 +1725,9 @@ export type CommitDryRunResult = {
   /**
    * Whether `git commit` with these options would record a commit (Git exits 0), rather than
    * stop with nothing to commit (exit 1). Git answers `false` for a commit that changes nothing
-   * also when `commit()` would record it with `allowEmpty`.
+   * also when `commit()` would record it with `allowEmpty`. It is Git's exit code only: Git
+   * answers `true` when unmerged paths come with another staged change, or during a merge with
+   * nothing left unmerged, although `commit()` refuses unmerged paths; look for `U` in `entries`.
    */
   committable: boolean;
   /**
@@ -1740,6 +1738,7 @@ export type CommitDryRunResult = {
   entries: StatusEntry[];
 };
 
+/** `commit()`: what `git commit` printed on standard output. */
 export type CommitOutput = {
   raw: string;
 };
@@ -2765,7 +2764,9 @@ export type CherryPickOpts = CheckedOptions<
      * where the starting call saved a value, which wins: Git saves `edit`, `cleanup`, `strategy`
      * and a `gpgSign` key when given, and `allowEmpty` and `allowEmptyMessage` when `true`. Git
      * commits the resolved pick itself without them; to commit it with other options, call
-     * `commit()` before continuing.
+     * `commit()` before continuing. `edit` opens no editor here: type-git runs this with
+     * `core.editor=:` (see `cherryPick()`), so a message is edited only through a `GIT_EDITOR`
+     * passed in `env`.
      */
     continue?: boolean;
     /**
@@ -2773,6 +2774,7 @@ export type CherryPickOpts = CheckedOptions<
      * `allowEmpty` and `allowEmptyMessage` given here apply to the picks still to come, except
      * where the starting call saved a value, which wins: Git saves `edit`, `cleanup`, `strategy`
      * and a `gpgSign` key when given, and `allowEmpty` and `allowEmptyMessage` when `true`.
+     * As with `continue`, `edit` opens no editor unless a `GIT_EDITOR` is passed in `env`.
      */
     skip?: boolean;
     /**
@@ -3057,14 +3059,17 @@ export type RevertOpts = CheckedOptions<
      * `reference` given here apply to the reverts still to come, except where the starting call
      * saved a value, which wins: Git saves `edit`, `cleanup`, `strategy` and a `gpgSign` key when
      * given (not `reference`). Git commits the resolved revert itself without them; to commit it
-     * with other options, call `commit()` before continuing.
+     * with other options, call `commit()` before continuing. `edit` opens no editor here:
+     * type-git runs this with `core.editor=:` (see `revert()`), so a message is edited only
+     * through a `GIT_EDITOR` passed in `env`.
      */
     continue?: boolean;
     /**
      * Skip current commit. `edit`, `cleanup`, `strategy` (Git 2.48 and later), `gpgSign` and
      * `reference` given here apply to the reverts still to come, except where the starting call
      * saved a value, which wins: Git saves `edit`, `cleanup`, `strategy` and a `gpgSign` key when
-     * given (not `reference`).
+     * given (not `reference`). As with `continue`, `edit` opens no editor unless a `GIT_EDITOR`
+     * is passed in `env`.
      */
     skip?: boolean;
     /**
