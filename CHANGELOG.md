@@ -1,5 +1,102 @@
 # type-git
 
+## 0.12.23
+
+### Patch Changes
+
+- [#655](https://github.com/ash-r1/type-git/pull/655) [`96d149a`](https://github.com/ash-r1/type-git/commit/96d149ae2f3b0e5888d72e07b4122ce5ffd56211) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the remaining whitespace options and the diff algorithm to `diff()` and `show()`, the other
+  diff options to `show()`, and the conflict stages to `diff()`.
+
+  - `diff()`, `diffEx()` and `show()`: `ignoreSpaceChange` (`-b`), `ignoreBlankLines`,
+    `ignoreSpaceAtEol`, `ignoreCrAtEol` and `diffAlgorithm` (`'default'`, `'myers'`, `'minimal'`,
+    `'patience'` or `'histogram'`, in any letter case at run time as Git reads them; an unknown name
+    is refused before Git runs, as Git refuses it).
+  - `show()`: `numstat`, `ignoreWhitespace` (`-w`), `firstParent` (a merge commit's diff against
+    its first parent) and `diffMerges` (`--diff-merges`: `'off'`, `'on'`, `'first-parent'`,
+    `'separate'`, `'combined'`, `'dense-combined'`, `'remerge'`, or Git's short names `'none'`,
+    `'1'`, `'m'`, `'c'`, `'cc'` and `'r'`; needs Git 2.31, `'on'` 2.32 and `'remerge'`/`'r'` 2.36).
+    With `quiet`, `numstat` (and `stat`) print on Git 2.42 and later only, as Git does.
+  - `diff()` and `diffEx()`: `stage` (`'base'`, `'ours'` or `'theirs'`, Git's `--base`, `--ours`
+    and `--theirs`) compares the working tree with that stage of a conflicted path. Git refuses it
+    with `staged` or a target, so those are refused: `staged` in the types too.
+  - `hasDiff()`: `ignoreSpaceChange`, `ignoreSpaceAtEol`, `ignoreCrAtEol` and `stage`, as in `diff()`
+    (`stage` refused with `staged` or a target). `stage` does not change the answer, since Git counts
+    every unmerged path as a difference. `ignoreBlankLines` is left out: with the `--no-ext-diff` that
+    `hasDiff()` always passes, Git's `--quiet` does not apply it.
+
+- [#654](https://github.com/ash-r1/type-git/pull/654) [`6e740a0`](https://github.com/ash-r1/type-git/commit/6e740a0ac5447996823e508015fe0018e3aceb65) Thanks [@ash-r1](https://github.com/ash-r1)! - Make result types and option checks match what Git does, in cases that were loose (behavior changes):
+
+  - `DiffEntry.status` no longer lists `'B'`, which Git never prints (a rewrite shows as `M` or `T`).
+  - `StatusEntry.index` and `workdir` are the new `StatusCode` union (`'.'`, `'M'`, `'T'`, `'A'`, `'D'`, `'R'`, `'C'`, `'U'`, `'?'`, `'!'`) instead of `string`.
+  - The types of `StatusPorcelain.branch`, `BranchInfo.gone` and `RemoteInfo.pushUrls` are no longer optional (the values were already always set; `gone` is `false` for a branch without an upstream).
+  - `status()` no longer takes `porcelain` or `nullTerminated`, which changed nothing; an untyped caller that passes them gets a `GitArgumentError`.
+  - `commitEx()` returns `branch: null` on a detached HEAD, as `branchCurrent()` does, instead of `'HEAD'`.
+  - `tagShow()` returns the signature of a signed tag in the new `signature` field, and `message` no longer ends with it.
+
+  Renames that keep the old names working:
+
+  - `lfsPreUploadEx()` and `lfsPreDownloadEx()` are the new names of `lfsPreUpload()` and `lfsPreDownload()` in `type-git/lfs`, since they run more than one command like the other `Ex` functions. The old names stay as deprecated aliases of the same functions; their error messages now name the `Ex` functions.
+  - `tagShow()` returns `object` (the object the tag points to), `objectType` (its type) and `peeled` (the first object that is not a tag; absent for a tag of a tag on Git before 2.44, which peels only once). `commit`, which held the same value as `object` though it need not be a commit, is deprecated.
+
+  Option pairs that Git accepts but ignores part of are now passed to Git instead of refused (behavior change; the option docs say when Git ignores them): `clone` `noTags` with `mirror`; `lsFiles` `exclude`/`excludeFrom`/`excludeStandard` without `others`/`ignored`/`killed`, `directory` without `others`/`killed`, `noEmptyDirectory` without `directory`, `errorUnmatch` without `paths`, and `deduplicate` with `tags`/`stage`/`unmerged`; `log` `decorateRefs`/`decorateRefsExclude` without `decorate`; `worktreeAdd` `guessRemote` with `branch`/`forceBranch`; `grep` `onlyMatching` with `invertMatch`; `describe` `contains` with `abbrev`, `candidates`, `exactMatch`, `firstParent`, `tags`, `dirty` or `broken` (any mark value, since Git never prints it there), and with `all` and `match`/`exclude` (Git before 2.55 ignores those). Still refused: `describe` `contains` with `long` (the name-rev name has no parts to read apart), an `init` `initialBranch` Git refuses, and a `submoduleUpdate` `depth` below 1 (refused by some Git versions).
+
+- [#655](https://github.com/ash-r1/type-git/pull/655) [`96d149a`](https://github.com/ash-r1/type-git/commit/96d149ae2f3b0e5888d72e07b4122ce5ffd56211) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `logFiles()`, which returns each commit with the files it changed (`files`, the same
+  `DiffEntry` records as `diff()` with `nameStatus`) from one `git log --name-status` call. It takes
+  the options of `log()` and `detectRenames` (as in `diff()`). A merge commit has no files unless
+  `firstParent` is given, which lists its difference from the first parent; this is the same on Git
+  2.25 and later, whatever `log.diffMerges` says. Paths are from the top of the working tree,
+  whatever `diff.relative` says, and a root commit lists its files whatever `log.showRoot` says. A file name that
+  is not valid UTF-8 comes back in Git's quoted form (`"caf\351.txt"`), as `diff()` returns it.
+
+- [#655](https://github.com/ash-r1/type-git/pull/655) [`96d149a`](https://github.com/ash-r1/type-git/commit/96d149ae2f3b0e5888d72e07b4122ce5ffd56211) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the commit selection options `git log` users reach for most, `diffFilter` for `diff`, `log`
+  and `show`, and branch patterns for `branchList`.
+
+  - `log()`: `follow` (one path across renames), pickaxe (`pickaxe` for `-S`, `pickaxeGrep` for
+    `-G`, `pickaxeRegex`, `pickaxeAll`), `committer`, `ignoreCase`, `allMatch`, `invertGrep`, the
+    refs a walk starts from (`branches`, `tags`, `remotes`, `glob`, `exclude`) and `order`
+    (`'topo'`, `'date'` or `'author-date'`). `grep` also takes several patterns.
+    `logLineRange()` takes the same filters, but not the ref selectors (Git digs the line ranges
+    from one commit) or `follow` (Git refuses it without a path); they are refused as `all` is.
+    Git 2.54 and older do not apply `diffFilter`, `pickaxe` or `pickaxeGrep` to -L output.
+  - `diff()`, `diffEx()`, `log()` and `show()`: `diffFilter` (`--diff-filter`); a letter Git does not
+    know is refused before Git runs.
+  - `branchList()`: `patterns` (`git branch --list <pattern>...`), passed after `--` so a pattern
+    that starts with `-` stays a pattern.
+
+  Combinations Git refuses are refused by the types and before Git runs: `follow` without exactly one
+  path, and `pickaxe` with `pickaxeGrep`. `pickaxeRegex` with `pickaxeGrep` is passed to Git (Git
+  2.33 and later refuse it, older Git ignores `--pickaxe-regex` there). An empty `pickaxe` or
+  `pickaxeGrep` is refused before Git runs (Git 2.31 and older return nothing, Git 2.42 stops with an
+  internal error, newer Git refuses it). Switches that Git ignores in some combinations (`pickaxeRegex` without `pickaxe`,
+  `ignoreCase`, `allMatch` or `invertGrep` without a pattern) are passed to Git as written; their
+  docs say when Git ignores them. `exclude` is passed before each selector, so without one it is not
+  passed (Git would ignore it there).
+
+  Behavior change: an empty `grep` or `author` is now passed to Git (where it matches every commit)
+  instead of being dropped.
+
+- [#655](https://github.com/ash-r1/type-git/pull/655) [`96d149a`](https://github.com/ash-r1/type-git/commit/96d149ae2f3b0e5888d72e07b4122ce5ffd56211) Thanks [@ash-r1](https://github.com/ash-r1)! - `show()` takes `bytes: true` and then returns its output as a `Uint8Array` instead of text, so a
+  blob that is not UTF-8 text (an image, an archive) comes back byte for byte, as
+  `git show HEAD:file > file` writes it. The output is the same as without `bytes`, only not decoded:
+  Git shows a blob as stored, with no textconv and no end-of-line conversion. Without `bytes` the
+  result is text as before. Because `show()` now has overloads, `ReturnType<typeof show>` reads the
+  last one, `Promise<string | Uint8Array>`.
+
+- [#657](https://github.com/ash-r1/type-git/pull/657) [`b0deffc`](https://github.com/ash-r1/type-git/commit/b0deffcf2059a29eebe938ac8efcfaafaf0f17c6) Thanks [@ash-r1](https://github.com/ash-r1)! - `fetch()` and `push()` take `porcelain: true`, which runs Git with `--porcelain` and resolves
+  with the ref updates Git reports (`FetchRefUpdate[]`: status, old and new object ids, local ref;
+  `PushRefUpdate[]`: push URL, status, source, remote ref, summary and reason). Without it both still
+  resolve with `undefined`. `git fetch --porcelain` needs Git 2.41 or later, and Git refuses it with
+  submodule recursion, so `porcelain` with `recurseSubmodules: true`, `'yes'` or `'on-demand'` is
+  refused in the types and at run time. `GitError.pushRejections()` also reads the rejected refs of
+  a porcelain push from stdout (with full ref names).
+  When only some refs fail, the new `GitError.pushRefUpdates()` and `GitError.fetchRefUpdates()`
+  list every ref line of the failed porcelain run (updated and rejected refs, with the reason Git
+  gives for a push) from the error's output, without running Git.
+
+  `fetch` and `push` as values still fit a function type that returns `Promise<void>`, and
+  `ReturnType<typeof push>` is still `Promise<void>`; the result type comes from a call, so a call
+  with a `PushOpts` value whose `porcelain` is not known gives `Promise<PushRefUpdate[] | undefined>`.
+
 ## 0.12.22
 
 ### Patch Changes
