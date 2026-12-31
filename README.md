@@ -427,8 +427,9 @@ checked when the call runs.
 
 A push that Git rejects for some refs still rejects as a whole. `error.pushRejections()` lists
 the rejected refs with Git's reason. With `porcelain: true`, `error.pushRefUpdates()` and
-`error.fetchRefUpdates()` also list the ref lines Git printed for the refs it updated (after a
-failed `atomic` run, Git updates none of them). They read the error's output and run no Git:
+`error.fetchRefUpdates()` list every ref line Git printed, rejected refs included, so check each
+`status`. After a failed `atomic` fetch, Git updated no ref, although it printed lines for the
+refs it would have updated. They read the error's output and run no Git:
 
 ```typescript
 try {

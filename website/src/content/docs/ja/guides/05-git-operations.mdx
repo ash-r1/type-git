@@ -177,7 +177,7 @@ const pushed = await git.push(repo, { remote: 'origin', refspec: 'main', porcela
 //    summary: '1a2b3c4..5d6e7f8' }]
 ```
 
-拒否された push はこれまでどおり例外になり、`pushRejections()` は porcelain の行から拒否された参照を読みます（参照名は完全な形）。Git が参照の更新を拒否した fetch（早送りでない更新や、既存のタグを書き換える更新）も例外になります。Git はその理由を出しません。一部の参照だけが失敗したときは、エラーの `pushRefUpdates()`・`fetchRefUpdates()` が、更新された参照と拒否された参照の行をすべて返します。Git は実行せず、エラーに残った出力を読むだけです。`atomic` の実行が失敗したときは、更新されるはずだった参照の行が出ていても、Git はどの参照も更新していません。
+拒否された push はこれまでどおり例外になり、`pushRejections()` は porcelain の行から拒否された参照を読みます（参照名は完全な形）。Git が参照の更新を拒否した fetch（早送りでない更新や、既存のタグを書き換える更新）も例外になります。Git はその理由を出しません。一部の参照だけが失敗したときは、エラーの `pushRefUpdates()`・`fetchRefUpdates()` が、更新された参照と拒否された参照の行をすべて返します。Git は実行せず、エラーに残った出力を読むだけです。`atomic` の fetch が失敗したときは、更新されるはずだった参照の行が出ていても、Git はどの参照も更新していません。`atomic` の push は push 先の URL ごとに原子的です。失敗した URL ではどの参照も更新されませんが、ほかの URL での更新は残ります。
 
 ```typescript
 try {
