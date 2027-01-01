@@ -1,5 +1,129 @@
 # type-git
 
+## 0.12.25
+
+### Patch Changes
+
+- [#662](https://github.com/ash-r1/type-git/pull/662) [`f881a38`](https://github.com/ash-r1/type-git/commit/f881a38a276f38d0f01a712378938ab286313866) Thanks [@ash-r1](https://github.com/ash-r1)! - `CommitOpts` costs the compiler and the editor less: the states of `include`, `only`, `all`,
+  `paths`, `pathspecFromFile` and `pathspecFileNul` that the rules of `commit()` allow are written out
+  as one union of eight states (`CommitPathStates`), instead of expanding those five rules one by one,
+  which multiplied the members of the option type to 288 (now 64). The accepted options, including
+  values typed `boolean` or `string | undefined`, the result types and the run-time checks are
+  unchanged. A type error from these rules now names the members of `CommitPathStates`; `paths`
+  with `all`, or with a nonempty `pathspecFromFile`, is reported at the element of `paths` ("Type
+  'string' is not assignable to type 'never'") instead of saying that the list must be empty.
+
+- [#665](https://github.com/ash-r1/type-git/pull/665) [`1466e28`](https://github.com/ash-r1/type-git/commit/1466e2818e896925e16ae0d789eef2bba1f58108) Thanks [@ash-r1](https://github.com/ash-r1)! - `diffEx()` with `relative` no longer rejects with a `ParseError` during a merge conflict: Git prints the `--numstat` record of an unmerged path from the top of the working tree while `--name-status` gives it relative, and the two are now paired. `cherryPick()`, `revert()` and `merge()` refuse two control actions together (such as `{ abort: true, continue: true }`) in the types, as Git refuses them. The `commitDryRun()` documentation lists the unmerged codes, `AA` and `DD` included.
+
+- [#665](https://github.com/ash-r1/type-git/pull/665) [`1466e28`](https://github.com/ash-r1/type-git/commit/1466e2818e896925e16ae0d789eef2bba1f58108) Thanks [@ash-r1](https://github.com/ash-r1)! - `diff()` and `diffEx()` take `relative` (`--relative[=<path>]`): `true` leaves out changes outside the handle's directory and gives paths relative to it, and a string names the directory from the top of the working tree (Git matches it as a plain prefix, so end it with `/`). Without it the paths stay from the top, whatever `diff.relative` says.
+
+  New `commitDryRun()` runs `git commit --dry-run --porcelain -z` with the options of `commit()` that choose what would be committed (`all`, `amend`, `paths`, `include`, `only`, `pathspecFromFile`, `untrackedFiles`) and resolves with `committable` (exit 0, or exit 1 for nothing to commit) and the listed entries, in the codes of `status()`. An exit 1 that follows an `error:` line, such as a path that matches nothing, throws.
+
+  `commitDryRun()` keeps Git's messages untranslated, so an error such as a path that matches no file throws also with `localizedMessages: true`.
+
+  `CommitDryRunOpts` writes out the path states of `include`, `only`, `all`, `paths`, `pathspecFromFile` and `pathspecFileNul` as the same union as `CommitOpts`, so completion inside its option object stays fast.
+
+- [#662](https://github.com/ash-r1/type-git/pull/662) [`f881a38`](https://github.com/ash-r1/type-git/commit/f881a38a276f38d0f01a712378938ab286313866) Thanks [@ash-r1](https://github.com/ash-r1)! - `diff()` checks the options of a call without `nameOnly` or `nameStatus` once: the overloads that
+  return the output as printed come first, so the common call no longer fails the `nameOnly` and
+  `nameStatus` overloads before it matches. The refusals and the result types are unchanged.
+
+  A call whose options are typed `any` now matches the overload that returns the output as printed
+  (`DiffOutput`) rather than the one for `nameOnly` (`string[]`).
+
+- [#666](https://github.com/ash-r1/type-git/pull/666) [`9f7794f`](https://github.com/ash-r1/type-git/commit/9f7794f423766a7316b4674ff508fdd8f27fcc54) Thanks [@ash-r1](https://github.com/ash-r1)! - Behavior change: the `GitError` message now carries the reason Git printed around its first line.
+
+  - A refused `push()` adds each rejected ref to "failed to push some refs to '<url>'" (`: ! [rejected]
+main -> main (fetch first)`), from stderr or, with `porcelain`, from stdout, and the remote's own
+    lines when the remote refused (a hook's message, also a `remote: error:` line, which no longer
+    stands in for Git's closing line), up to 20 of each. An atomic push does the same after its "atomic
+    push failed for ref ..." line. With `localizedMessages: true` the ref lines, which Git does not
+    translate, are added to the translated closing line too.
+  - A `fatal:` line that only closes the refusal gives way to the `error:` line before it: Git 2.25's
+    `branchRename()` of a missing branch says "refname refs/heads/<name> not found" rather than
+    "Branch rename failed", and a transport that hung up after a refused atomic push names the refs.
+  - A line that ends with `:` keeps the list after it, and a sentence Git wraps keeps its next lines,
+    up to the next line Git prefixes, an empty line or progress; past 20 lines a last line counts
+    the rest (`... and 30 more lines`), as for the paths of a refusal to overwrite: `add()` of an
+    ignored path names the path, and `rm()` of a file with staged and unstaged changes names the file.
+  - With nothing on stderr, a `commit()` with nothing to commit takes the line that says so from the
+    status Git prints on stdout: "nothing to commit, working tree clean" (or "nothing added to commit but
+    untracked files present ...") instead of "Git exited with code 1".
+  - The message is trimmed, so a remote's padded `remote: error:` line has no trailing spaces.
+
+- [#666](https://github.com/ash-r1/type-git/pull/666) [`9f7794f`](https://github.com/ash-r1/type-git/commit/9f7794f423766a7316b4674ff508fdd8f27fcc54) Thanks [@ash-r1](https://github.com/ash-r1)! - When a repository's directory was removed after its handle was made, the `GitError` (kind `SpawnFailed`) now says `The repository directory does not exist: <dir>` before the runtime's message. Node and Bun word that failure as if Git were missing (`spawn git ENOENT`). A directory replaced by a file is reported as `The repository directory is not a directory: <dir>` (Node said only `spawn ENOTDIR`).
+
+- [#666](https://github.com/ash-r1/type-git/pull/666) [`9f7794f`](https://github.com/ash-r1/type-git/commit/9f7794f423766a7316b4674ff508fdd8f27fcc54) Thanks [@ash-r1](https://github.com/ash-r1)! - A refusal to overwrite local changes now keeps the paths Git lists in `GitError.message`, as Git prints them (`Your local changes to the following files would be overwritten by merge:` followed by the paths, a tab before each; merge's own check of staged changes lists them on one line after two spaces, and the per-entry forms such as `Entry 'f' not uptodate. Cannot merge.` name their path), for `switch`, `checkout`, `merge`, `pull`, `cherryPick`, `revert`, `rebase`, `stashPop`/`stashApply` and `reset` with `merge`. Before, the message held only the first line, and for `cherryPick` and `rebase` on some Git releases not even that (`cherry-pick failed`, `Could not detach HEAD`). Up to 20 paths are listed; past that, a last line counts the rest (`... and 30 more lines`), as for every list a message carries.
+
+  A step refused because the index still holds unmerged paths, such as `continue` before every conflict is resolved, now has `category` `'conflict'` instead of `'unknown'`, and its message names the refused step (`Committing is not possible because you have unmerged files.`) instead of `Exiting because of an unresolved conflict.`. `rebase()` with `continue`, which Git refuses on standard output, now reports (when paths are unmerged) `You must edit all merge conflicts and then mark them as resolved using git add` (before: `Git exited with code 1`), and `isUnresolvedConflict()` recognizes it. `mergeEx()` still throws when Git refuses to start the merge over unmerged paths left from earlier.
+
+- [#666](https://github.com/ash-r1/type-git/pull/666) [`9f7794f`](https://github.com/ash-r1/type-git/commit/9f7794f423766a7316b4674ff508fdd8f27fcc54) Thanks [@ash-r1](https://github.com/ash-r1)! - Hide more credentials in what type-git reports.
+
+  - The query string of a URL (`?access_token=...`, the signature of a presigned URL) is replaced by
+    `***`, like URL user information, in the `argv`, `stderr` and message of a `GitError`, the argv
+    and `stderr` of audit events, and the lines passed to `onTrace`.
+  - What a credential helper printed that Git cannot read and quotes back is replaced by `***`: a
+    line that is not `<key>=<value>` (`warning: invalid credential line: <line>`, a helper that
+    prints a bare token), and a `url=` value without a scheme or that does not parse.
+  - The script of an inline `credential.helper` (`credential.helper=!...`, as `configOverrides` or
+    `-c`) and a `sendemail.smtpPass` value are replaced by `***` in argv.
+  - A `GIT_TRACE2_PERF` row and a `GIT_TRACE2_EVENT` line that echo a command line (`start`,
+    `child_start`, `exec`, `alias`) keep only its program and command, as a `GIT_TRACE` line does;
+    the `argv` of an event line becomes `[<program>, <command>, "***"]`.
+  - In a quoted URL (`unable to access '<url>'`), the query runs to the closing quote, so a quote
+    inside an unencoded value does not end it. A space inside an unencoded query still ends it.
+  - The `stdout` of an audit `end` event has URL user information and queries replaced, and the
+    values of `extraHeader`, `credential.*helper` and `sendemail.smtpPass` entries in what
+    `git config` prints (`--list`, `--get-regexp`, `-z` with a value of several lines, and with
+    `--show-origin` or `--show-scope`); it is `***` for a `git config` call that
+    names an `extraHeader`, a credential helper or an SMTP password or that reads values by a
+    pattern or URL without `--show-names` (`config get --regexp`, `--url`), and for a `git config`
+    or `git var -l` listing
+    without `-z` that holds such an entry (Git prints a line feed inside a value as it is, so the
+    value's end cannot be told; a key whose subsection holds spaces, such as
+    `credential.foo bar.helper`, counts too), and empty for `credential-store get` and `credential-cache get` (as for
+    `credential fill`). So `remoteGetUrl()`, `remoteList()` and `configList()` no longer put a remote
+    URL's credentials or a header value in the audit log. Other secrets Git prints on stdout are
+    still reported, and so is binary stdout (`stdoutBytes`). Only the lines with a URL or an
+    `extraHeader` mention are rewritten, so a large output costs a search, not a pass per line. The values the functions return,
+    `GitError.context.stdout` and `raw()` results are unchanged.
+
+- [#665](https://github.com/ash-r1/type-git/pull/665) [`1466e28`](https://github.com/ash-r1/type-git/commit/1466e2818e896925e16ae0d789eef2bba1f58108) Thanks [@ash-r1](https://github.com/ash-r1)! - `cherryPick()` and `revert()` take a control action alone: `cherryPick(repo, { continue: true })`, `revert(repo, { abort: true })` (also `skip` and `quit`), as `merge(repo, { abort: true })` does. Before this the commits argument had to be given, as an empty list, although Git takes no commits with these actions. The commits form with control options still works.
+
+  `cherryPick()` and `revert()` with `continue` run `git -c core.editor=: … --continue`, as `merge()` and `rebase()` already do, so the resolved step is committed with the prepared message instead of waiting for an editor (Git 2.25 opens one for `cherry-pick --continue` even without a terminal, so the call hung).
+
+  `skip` runs with the same option, so a sequence started with `edit: true` opens no editor for its later steps; `edit` edits a message only through a `GIT_EDITOR` passed in `env`.
+
+- [#662](https://github.com/ash-r1/type-git/pull/662) [`f881a38`](https://github.com/ash-r1/type-git/commit/f881a38a276f38d0f01a712378938ab286313866) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()`: completing the command name in an editor no longer checks the argument list
+  against every command, which took several seconds for each completion (about 3.5 s to about 0.7 s
+  with the package's declarations). A command name typed as the whole `GitCommandName` now gets only
+  the word check of the arguments at compile time; the run-time check is unchanged.
+  A command name typed `any` stays refused.
+
+- [#662](https://github.com/ash-r1/type-git/pull/662) [`f881a38`](https://github.com/ash-r1/type-git/commit/f881a38a276f38d0f01a712378938ab286313866) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()`: completing an option word in an editor no longer runs the grammar check and
+  its refusal reason on the argument list, in which the editor types the word being completed as
+  `any` (about 0.7 s to about 0.3 s per completion with the package's declarations). A list with a
+  word typed `any` is refused as before.
+
+- [#662](https://github.com/ash-r1/type-git/pull/662) [`f881a38`](https://github.com/ash-r1/type-git/commit/f881a38a276f38d0f01a712378938ab286313866) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()`: the run-time refusal of an option word says how to write it as tuples when
+  Git would accept it on the command line: a value attached to the option (`-n5`, `--format=%h`),
+  several short options in one word (`-sb`, `-am`), `-` meant as an operand, and `--no-index` given
+  to `diff` (run as the command `diff --no-index`). A missing value says to give it in the same
+  tuple. What is refused is unchanged.
+
+- [#663](https://github.com/ash-r1/type-git/pull/663) [`d671430`](https://github.com/ash-r1/type-git/commit/d671430453c54ebbb723997a00d5764d16fd0c7a) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` no longer refuses `rebase --empty=<value>` (for example
+  `command(repo, 'rebase', [['--empty', 'drop'], { operand: 'main' }])`). Strict observes whether
+  the selected Git's cherry-pick initial parser registers `--empty` (before Git 2.45 it leaves the
+  option to a later parser), and it applied that older-parser profile to rebase as well, where it
+  made `--empty` an unknown option. The profile now applies only to cherry-pick, so rebase no longer
+  runs that observation, and whether rebase accepts `--empty` is left to the selected Git, as with
+  plain `git rebase --empty=drop main`.
+
+- [#662](https://github.com/ash-r1/type-git/pull/662) [`f881a38`](https://github.com/ash-r1/type-git/commit/f881a38a276f38d0f01a712378938ab286313866) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()`: the compile-time error of a refused literal argument list names the first word
+  that is not one of the command's words (`unknown option -n5`, with the tuples to write when Git
+  would read it as an option with its value attached), an option given without its value, or a flag
+  given a value, instead of comparing the word with an unrelated option. A reporting overload, reached
+  only after every other overload refused the call, gives this error; what is accepted is unchanged.
+
 ## 0.12.24
 
 ### Patch Changes
