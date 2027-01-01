@@ -165,7 +165,13 @@ try {
 }
 ```
 
-Gitが標準エラーに何も書かないとき、`error.message` は標準出力に `CONFLICT (` で始まる行があればその最初の行（競合したときの `stash pop` など）、なければ、シグナルでGitが止まったときは `Git was stopped by <signal>`、それ以外は `Git exited with code <n>` だけになります。こうしたコマンドは残りの説明も標準出力に書くので、`error.context.stdout` も確かめてください。
+標準エラーに fetch が出す ref の行のほかに何もないとき（多くのコマンドでは何もないとき。`pull` は先に fetch します）、Gitが理由を標準出力に書く場合は `error.message` をそこから取ります。
+
+- `CONFLICT (` で始まる最初の行（競合したときの `stash pop`、マージで競合した `pull` など）
+- 未解決のパスがある `rebase({ continue: true })` では `You must edit all merge conflicts and then mark them as resolved using git add`
+- コミットするものがない `commit()` では（標準エラーが空のとき）、出力される状態の最後の行（`nothing to commit, working tree clean`、`nothing added to commit but untracked files present ...` など）
+
+それ以外は、シグナルでGitが止まったときは `Git was stopped by <signal>`、理由が何もないときは `Git exited with code <n>` だけになります。こうしたコマンドは残りの説明も標準出力に書くので、`error.context.stdout` も確かめてください。
 
 ### GitErrorの構造
 
@@ -211,7 +217,7 @@ try {
 }
 ```
 
-よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`、リポジトリが見つからなかったかは `error.isNotRepository()`、存在しないリビジョン・ブランチ・ref を指定したか（知らない名前やコミット ID、削除や改名の対象のブランチ、`fetch` がリモートで見つけられない ref、`push` が見つけられない送り元）は `error.isRevisionNotFound()` でわかります。これらは Git の英語のメッセージを読むため、`localizedMessages: true` で Git が翻訳したメッセージでは `false` になります。
+よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`（この拒否も category は `conflict`）、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`（このとき `message` には Git が挙げたパスが並びます）、リポジトリが見つからなかったかは `error.isNotRepository()`、存在しないリビジョン・ブランチ・ref を指定したか（知らない名前やコミット ID、削除や改名の対象のブランチ、`fetch` がリモートで見つけられない ref、`push` が見つけられない送り元）は `error.isRevisionNotFound()` でわかります。これらは Git の英語のメッセージを読むため、`localizedMessages: true` で Git が翻訳したメッセージでは `false` になります。
 
 ### 利用可能なカテゴリ
 

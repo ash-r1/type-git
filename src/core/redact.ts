@@ -9,11 +9,16 @@
  * replaced too. The message, `stderr`, `workdir` and `gitDir` of a `GitError`, the `stderr` of an
  * audit `end` event and the lines passed to `onTrace` have URL user information replaced word by
  * word, and the rest of a line after an `extraHeader` or curl `Send header:` mention; a GIT_TRACE
- * line keeps only the program and command of what it echoes. `stdout`, the results of `raw()`
- * and other commands, and the streams passed to progress callbacks are reported as they are, and
- * so are secrets in a URL query string with no `@` after them, proxy credentials written without
- * a scheme (`user:pass@proxy`), an inline `credential.helper` script and a password given to
- * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
+ * line keeps only the program and command of what it echoes. The query string of a URL
+ * (`?access_token=...`, a presigned `X-Amz-Signature`) is replaced too, in all of these, and so is
+ * the line a credential helper printed that Git quotes in `warning: invalid credential line: `
+ * (a helper that prints a bare token), and the script of an inline `credential.helper` (`!...`)
+ * and a `sendemail.smtpPass` value in argv. A GIT_TRACE2_PERF row and a GIT_TRACE2_EVENT `argv`
+ * keep only the program and command of the command line they echo. The `stdout` of an audit `end` event has URL user information, queries and
+ * `extraHeader` values replaced (all of it for a `git config` call that names an `extraHeader`).
+ * The `stdout` of a `GitError`, the results of `raw()` and other commands, and the streams passed
+ * to progress callbacks are reported as they are, and so are proxy credentials written without a
+ * scheme (`user:pass@proxy`) and a password given to `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
  * every word of the command that `submodule foreach`, `bisect run` or `for-each-repo` runs.
  */
 
@@ -89,6 +94,74 @@ const CONFIG_ENV_PREFIX = /^--config-env=/i;
  * reported copy can hide more than the credentials, never less.
  */
 function redactUrlUserinfo(word: string): string {
+  return redactUrlQuery(redactUserinfo(word));
+}
+
+/**
+ * Replace the query of every `<scheme>://...?<query>` in `word`, up to white space or the quote that
+ * closes a quoted URL: a
+ * token in a query string (`?access_token=`, the signature of a presigned URL) is a credential as
+ * much as user information is. A fragment after the query is hidden with it.
+ */
+function redactUrlQuery(word: string): string {
+  if (!(word.includes('?') && word.includes('://'))) {
+    return word;
+  }
+  // One pass: each `://` is looked at once, and the text after it is read up to its `?` or the
+  // end of the URL once, also when the query is empty, so no part is read again from a later
+  // start (a regular expression would retry from every `://` of a long word).
+  let result = '';
+  let done = 0;
+  let from = 0;
+  for (let sep = word.indexOf('://', from); sep !== -1; sep = word.indexOf('://', from)) {
+    let scheme = sep;
+    while (scheme > 0 && SCHEME_CHAR.test(word[scheme - 1] as string)) {
+      scheme--;
+    }
+    while (scheme < sep && !SCHEME_START.test(word[scheme] as string)) {
+      scheme++;
+    }
+    if (scheme === sep) {
+      // No scheme before this `://`: a later one in the same word may start a URL.
+      from = sep + 3;
+      continue;
+    }
+    let at = sep + 3;
+    while (at < word.length && !URL_END.test(word[at] as string) && word[at] !== '?') {
+      at++;
+    }
+    from = at;
+    const queryStart = at + 1;
+    if (word[at] !== '?' || queryStart >= word.length || URL_END.test(word[queryStart] as string)) {
+      continue;
+    }
+    // The query runs to white space; in a quoted URL (`'https://...'`, as Git quotes one in
+    // `unable to access '...'`), to the last closing quote before it, so a quote inside an
+    // unencoded value does not end it.
+    let end = queryStart;
+    while (end < word.length && !WHITE_SPACE.test(word[end] as string)) {
+      end++;
+    }
+    const quote = word[scheme - 1];
+    if (quote === "'" || quote === '"') {
+      const closing = word.lastIndexOf(quote, end - 1);
+      if (closing >= queryStart) {
+        end = closing;
+      }
+    }
+    result += `${word.slice(done, queryStart)}${REDACTED}`;
+    done = end;
+    from = end;
+  }
+  return done === 0 ? word : result + word.slice(done);
+}
+
+/** A character of a URL scheme, the one it starts with, and what ends a URL in a word. */
+const SCHEME_CHAR = /[a-z0-9+.-]/i;
+const SCHEME_START = /[a-z]/i;
+const URL_END = /[\s'"]/;
+
+function redactUserinfo(word: string): string {
   const lastAt = word.lastIndexOf('@');
   if (lastAt === -1) {
     return word;
@@ -132,16 +205,123 @@ export function redactMessageUrls(message: string): string {
 export function redactText(text: string): string {
   return classifyLines(text)
     .map(({ line, kind, prefix }) => {
+      // A line inside an echo whose quote has not closed is part of that echo, whatever it looks
+      // like (a Trace2 event line included).
+      if (kind === 'continuation') {
+        return `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`;
+      }
+      if (TRACE2_EVENT.test(line)) {
+        return redactTraceEvent(line);
+      }
       if (kind === 'echo') {
         const end = LINE_END.exec(line)?.[0] ?? '';
         const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
         return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
       }
-      return kind === 'continuation'
-        ? `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`
-        : redactLine(line);
+      return redactLine(line);
     })
     .join('');
+}
+
+/**
+ * Return Git's standard output with URL user information and queries replaced word by word, and
+ * the rest of a line after an `extraHeader` mention (`git config --list`, `remote -v`), for the
+ * `stdout` of an audit `end` event, which callers write to logs, and the values of secret config
+ * keys (see CONFIG_ENTRY). Only the lines with `://` or `extraheader` go through the
+ * line redaction: the header lines it also hides (`> Authorization: ...`) are lines of Git's
+ * trace output on stderr, and on stdout such a line is content, such as a quoted commit message.
+ * Text with neither marker nor secret key is returned as it is, without a pass over it.
+ */
+export function redactStdout(text: string): string {
+  const keyed = SECRET_CONFIG_KEYS.test(text)
+    ? text.replace(
+        text.includes('\0') ? CONFIG_ENTRY_NUL : CONFIG_ENTRY,
+        (entry: string, before: string, key: string, separator: string) =>
+          isSecretConfigKey(key) ? `${before}${key}${separator}${REDACTED}` : entry,
+      )
+    : text;
+  // Only the lines with a URL or an `extraHeader` mention can change: each is found by a search
+  // and redacted alone, so a large output with a few URLs is not split into lines (the header
+  // patterns of curl traces and credential warnings belong to stderr, not to stdout).
+  let result = '';
+  let done = 0;
+  STDOUT_MARKER.lastIndex = 0;
+  for (let match = STDOUT_MARKER.exec(keyed); match !== null; match = STDOUT_MARKER.exec(keyed)) {
+    const start = keyed.lastIndexOf('\n', match.index) + 1;
+    const newline = keyed.indexOf('\n', match.index);
+    const end = newline === -1 ? keyed.length : newline + 1;
+    result += keyed.slice(done, start) + redactLine(keyed.slice(start, end), false);
+    done = end;
+    STDOUT_MARKER.lastIndex = end;
+  }
+  return done === 0 ? keyed : result + keyed.slice(done);
+}
+
+/** What marks a line of stdout that redaction can change: a URL's `://`, an `extraheader`. */
+const STDOUT_MARKER = /:\/\/|extraheader/gi;
+
+/** A config key whose value is a secret: an `extraHeader`, a credential helper, an SMTP password. */
+const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
+
+/**
+ * A config entry as `git config` prints it: `<key>=<value>` (`--list`) or `<key> <value>`
+ * (`--get-regexp`), at the start of a line, after the scope and origin that `--show-scope` and
+ * `--show-origin` print before it with a tab each (`local`, `file:<path>`; Git quotes a path with
+ * a tab), so a tab inside a value is not taken for one. Group 1 is what precedes the key, group 2 the
+ * key, group 3 the separator; the value runs to the line end and keeps the CR of a CRLF line end,
+ * while a CR inside the value is part of it. A subsection may hold spaces
+ * (`credential.foo bar.helper`), so the key is a section, an optional subsection without `=`, and a
+ * variable name before the separator. A subsection with `=` in it cannot be told from a value;
+ * listsSecretConfig hides such a listing whole.
+ */
+const CONFIG_ENTRY =
+  /^((?:(?:system|global|local|worktree|command|unknown)\t)?(?:(?:file|blob|standard input|command line):[^\t\n\0]*\t)?)([A-Za-z0-9-]+(?:\.[^\n\0=]*)?\.[A-Za-z0-9-]+)([= ])(?:[^\r\n\0]|\r(?!\n))*/gm;
+
+/**
+ * Whether `text`, the output of `git config` without `-z`, lists a secret config entry. Git prints
+ * a line feed inside a value as it is there, so where such a value ends cannot be told.
+ */
+export function listsSecretConfig(text: string): boolean {
+  if (!SECRET_CONFIG_KEYS.test(text)) {
+    return false;
+  }
+  // Each line is checked for a secret key's words, wherever they stand: a key's subsection may
+  // hold spaces and `=`, so the key cannot always be told from its value, and hiding a listing
+  // that only mentions such a word costs less than leaking one.
+  for (const line of text.toLowerCase().split('\n')) {
+    if (line.includes('extraheader') || line.includes('.smtppass')) {
+      return true;
+    }
+    const credential = line.indexOf('credential.');
+    if (credential !== -1 && line.indexOf('.helper', credential) !== -1) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The same entry in `-z` output (`<key><LF><value><NUL>`, with `--show-origin` and `--show-scope`
+ * as entries of their own before it), whose value may hold line feeds: it runs to the NUL. The key
+ * runs to the line feed, spaces and `=` of a subsection included.
+ */
+const CONFIG_ENTRY_NUL = /(^|\0)([^\n\0]+)(\n)[^\0]*/g;
+
+/**
+ * Whether a config key holds a secret: an `extraHeader` (`http.<url>.extraHeader`), an SMTP
+ * password, or a credential helper (`credential.helper`, `credential.<url>.helper`).
+ */
+function isSecretConfigKey(key: string): boolean {
+  const lower = key.toLowerCase();
+  if (lower.endsWith('extraheader') || lower.endsWith('.smtppass')) {
+    return true;
+  }
+  const credential = lower.indexOf('credential.');
+  return (
+    lower.endsWith('helper') &&
+    credential !== -1 &&
+    credential + 'credential.'.length <= lower.length - 'helper'.length
+  );
 }
 
 /**
@@ -206,15 +386,69 @@ function endsQuoted(text: string, quoted: boolean): boolean {
 }
 
 /** A line with URL user information and header values replaced by `***`. */
-function redactLine(line: string): string {
+function redactLine(line: string, stderrHeaders = true): string {
   const end = LINE_END.exec(line)?.[0] ?? '';
   const body = line.slice(0, line.length - end.length);
-  const header = [EXTRA_HEADER_VALUE.exec(body), CURL_HEADER.exec(body)]
+  // curl's header lines and Git's credential warnings are stderr's; on stdout such a line is
+  // content, where only an `extraHeader` mention hides the rest.
+  const header = [
+    EXTRA_HEADER_VALUE.exec(body),
+    stderrHeaders ? CURL_HEADER.exec(body) : null,
+    stderrHeaders ? INVALID_CREDENTIAL_LINE.exec(body) : null,
+  ]
     .filter((match) => match !== null)
     .sort((a, b) => a.index - b.index)[0];
   const kept = header ? body.slice(0, header.index + header[0].length) : body;
   const redacted = kept.replace(/\S+/g, (word) => redactUrlUserinfo(word));
   return `${redacted}${header ? REDACTED : ''}${end}`;
+}
+
+/** A GIT_TRACE2_EVENT line (a JSON object per line) with a command line in `argv`. */
+const TRACE2_EVENT = /^\s*\{"event":"[^"]*".*"argv":/;
+
+/**
+ * A GIT_TRACE2_EVENT line with its `argv` cut to the program and its command by the rule of a
+ * trace echo (see redactTraceEcho), the rest one `***`; the other fields (ids, times, the
+ * source file) are kept.
+ * A line that does not parse as JSON is one `***`.
+ */
+function redactTraceEvent(line: string): string {
+  const end = LINE_END.exec(line)?.[0] ?? '';
+  let event: unknown;
+  try {
+    event = JSON.parse(line.slice(0, line.length - end.length));
+  } catch {
+    return `${REDACTED}${end}`;
+  }
+  if (
+    typeof event !== 'object' ||
+    event === null ||
+    !Array.isArray((event as { argv?: unknown }).argv)
+  ) {
+    return `${REDACTED}${end}`;
+  }
+  const { argv, ...rest } = event as { argv: unknown[] };
+  const words = argv.map(String);
+  const kept = keptEchoWords(words).map(redactUrlUserinfo);
+  return `${JSON.stringify({ ...rest, argv: words.length > kept.length ? [...kept, REDACTED] : kept })}${end}`;
+}
+
+/**
+ * The words of an echoed command line that a trace keeps: the program and, after `git` itself, its
+ * command, up to the first word with white space, a quote or `=`, or an option after the program.
+ */
+function keptEchoWords(words: readonly string[]): string[] {
+  const kept: string[] = [];
+  // The command word follows only `git` itself: after `git-<name>` (an alias or an external
+  // command) or another program, the second word is already an argument.
+  const count = GIT_PROGRAM.test(words[0] ?? '') ? 2 : 1;
+  for (const word of words.slice(0, count)) {
+    if (/[\s'"=]/.test(word) || (kept.length > 0 && word.startsWith('-'))) {
+      break;
+    }
+    kept.push(word);
+  }
+  return kept;
 }
 
 /**
@@ -227,16 +461,7 @@ function redactTraceEcho(echo: string): string | undefined {
   if (words === undefined) {
     return undefined;
   }
-  const kept: string[] = [];
-  // The command word follows only `git` itself: after `git-<name>` (an alias or an external
-  // command) or another program, the second word is already an argument.
-  const count = GIT_PROGRAM.test(words[0] ?? '') ? 2 : 1;
-  for (const word of words.slice(0, count)) {
-    if (/[\s'"=]/.test(word) || (kept.length > 0 && word.startsWith('-'))) {
-      break;
-    }
-    kept.push(word);
-  }
+  const kept = keptEchoWords(words);
   const shown = kept.map((word) => quoteWord(redactUrlUserinfo(word)));
   return words.length > kept.length ? [...shown, REDACTED].join(' ') : shown.join(' ');
 }
@@ -251,10 +476,12 @@ const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
  * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
  * (`trace: built-in: `, `exec: `, `run_command: `, `alias expansion: <name> => `), a GIT_TRACE_PERFORMANCE `git command: `, or a
  * GIT_TRACE2 `start` / `child_start[N]` / `exec[N]` / alias event, with or without the time
- * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program.
+ * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program. A GIT_TRACE2_PERF `start`,
+ * `child_start`, `exec` or `alias` row echoes its command line in the last column, after eight
+ * `|`-separated columns (the time and file are left out with GIT_TRACE2_PERF_BRIEF).
  */
 const TRACE_ECHO =
-  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)[gG][iI][tT](?:\.[eE][xX][eE])?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
+  /^\s*(?:(?:\d{2}:\d{2}:\d{2}\.\d+\s+)?(?:[\w./-]+\.c:\d*\s+)?(?:\|\s*)?d\d+\s*\|[^|\n]*\|\s*(?:start|child_start|exec|alias)\s*\|(?:[^|\n]*\|){4} ?|\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)[gG][iI][tT](?:\.[eE][xX][eE])?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
 
 /** A line that starts with a trace time. */
 const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
@@ -320,6 +547,14 @@ function quoteWord(word: string): string {
   return /^[A-Za-z0-9_/.,:=@+%*-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
+/**
+ * credential.c quotes what a helper printed when it cannot read it: a line that is not
+ * `<key>=<value>` (a helper that prints a bare token or `password: <token>`), and a `url=` value
+ * without a scheme or that does not parse (`tok:secret@host`).
+ */
+const INVALID_CREDENTIAL_LINE =
+  /(?:invalid credential line|url has no scheme|credential url cannot be parsed): /i;
+
 /** An `extraHeader` key followed by its value (`=value`, ` value`, `: value`). */
 const EXTRA_HEADER_VALUE = /extraheader(?=[=:\s]\s*\S)/i;
 
@@ -337,10 +572,22 @@ export function redactArgvWord(word: string): string {
   const credential = CREDENTIAL_PREFIX.exec(redacted);
   if (credential !== null) {
     const url = redactUrlUserinfo(redacted);
-    return url === redacted ? redacted : `${credential[0]}${REDACTED}`;
+    if (url !== redacted) {
+      return `${credential[0]}${REDACTED}`;
+    }
+    // An inline helper (`credential.helper=!<shell script>`) can hold the password it prints.
+    const inlineHelper = INLINE_HELPER.exec(redacted);
+    return inlineHelper === null ? redacted : `${inlineHelper[0]}${REDACTED}`;
   }
-  return redactUrlUserinfo(redacted);
+  const smtpPass = SMTP_PASS.exec(redacted);
+  return redactUrlUserinfo(smtpPass === null ? redacted : `${smtpPass[0]}${REDACTED}`);
 }
+
+/** A `sendemail.smtpPass` or `sendemail.<identity>.smtpPass` assignment, up to `=`. */
+const SMTP_PASS = /^(?:-c|--config=)?sendemail\.(?:[^\s=]*\.)?smtppass=/i;
+
+/** A `credential.helper` or `credential.<url>.helper` assignment of a shell script, up to `!`. */
+const INLINE_HELPER = /^(?:-c|--config=)?credential\.(?:\S*\.)?helper=!/i;
 
 /** `credential.` at the start of a word, after `-c` or `--config=` if any. */
 const CREDENTIAL_PREFIX = /^(?:-c|--config=)?credential\./i;

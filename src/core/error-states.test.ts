@@ -1,6 +1,8 @@
 /** The refusal checks of `GitError` against the messages of Git 2.25 to 2.98. */
 
 import { describe, expect, it } from 'vitest';
+import { detectErrorCategory } from '../parsers/index.js';
+import { localChangesMessage } from './error-states.js';
 import { GitError } from './types.js';
 
 function error(stderr: string): GitError {
@@ -175,5 +177,82 @@ describe('GitError refusal checks', () => {
         e.isNotRepository() ||
         e.isRevisionNotFound(),
     ).toBe(false);
+  });
+  it.each([
+    'error: Committing is not possible because you have unmerged files.\n',
+    'error: It is not possible to rebase because you have unmerged files.\n',
+    'fatal: Exiting because of an unresolved conflict.\r\n',
+  ])('classifies %j as conflict', (stderr) => {
+    expect(detectErrorCategory(stderr)).toBe('conflict');
+  });
+
+  it('lists the refused paths as Git does', () => {
+    const lines = (text: string): string[] => text.split('\n');
+    expect(
+      localChangesMessage(
+        lines(
+          'error: Your local changes to the following files would be overwritten by merge:\n\ta\n\tb c\nPlease commit your changes or stash them before you merge.\nerror: The following untracked working tree files would be overwritten by merge:\n\tn\nAborting',
+        ),
+      ),
+    ).toBe(
+      'Your local changes to the following files would be overwritten by merge:\n\ta\n\tb c\nThe following untracked working tree files would be overwritten by merge:\n\tn',
+    );
+    // merge-ort-wrappers.c of Git 2.34 to 2.37, without `error: `.
+    expect(
+      localChangesMessage(
+        lines('Your local changes to the following files would be overwritten by merge:\n  a b'),
+      ),
+    ).toBe('Your local changes to the following files would be overwritten by merge:\n  a b');
+    expect(
+      localChangesMessage(lines("error: Entry 'a' not uptodate. Cannot merge.\nfatal: x")),
+    ).toBe("Entry 'a' not uptodate. Cannot merge.");
+    // A path with a line feed continues on a line of its own; Git's advice ends the list.
+    expect(
+      localChangesMessage(
+        lines(
+          'error: Your local changes to the following files would be overwritten by checkout:\n\tnl\nname\n\tz\n\nAborting',
+        ),
+      ),
+    ).toBe(
+      'Your local changes to the following files would be overwritten by checkout:\n\tnl\nname\n\tz',
+    );
+    expect(
+      localChangesMessage(
+        lines(
+          "error: Entry 'h' would be overwritten by merge. Cannot merge.\nerror: Entry 'h' would be overwritten by merge. Cannot merge.",
+        ),
+      ),
+    ).toBe("Entry 'h' would be overwritten by merge. Cannot merge.");
+    // The sequencer's form lists no paths, and a header without paths is left to the caller.
+    expect(
+      localChangesMessage(lines('error: your local changes would be overwritten by cherry-pick.')),
+    ).toBeUndefined();
+    expect(
+      localChangesMessage(
+        lines('error: Your local changes to the following files would be overwritten by merge:'),
+      ),
+    ).toBeUndefined();
+  });
+
+  it('lists twenty paths and counts the rest', () => {
+    const paths = Array.from({ length: 23 }, (_, i) => `\tp${i}`);
+    expect(
+      localChangesMessage([
+        'error: Your local changes to the following files would be overwritten by checkout:',
+        ...paths,
+        'Please commit your changes or stash them before you switch branches.',
+      ]),
+    ).toBe(
+      [
+        'Your local changes to the following files would be overwritten by checkout:',
+        ...paths.slice(0, 20),
+        '... and 3 more lines',
+      ].join('\n'),
+    );
+    const entries = Array.from(
+      { length: 21 },
+      (_, i) => `error: Entry 'e${i}' not uptodate. Cannot merge.`,
+    );
+    expect(localChangesMessage(entries)?.split('\n').at(-1)).toBe('... and 1 more line');
   });
 });

@@ -1872,3 +1872,293 @@ describe('CliRunner option shapes', () => {
     );
   });
 });
+
+describe('CliRunner GitError message: the reason Git prints around its first line', () => {
+  async function messageOf(result: Partial<SpawnResult>, args = ['push']): Promise<string> {
+    const runner = new CliRunner(createMockAdapters({ exitCode: 1, ...result }));
+    const error = await runner.runOrThrow({ type: 'global' }, args).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    return (error as GitError).message;
+  }
+
+  it('adds the refs a push rejected, and the remote lines when the remote refused', async () => {
+    expect(
+      await messageOf({
+        stderr:
+          'To /tmp/r.git\n ! [rejected]        main -> main (fetch first)\n' +
+          " ! [rejected]        v1 -> v1 (already exists)\nerror: failed to push some refs to '/tmp/r.git'\n" +
+          'hint: Updates were rejected because the remote contains work that you do not\n',
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [rejected] main -> main (fetch first); " +
+        '! [rejected] v1 -> v1 (already exists)',
+    );
+    expect(
+      await messageOf({
+        stderr:
+          'remote: Resolving deltas: 100% (1/1)        \nremote: policy: no pushes today        \n' +
+          'To /tmp/r.git\n ! [remote rejected] HEAD -> topic (pre-receive hook declined)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [remote rejected] HEAD -> topic " +
+        '(pre-receive hook declined); remote: policy: no pushes today',
+    );
+    // A hook's `remote: error:` line is a reason, not the closing line, and the refs stay.
+    expect(
+      await messageOf({
+        stderr:
+          'remote: error: blocked by policy\n' +
+          'To /tmp/r.git\n ! [remote rejected] HEAD -> topic (pre-receive hook declined)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [remote rejected] HEAD -> topic " +
+        '(pre-receive hook declined); remote: error: blocked by policy',
+    );
+    // At most 20 rejected refs, and the count of the rest.
+    const refs = Array.from(
+      { length: 23 },
+      (_, i) => ` ! [rejected]        b${i} -> b${i} (fetch first)\n`,
+    );
+    const many = await messageOf({
+      stderr: `To /tmp/r.git\n${refs.join('')}error: failed to push some refs to '/tmp/r.git'\n`,
+    });
+    expect(many).toContain('! [rejected] b19 -> b19 (fetch first); ... and 3 more lines');
+    expect(many).not.toContain('b20 ->');
+    // An atomic push names the first ref it could not update, before the ref lines.
+    expect(
+      await messageOf({
+        stderr:
+          'error: atomic push failed for ref refs/heads/main. status: 2\nTo /tmp/r.git\n' +
+          ' ! [rejected]        main -> main (non-fast-forward)\n' +
+          ' ! [rejected]        HEAD -> atom (atomic push failed)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      'atomic push failed for ref refs/heads/main. status: 2: ! [rejected] main -> main ' +
+        '(non-fast-forward); ! [rejected] HEAD -> atom (atomic push failed)',
+    );
+    // With --porcelain the ref lines are on stdout.
+    expect(
+      await messageOf({
+        stdout:
+          'To /tmp/r.git\n!\trefs/heads/main:refs/heads/main\t[rejected] (fetch first)\nDone\n',
+        stderr: "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! refs/heads/main:refs/heads/main " +
+        '[rejected] (fetch first)',
+    );
+    // Without ref lines (a push that could not connect) the line stays as it is.
+    expect(await messageOf({ stderr: "error: failed to push some refs to '/tmp/r.git'\n" })).toBe(
+      "failed to push some refs to '/tmp/r.git'",
+    );
+  });
+
+  it('keeps the list after a line that ends with a colon, and a wrapped sentence', async () => {
+    expect(
+      await messageOf({
+        stderr:
+          'The following paths are ignored by one of your .gitignore files:\nbuild\n' +
+          'hint: Use -f if you really want to add them.\n',
+      }),
+    ).toBe('The following paths are ignored by one of your .gitignore files:\nbuild');
+    expect(
+      await messageOf({
+        stderr:
+          'error: the following file has staged content different from both the\n' +
+          'file and the HEAD:\n    f\n(use -f to force removal)\n',
+      }),
+    ).toBe(
+      'the following file has staged content different from both the\nfile and the HEAD:\n' +
+        '    f\n(use -f to force removal)',
+    );
+    // A line with closing punctuation ends the message, and so does the next prefixed line.
+    expect(
+      await messageOf({
+        stderr:
+          'fatal: The current branch topic has no upstream branch.\n' +
+          'To push the current branch and set the remote as upstream, use\n',
+      }),
+    ).toBe('The current branch topic has no upstream branch.');
+    expect(
+      await messageOf({
+        stderr:
+          "error: pathspec 'a' did not match any file(s) known to git\n" +
+          "error: pathspec 'b' did not match any file(s) known to git\n",
+      }),
+    ).toBe("pathspec 'a' did not match any file(s) known to git");
+    // A remote pads its lines with spaces.
+    expect(
+      await messageOf({
+        stderr: 'remote: error: refusing to update checked out branch: refs/heads/main        \n',
+      }),
+    ).toBe('refusing to update checked out branch: refs/heads/main');
+  });
+
+  it('takes the error line before a fatal line that only closes the refusal', async () => {
+    expect(
+      await messageOf({
+        stderr: 'error: refname refs/heads/nosuch not found\nfatal: Branch rename failed\n',
+      }),
+    ).toBe('refname refs/heads/nosuch not found');
+    expect(
+      await messageOf({
+        stderr:
+          'error: atomic push failed for ref refs/heads/main. status: 2\n' +
+          'fatal: the remote end hung up unexpectedly\nTo /tmp/r.git\n' +
+          ' ! [rejected]        main -> main (non-fast-forward)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      'atomic push failed for ref refs/heads/main. status: 2: ! [rejected] main -> main ' +
+        '(non-fast-forward)',
+    );
+    // Alone, or with no error line before it, the fatal line is the message.
+    // An `error:` reason before the closing `fatal:` keeps the lines it continues on.
+    expect(
+      await messageOf({
+        stderr: 'error: reason:\n  detail\nfatal: the remote end hung up unexpectedly\n',
+      }),
+    ).toBe('reason:\n  detail');
+    expect(await messageOf({ stderr: 'fatal: the remote end hung up unexpectedly\n' })).toBe(
+      'the remote end hung up unexpectedly',
+    );
+  });
+
+  it('stops at progress and Everything up-to-date, and counts the lines past twenty', async () => {
+    expect(
+      await messageOf({
+        stderr: 'fatal: the remote end hung up unexpectedly\nEverything up-to-date\n',
+      }),
+    ).toBe('the remote end hung up unexpectedly');
+    expect(
+      await messageOf({
+        stderr: 'fatal: early EOF\nfatal: index-pack failed\n',
+      }),
+    ).toBe('early EOF');
+    // Past 20 lines the rest is counted.
+    const hook = ['> lint-staged', ...Array.from({ length: 50 }, (_, i) => `line ${i}`)];
+    expect(await messageOf({ stderr: `${hook.join('\n')}\n` })).toBe(
+      [...hook.slice(0, 21), '... and 30 more lines'].join('\n'),
+    );
+  });
+
+  it('takes the reason commit prints on stdout when Git printed nothing on stderr', async () => {
+    expect(
+      await messageOf(
+        {
+          stdout:
+            'On branch main\nUntracked files:\n\tu\n\nnothing added to commit but untracked ' +
+            'files present (use "git add" to track)\n',
+        },
+        ['commit'],
+      ),
+    ).toBe('nothing added to commit but untracked files present (use "git add" to track)');
+    expect(await messageOf({ stdout: 'nothing to commit, working tree clean\n' }, ['commit'])).toBe(
+      'nothing to commit, working tree clean',
+    );
+    // Only commit's: a diff whose last line reads the same is content.
+    expect(
+      await messageOf({ stdout: 'diff --git a/n b/n\n+x\n nothing to commit\n' }, ['diff']),
+    ).toBe('Git exited with code 1');
+    expect(
+      await messageOf({ stdout: 'nothing to commit\n' }, ['-c', 'a.b=c', 'show', 'HEAD:n']),
+    ).toBe('Git exited with code 1');
+    // Other stdout (a diff of `diff --exit-code`, file contents) is not a message.
+    expect(await messageOf({ stdout: 'diff --git a/.env b/.env\n+TOKEN=secret\n' })).toBe(
+      'Git exited with code 1',
+    );
+    expect(await messageOf({})).toBe('Git exited with code 1');
+  });
+});
+
+describe('CliRunner audit end event: credentials in stdout', () => {
+  async function endStdout(args: string[], stdout: string): Promise<string | undefined> {
+    const events: AuditEvent[] = [];
+    const runner = new CliRunner(createMockAdapters({ exitCode: 0, stdout }), {
+      audit: { onAudit: (event) => events.push(event) },
+    });
+    await runner.run({ type: 'global' }, args);
+    const end = events.find((event) => event.type === 'end');
+    return end?.type === 'end' ? end.stdout : undefined;
+  }
+
+  it('hides URL user information and queries, and extraHeader values, in the stdout it logs', async () => {
+    expect(
+      await endStdout(
+        ['remote', '-v'],
+        'origin\thttps://user:tok@h.test/r.git (fetch)\nlfs\thttps://h.test/o?sig=abc (push)\n',
+      ),
+    ).toBe('origin\thttps://***@h.test/r.git (fetch)\nlfs\thttps://h.test/o?*** (push)\n');
+    // Without -z a value's line feeds are printed as they are, so a listing with a secret entry
+    // is hidden whole; with -z each value ends at its NUL.
+    expect(
+      await endStdout(['config', '--list'], 'core.bare=false\nhttp.extraheader=Authorization: x\n'),
+    ).toBe('***');
+    expect(
+      await endStdout(
+        ['config', '--list'],
+        'credential.helper=!f() {\necho password=tok\n}; f\nuser.name=Me\n',
+      ),
+    ).toBe('***');
+    expect(
+      await endStdout(
+        ['config', '--list', '-z'],
+        'credential.helper\n!f() {\necho password=tok\n}; f\0user.name\nMe\0',
+      ),
+    ).toBe('credential.helper\n***\0user.name\nMe\0');
+    expect(
+      await endStdout(['config', '--list'], 'credential.foo bar.helper=!echo\npassword=tok\n'),
+    ).toBe('***');
+    // `config get` by a pattern or URL prints bare values unless `--show-names` is given.
+    expect(await endStdout(['config', 'get', '--all', '--regexp', 'cred'], 'store\n')).toBe('***');
+    expect(await endStdout(['config', 'get', '--url=https://h.test', 'http'], 'x\n')).toBe('***');
+    expect(
+      await endStdout(['config', 'get', '--show-names', '--regexp', 'user'], 'user.name Me\n'),
+    ).toBe('user.name Me\n');
+    // The last of an option and its negation counts.
+    expect(
+      await endStdout(
+        ['config', 'get', '--show-names', '--no-show-names', '--regexp', 'x'],
+        'tok\n',
+      ),
+    ).toBe('***');
+    expect(
+      await endStdout(['config', '--list', '-z', '--no-null'], 'sendemail.smtppass=first\ntok\n'),
+    ).toBe('***');
+    // `git var -l` lists the config as `config --list` does.
+    expect(
+      await endStdout(
+        ['var', '-l'],
+        'http.https://h.test/.extraheader=line1\nAuthorization: tok\nGIT_EDITOR=vi\n',
+      ),
+    ).toBe('***');
+    expect(await endStdout(['var', '-l'], 'user.name=Me\nGIT_EDITOR=vi\n')).toBe(
+      'user.name=Me\nGIT_EDITOR=vi\n',
+    );
+    expect(await endStdout(['config', '--list'], 'core.bare=false\n')).toBe('core.bare=false\n');
+    expect(await endStdout(['config', '--get', 'credential.helper'], 'store\n')).toBe('***');
+    // A header-like line on stdout is content: only its URL changes.
+    expect(await endStdout(['log'], '> Note: see https://u:p@h.test/x\n')).toBe(
+      '> Note: see https://***@h.test/x\n',
+    );
+    // `git config --get http.extraHeader` prints the bare value.
+    expect(await endStdout(['config', '--get', 'http.extraHeader'], 'Authorization: x\n')).toBe(
+      '***',
+    );
+    expect(await endStdout(['-C', '/r', 'config', 'get', 'http.extraheader'], '')).toBe('');
+    // A Git global option that names a header does not hide another key's value.
+    expect(
+      await endStdout(['-c', 'http.extraHeader=X: y', 'config', '--get', 'user.name'], 'Me\n'),
+    ).toBe('Me\n');
+    // The helpers Git ships print the stored credential for `get`.
+    expect(await endStdout(['credential-store', 'get'], 'password=tok\n')).toBe('');
+    // Other output is reported as it is.
+    expect(await endStdout(['log', '--oneline'], 'abc1234 subject\n')).toBe('abc1234 subject\n');
+  });
+});

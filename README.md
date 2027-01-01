@@ -369,7 +369,9 @@ if (!result.success) {
 `mergeEx()` reads the outcome back (the new HEAD, whether it was a fast-forward, and on a
 conflict the conflicted paths from `git status`): a merge that stops on conflicts resolves to
 `{ success: false, conflicts }` instead of rejecting. The plain `merge()` runs `git merge` once,
-returns what it printed as `raw`, and rejects with a `GitError` of category `conflict`. Use `result.conflicts` as the list of conflicted files: `status()` shows them with
+returns what it printed as `raw`, and rejects with a `GitError` of category `conflict` (as it
+does when Git refuses to start because unmerged paths are left from an earlier conflict;
+`isUnresolvedConflict()` tells that apart, and `mergeEx()` throws it). Use `result.conflicts` as the list of conflicted files: `status()` shows them with
 Git's unmerged codes, so `index` and `workdir` are `'U'` and `'U'` only when both sides changed
 a file (an add/add conflict is `'A'` and `'A'`, a modify/delete conflict `'U'` and `'D'`, or
 `'D'` and `'U'` when your side deleted the file).
@@ -423,8 +425,9 @@ try {
 ```
 
 `error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
-usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict),
-`error.wouldOverwriteLocalChanges()`, `error.isNotRepository()` and
+usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict;
+category `conflict`), `error.wouldOverwriteLocalChanges()` (whose `message` lists the paths Git
+names), `error.isNotRepository()` and
 `error.isRevisionNotFound()` (a revision, branch or ref that does not exist) tell the common
 refusals apart. `category` is read from Git's English messages and is `'unknown'` when none
 matches.

@@ -229,6 +229,52 @@ Git fetches each remote in a child `git fetch` and passes on only some options (
 no effect, the same as with `all: true`. Git refuses `atomic` and `filter` with `--multiple`, so
 the types and the call refuse them with `remotes`, as they refuse `remote`, `all` and `refspec`.
 
+### Resolving conflicts
+
+`merge`, `rebase`, `cherryPick` and `revert` stop on conflicts with a `GitError` of category
+`conflict`. After you resolve and stage the paths, continue (or give up) with the control option
+alone:
+
+```typescript
+await git.merge(repo, { continue: true });
+await git.rebase(repo, { continue: true });
+await git.cherryPick(repo, { continue: true }); // also { abort }, { skip }, { quit }
+await git.revert(repo, { abort: true });
+```
+
+`continue` commits with the message Git prepared, as when it is saved unchanged in the editor:
+type-git runs it with `core.editor=:`, since a library call has no terminal for an editor (`skip`
+of `cherryPick` and `revert` too), so `edit` opens no editor there. A `GIT_EDITOR` passed in
+`env` still runs. To commit the resolved step with other options, call `commit()` instead of
+`continue`: that ends a merge, and a cherry-pick or revert with no commits left; continue a
+rebase, or a sequence with more commits to come, afterwards (Git 2.25's rebase wants `skip`
+then). `cherryPick` and `revert` take options such as `cleanup` or `strategy` (Git 2.48 and
+later) with `continue` or `skip` in the commits form: `git.cherryPick(repo, [], { continue:
+true, ... })`.
+
+While paths are still unmerged, Git refuses the next step; the error also has category
+`conflict`, `isUnresolvedConflict()` is `true`, and `message` names the refused step, such as
+`Committing is not possible because you have unmerged files.`. A command that would overwrite
+local changes fails with `wouldOverwriteLocalChanges()`, and `message` holds the paths Git names,
+as it prints them:
+
+```text
+Your local changes to the following files would be overwritten by merge:
+	src/a.ts
+```
+
+`diff(repo, undefined, { stage: 'ours' })` (or `'theirs'`, `'base'`) compares one side of the
+unmerged paths with the working tree (other paths show as usual). `commitDryRun(repo, opts)` runs `git commit --dry-run` with
+the path options of `commit()` and returns `{ committable, entries }`: whether Git would record a
+commit, and the paths it lists in the short status format. Unmerged paths come with Git's
+unmerged codes (`UU`, `AA`, `DU`, ...), and Git answers `committable: true` when another change is staged with them, although `commit()` refuses
+them.
+
+From a handle opened in a subdirectory, `diff(repo, undefined, { relative: true })` shows the
+paths inside it only, relative to it (from the top-level handle it changes nothing).
+`relative: 'sub/'` names the directory from the top of the working tree, whichever handle is used.
+Git matches it as a plain prefix of the path, so end it with `/` (`'sub'` also matches `subway/`).
+
 ## Function Index
 
 Every runtime export (functions, classes and values; types are in the API reference), grouped

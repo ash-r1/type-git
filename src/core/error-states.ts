@@ -32,9 +32,35 @@ const UNRESOLVED_CONFLICT: readonly RegExp[] = [
   /^error: you need to resolve your current index first$/,
 ];
 
+/**
+ * `git rebase --continue` with paths still unmerged prints this (after `<path>: needs merge`) on
+ * standard output, not on `stderr`, and exits 1.
+ */
+export const REBASE_UNRESOLVED = /^You must edit all merge conflicts and then\r?$/m;
+
+/**
+ * Git prints the same refusal for unstaged changes with nothing unmerged; unmerged paths come
+ * with a `<path>: needs merge` line before it.
+ */
+const NEEDS_MERGE = /: needs merge\r?$/m;
+
+/** Whether `stdout` holds `rebase --continue`'s refusal over unmerged paths. */
+export function rebaseUnresolved(stdout: string): boolean {
+  return REBASE_UNRESOLVED.test(stdout) && NEEDS_MERGE.test(stdout);
+}
+
 /** Whether Git refused because the index still holds unmerged paths. */
-export function hasUnresolvedConflict(stderr: string): boolean {
-  return someLine(stderr, UNRESOLVED_CONFLICT);
+export function hasUnresolvedConflict(stderr: string, stdout = ''): boolean {
+  return someLine(stderr, UNRESOLVED_CONFLICT) || rebaseUnresolved(stdout);
+}
+
+/** The `error:` line of {@link UNRESOLVED_CONFLICT} that says which command was refused. */
+export function unresolvedConflictReason(lines: readonly string[]): string | undefined {
+  const line = lines.find(
+    (candidate) =>
+      candidate.startsWith('error: ') && UNRESOLVED_CONFLICT.some((p) => p.test(candidate)),
+  );
+  return line?.slice('error: '.length);
 }
 
 /**
@@ -62,6 +88,69 @@ const LOCAL_CHANGES_ENTRY: readonly (readonly [opening: RegExp, closing: RegExp]
   [/^error: Entry '/m, /' (?:not uptodate|would be overwritten by merge)\. Cannot merge\.$/m],
   [/^error: Untracked working tree file '/m, /' would be (?:overwritten|removed) by merge\.$/m],
 ];
+
+/**
+ * A line that ends the paths a refusal lists: Git's advice after them (`Please commit ...`,
+ * `Please move or remove ...`, or an empty line when the advice is off), `Aborting`, merge's
+ * `Merge with strategy <name> failed.`, or another message. Paths are printed as they are, so a
+ * path with a line feed continues on a line of its own.
+ */
+const LIST_END = /^(?:Please |Aborting$|Merge with strategy |(?:error|fatal|warning|hint): |$)/;
+
+/**
+ * The refusal as Git words it, with the paths it lists: each header line of
+ * {@link LOCAL_CHANGES} that ends with `:` (without `error: `) together with the path lines that
+ * follow it up to {@link LIST_END} (a tab before each path; merge's own check before a strategy
+ * runs prints one line of space-separated paths after two spaces), and each one-line per-entry
+ * form, once; several refusals are joined by
+ * line feeds. `undefined` when `lines` (Git's message lines, without line ends) hold no refusal
+ * that lists paths.
+ */
+export function localChangesMessage(lines: readonly string[]): string | undefined {
+  const blocks: string[] = [];
+  const entries: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] as string;
+    if (line.endsWith(':') && LOCAL_CHANGES.some((pattern) => pattern.test(line))) {
+      const paths: string[] = [];
+      while (i + 1 < lines.length && !LIST_END.test(lines[i + 1] as string)) {
+        i += 1;
+        paths.push(lines[i] as string);
+      }
+      if (paths.length > 0) {
+        blocks.push([line.replace(/^error: /, ''), ...limitedList(paths)].join('\n'));
+      }
+    } else if (
+      LOCAL_CHANGES_ENTRY.some(([opening, closing]) => opening.test(line) && closing.test(line))
+    ) {
+      entries.push(line.replace(/^error: /, ''));
+    }
+  }
+  // Git 2.25's `merge -s resolve` prints a per-entry refusal twice.
+  const parts = [...new Set(blocks), ...limitedList([...new Set(entries)])];
+  return parts.length > 0 ? parts.join('\n') : undefined;
+}
+
+/**
+ * The most lines a `GitError` message carries after the line it starts with: the paths a refusal
+ * lists, the per-entry refusals, the lines that carry a message on. Past it, the rest is counted.
+ */
+export const MESSAGE_LIST_LIMIT = 20;
+
+/**
+ * `lines` as a message shows them: all of them up to {@link MESSAGE_LIST_LIMIT}, or that many and
+ * a last line that counts the rest (`... and 30 more lines`).
+ */
+export function limitedList(lines: readonly string[]): string[] {
+  if (lines.length <= MESSAGE_LIST_LIMIT) {
+    return [...lines];
+  }
+  const rest = lines.length - MESSAGE_LIST_LIMIT;
+  return [
+    ...lines.slice(0, MESSAGE_LIST_LIMIT),
+    `... and ${rest} more line${rest === 1 ? '' : 's'}`,
+  ];
+}
 
 /** Whether Git refused because the command would overwrite or remove local changes. */
 export function hasLocalChangesRefusal(stderr: string): boolean {

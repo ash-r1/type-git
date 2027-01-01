@@ -1257,6 +1257,13 @@ const ERROR_PATTERNS: Array<{
   { pattern: /CONFLICT \(content\)/i, category: 'conflict' },
   { pattern: /Automatic merge failed/i, category: 'conflict' },
   { pattern: /error:\s*you need to resolve your current index first/i, category: 'conflict' },
+  // A step refused because the index still holds unmerged paths (advice.c), such as `continue`
+  // before every conflict is resolved; see GitError.isUnresolvedConflict().
+  {
+    pattern:
+      /^(?:error: (?:(?:Committing|Merging|Pulling|Cherry-picking|Reverting|Rebasing) is|It is) not possible (?:to \S+ )?because you have unmerged files\.|fatal: Exiting because of an unresolved conflict\.)\r?$/m,
+    category: 'conflict',
+  },
 
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },

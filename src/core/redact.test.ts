@@ -10,7 +10,15 @@ import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions } from './adapters.js';
 import { cloneConfigArgs } from './clone-config.js';
 import { checkedConfigKey } from './operands.js';
-import { messageLines, redactArgv, redactArgvWord, redactText } from './redact.js';
+import {
+  listsSecretConfig,
+  messageLines,
+  redactArgv,
+  redactArgvWord,
+  redactMessageUrls,
+  redactStdout,
+  redactText,
+} from './redact.js';
 import type { AuditEvent } from './types.js';
 import { GitArgumentError, GitError } from './types.js';
 
@@ -233,10 +241,11 @@ describe('URL passwords that hold @, /, ? or ://', () => {
   });
 
   it('treats a key whose URL holds = as a key, and names outside git config as data', () => {
+    // The query in the key's URL is hidden like any URL query.
     expect(redactArgv(['config', '--', 'http.https://h.test/p?a=b.extraheader', 'S'])).toEqual([
       'config',
       '--',
-      'http.https://h.test/p?a=b.extraheader',
+      'http.https://h.test/p?***',
       '***',
     ]);
     expect(redactArgv(['-C', '/srv/extraheader-demo', 'status', '-z'])).toEqual([
@@ -597,5 +606,229 @@ describe('URL passwords that hold @, /, ? or ://', () => {
     expect(new GitArgumentError('bad (got "https://user:tok@host/r.git\\u0000")').message).toBe(
       'bad (got "https://***@host/r.git\\u0000")',
     );
+  });
+});
+
+describe('URL queries, credential helper lines and inline helpers', () => {
+  it('hides the query of a URL in argv, stderr and messages', () => {
+    expect(redactArgvWord('https://h.test/r.git?access_token=tok')).toBe(
+      'https://h.test/r.git?***',
+    );
+    expect(redactArgvWord('https://u:p@h.test/r.git?t=1')).toBe('https://***@h.test/r.git?***');
+    expect(
+      redactText(
+        "error: failed to fetch 'https://s3.test/obj?X-Amz-Signature=abc&X-Amz-Expires=60': 403\n",
+      ),
+    ).toBe("error: failed to fetch 'https://s3.test/obj?***': 403\n");
+    expect(redactMessageUrls('see https://h.test/x?k=v and more')).toBe(
+      'see https://h.test/x?*** and more',
+    );
+    // A `?` outside a URL stays.
+    expect(redactText('fatal: what? no\n')).toBe('fatal: what? no\n');
+  });
+
+  it('hides the helper output Git quotes as an invalid credential line', () => {
+    expect(redactText('warning: invalid credential line: ghp_TOKEN\nfatal: x\n')).toBe(
+      'warning: invalid credential line: ***\nfatal: x\n',
+    );
+    // A `url=` value from a helper without a scheme, or that does not parse.
+    expect(
+      redactText(
+        'warning: url has no scheme: tok:sec@h\nfatal: credential url cannot be parsed: tok:sec@h\n',
+      ),
+    ).toBe('warning: url has no scheme: ***\nfatal: credential url cannot be parsed: ***\n');
+  });
+
+  it('tells whether a listing without -z holds a secret entry', () => {
+    expect(listsSecretConfig('credential.foo bar.helper=!echo\npassword=tok\n')).toBe(true);
+    expect(listsSecretConfig('credential.https://h/?a=b.helper=x\n')).toBe(true);
+    expect(listsSecretConfig('local\tfile:.git/config\thttp.extraHeader=x\n')).toBe(true);
+    expect(listsSecretConfig('sendemail.smtpPass=x\n')).toBe(true);
+    expect(listsSecretConfig('credential.useHttpPath=true\nuser.name=Me\n')).toBe(false);
+    expect(listsSecretConfig('core.bare=false\n')).toBe(false);
+    const long = `${'credential.'.repeat(100_000)}x\n`;
+    const started = Date.now();
+    expect(listsSecretConfig(long)).toBe(false);
+    expect(redactStdout(`${'credential.'.repeat(100_000)}helper x\n`)).toBe(
+      `${'credential.'.repeat(100_000)}helper ***\n`,
+    );
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('takes time in proportion to the length of a long line', () => {
+    // Each `://` and each `credential.` of a long word is read once, not from every later start.
+    const urls = `${'https://'.repeat(100_000)}?`;
+    const keys = `${'credential.'.repeat(100_000)}x\n`;
+    const started = Date.now();
+    expect(redactText(urls)).toBe(urls);
+    expect(redactStdout(urls)).toBe(urls);
+    expect(redactStdout(keys)).toBe(keys);
+    expect(redactStdout(keys.replace('\n', '\0'))).toBe(keys.replace('\n', '\0'));
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('hides the query of each URL in a word, and keeps an empty query', () => {
+    expect(redactText('a=https://h/r?t=1&u=2,b=http://h/?x')).toBe('a=https://h/r?***');
+    expect(redactText("'https://h/?t=1' 'ssh://h/r?' x")).toBe("'https://h/?***' 'ssh://h/r?' x");
+    expect(redactText('1https://h/?q')).toBe('1https://h/?***');
+    expect(redactText('://h/?q')).toBe('://h/?q');
+    // A `://` without a scheme does not hide a URL after it in the same word.
+    expect(redactText('://https://h.test/?token=secret')).toBe('://https://h.test/?***');
+    const bare = `${'://'.repeat(100_000)}?`;
+    const started = Date.now();
+    expect(redactText(bare)).toBe(bare);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('hides secret config values in stdout, in every format git config prints', () => {
+    // --list, --get-regexp, and -z (key, line feed, value, NUL).
+    expect(redactStdout('core.bare=false\ncredential.helper=!echo password=tok\n')).toBe(
+      'core.bare=false\ncredential.helper=***\n',
+    );
+    expect(redactStdout('sendemail.smtppass hunter2\nuser.name Me\n')).toBe(
+      'sendemail.smtppass ***\nuser.name Me\n',
+    );
+    expect(
+      redactStdout('user.name\nMe\0http.https://h.test/.extraheader\nAuthorization: x\0'),
+    ).toBe('user.name\nMe\0http.https://h.test/.extraheader\n***\0');
+    expect(redactStdout('local\0http.extraHeader\nAuthorization: x\0')).toBe(
+      'local\0http.extraHeader\n***\0',
+    );
+    // CRLF line ends stay, and only the lines with a URL or a header change.
+    expect(redactStdout('a\r\ncredential.helper=!x\r\nhttps://u:p@h/r\r\nb')).toBe(
+      'a\r\ncredential.helper=***\r\nhttps://***@h/r\r\nb',
+    );
+    expect(redactStdout('x https://h/r?t=1')).toBe('x https://h/r?***');
+    // A CR inside a value is part of it, not a line end that would leave the rest shown.
+    expect(redactStdout('sendemail.smtppass=abc\rdef\nuser.name=Me\n')).toBe(
+      'sendemail.smtppass=***\nuser.name=Me\n',
+    );
+    expect(redactStdout('http.extraheader\nA\rB\0user.name\nMe\0')).toBe(
+      'http.extraheader\n***\0user.name\nMe\0',
+    );
+    // A header line without a URL or extraHeader is content on stdout (a quoted commit message).
+    expect(redactStdout('> Authorization: Bearer x\nsee https://h/\n')).toBe(
+      '> Authorization: Bearer x\nsee https://h/\n',
+    );
+    // --show-origin and --show-scope print the origin and scope before the key, each with a tab.
+    expect(
+      redactStdout(
+        'file:/tmp/config\tcredential.helper=!echo password=tok\n' +
+          'local\tfile:.git/config\tsendemail.smtppass hunter2\nfile:x\tuser.name=Me\n',
+      ),
+    ).toBe(
+      'file:/tmp/config\tcredential.helper=***\n' +
+        'local\tfile:.git/config\tsendemail.smtppass ***\nfile:x\tuser.name=Me\n',
+    );
+    // A subsection may hold spaces; with -z it may also hold `=`, and the key runs to the LF.
+    expect(redactStdout('credential.foo bar.helper=!echo x\nuser.name=Me\n')).toBe(
+      'credential.foo bar.helper=***\nuser.name=Me\n',
+    );
+    expect(redactStdout('credential.https://h/?a=b c.helper\n!echo\npassword=tok\0')).toBe(
+      'credential.https://h/?*** c.helper\n***\0',
+    );
+    // A tab inside a value is not an origin or scope.
+    expect(redactStdout('credential.helper=!echo\tpassword=tok\nuser.name=Me\n')).toBe(
+      'credential.helper=***\nuser.name=Me\n',
+    );
+    expect(redactStdout('command line:\tcredential.helper=x\tpassword=tok\n')).toBe(
+      'command line:\tcredential.helper=***\n',
+    );
+    // With -z a value may hold line feeds: it is hidden up to its NUL, and the entries after stay.
+    expect(
+      redactStdout(
+        'file:.git/config\0credential.helper\n!f() {\necho password=tok\n}; f\0user.name\nMe\0',
+      ),
+    ).toBe('file:.git/config\0credential.helper\n***\0user.name\nMe\0');
+    expect(redactStdout('sendemail.smtppass\nhunter2\0user.name\nMe\0')).toBe(
+      'sendemail.smtppass\n***\0user.name\nMe\0',
+    );
+    // A value that only mentions such a key stays.
+    expect(redactStdout('alias.x=config credential.helper\n')).toBe(
+      'alias.x=config credential.helper\n',
+    );
+  });
+
+  it('hides the script of an inline credential helper in argv', () => {
+    expect(redactArgv(['-c', 'credential.helper=!f() { echo password=tok; }; f', 'fetch'])).toEqual(
+      ['-c', 'credential.helper=!***', 'fetch'],
+    );
+    expect(redactArgvWord('credential.https://h.test.helper=!echo password=tok')).toBe(
+      'credential.https://h.test.helper=!***',
+    );
+    // A helper that names a program is kept.
+    expect(redactArgvWord('credential.helper=store --file=/tmp/c')).toBe(
+      'credential.helper=store --file=/tmp/c',
+    );
+  });
+});
+
+describe('leaks found by a second check of the redaction', () => {
+  it('hides an SMTP password given with -c', () => {
+    expect(
+      redactArgv(['-c', 'sendemail.smtppass=tok', '-c', 'sendemail.work.smtpPass=tok', 'version']),
+    ).toEqual(['-c', 'sendemail.smtppass=***', '-c', 'sendemail.work.smtpPass=***', 'version']);
+    expect(redactArgvWord('--config=sendemail.smtpPass=tok')).toBe(
+      '--config=sendemail.smtpPass=***',
+    );
+    expect(redactArgvWord('sendemail.smtpServer=smtp.test')).toBe('sendemail.smtpServer=smtp.test');
+    // The subsection holds no `=`, so a value with `.smtpPass=` in it is hidden from its start, and
+    // URL user information in the key is hidden too.
+    expect(redactArgvWord('sendemail.smtpPass=left.right.smtpPass=tail')).toBe(
+      'sendemail.smtpPass=***',
+    );
+    expect(redactArgvWord('sendemail.https://u:pw@h.smtpPass=tok')).toBe(
+      'sendemail.https://***@h.smtpPass=***',
+    );
+  });
+
+  it('keeps only the program and command of a GIT_TRACE2_PERF row that echoes a command line', () => {
+    const row = (event: string, value: string) =>
+      `01:12:06.032151 common-init.c:78             | d0 | main                     | ${event} |     |  0.006039 |           |              | ${value}\n`;
+    expect(
+      redactText(row('start       ', "/usr/bin/git -c 'credential.helper='\\!'echo tok' version")),
+    ).toBe(row('start       ', '/usr/bin/git ***'));
+    expect(
+      redactText(row('alias       ', "alias:zz argv:['git ls-remote https://u:tok@h/r']")),
+    ).toBe(row('alias       ', 'alias:zz ***'));
+    const brief =
+      "d0 | main                     | start        |     |  0.007535 |           |              | git -c 'credential.helper='\\!'echo tok' version\n";
+    expect(redactText(brief)).toBe(
+      'd0 | main                     | start        |     |  0.007535 |           |              | git ***\n',
+    );
+    // Other rows are kept.
+    const exit =
+      '01:12:06.032332 git.c:789                    | d0 | main                     | exit         |     |  0.006225 |           |              | code:0\n';
+    expect(redactText(exit)).toBe(exit);
+  });
+
+  it('cuts the argv of a GIT_TRACE2_EVENT line to the program and command', () => {
+    const line = (argv: string[]) =>
+      `${JSON.stringify({ event: 'start', sid: 's', thread: 'main', argv })}\n`;
+    expect(
+      redactText(line(['/usr/bin/git', '-c', 'credential.helper=!echo password=tok', 'version'])),
+    ).toBe(line(['/usr/bin/git', '***']));
+    expect(redactText(line(['git', 'fetch', 'https://u:tok@h/r']))).toBe(
+      line(['git', 'fetch', '***']),
+    );
+    expect(redactText(line(['git', 'status']))).toBe(line(['git', 'status']));
+    expect(redactText('{"event":"start","argv":["git","-c","x=tok"\n')).toBe('***\n');
+    // Inside an echo whose quote has not closed, an event-like line is part of the echo.
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:460 trace: built-in: git -c 'credential.helper=!f() {\n" +
+          '{"event":"start","argv":["tok"]}\n}\'\n',
+      ),
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: ***\n***\n***\n');
+    const other = '{"event":"exit","sid":"s","code":0}\n';
+    expect(redactText(other)).toBe(other);
+  });
+
+  it('hides a query up to the quote that closes a quoted URL', () => {
+    expect(redactText("fatal: unable to access 'https://h.test/r?t=ab'tok/': URL rejected\n")).toBe(
+      "fatal: unable to access 'https://h.test/r?***': URL rejected\n",
+    );
+    expect(redactArgvWord("https://h.test/r?access_token=ab'tok")).toBe('https://h.test/r?***');
+    expect(redactText("'https://h/?t=1' 'ssh://h/r?' x")).toBe("'https://h/?***' 'ssh://h/r?' x");
   });
 });

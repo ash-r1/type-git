@@ -282,6 +282,10 @@ describe.runIf(LOCALES !== undefined && GETTEXT)('localizedMessages against real
     expect(error).toBeInstanceOf(GitError);
     // The control: the catalog translates push's own report.
     expect((error as GitError).context.stderr).toContain('TRANSLATED-PUSH');
+    // The message adds the untranslated ref lines to the translated closing line.
+    expect((error as GitError).message).toMatch(
+      /^TRANSLATED-PUSH '.*': ! \[rejected\] main -> main \(non-fast-forward\)$/,
+    );
     expect((error as GitError).pushRejections()).toEqual([
       { ref: 'main', source: 'main', reason: 'non-fast-forward', remote: false },
     ]);

@@ -22,7 +22,21 @@ import type {
   StreamHandler,
 } from '../core/adapters.js';
 import { type EnvInheritance, resolveInheritedEnv } from '../core/env.js';
-import { messageLines, redactArgv, redactMessageUrls, redactText } from '../core/redact.js';
+import {
+  limitedList,
+  localChangesMessage,
+  rebaseUnresolved,
+  unresolvedConflictReason,
+} from '../core/error-states.js';
+import {
+  listsSecretConfig,
+  messageLines,
+  REDACTED,
+  redactArgv,
+  redactMessageUrls,
+  redactStdout,
+  redactText,
+} from '../core/redact.js';
 import type {
   AuditConfig,
   CompanionExecutable,
@@ -53,6 +67,12 @@ const FATAL_ERROR_PATTERN = /fatal:\s*(.+)/i;
 const ERROR_PATTERN = /error:\s*(.+)/i;
 /** The closing line of a refused `git cherry-pick` or `git revert` (sequencer.c). */
 const SEQUENCER_SUMMARY = /^(?:cherry-pick|revert) failed$/;
+/**
+ * A `fatal:` line that only closes a refusal whose reason an earlier `error:` line gives:
+ * `git branch -m`/`-c` of older Git such as 2.25 (`error: refname ... not found`), a transport that
+ * stopped after a refused atomic push or a failed HTTP request (`error: RPC failed; ...`).
+ */
+const FATAL_SUMMARY = /^(?:Branch (?:rename|copy) failed|the remote end hung up unexpectedly)$/;
 /** The `error:` lines of Git's own stderr, which come before that closing line. */
 const SEQUENCER_REASON = /^error:\s*(.+)$/gm;
 /**
@@ -68,6 +88,33 @@ const FETCH_REPORT_LINE =
 /**
  * Regex pattern for splitting lines by carriage return or newline
  */
+/**
+ * The closing line of a refused `git push` (transport.c), and the line an atomic push prints first
+ * (send-pack.c). The reason is in the ref status lines (` ! [rejected] <src> -> <dst> (<why>)`)
+ * that Git prints between `To <url>` and that line.
+ */
+const PUSH_SUMMARY = /^(?:failed to push some refs to |atomic push failed for ref )/;
+/** A ref status line of a refused push (transport.c print_ref_status), and the remote's lines. */
+const PUSH_REJECTED_LINE = /^ ! \S/;
+/** Progress a remote prints while it receives a pack, which says nothing about a refusal. */
+const REMOTE_PROGRESS =
+  /^remote: (?:Resolving deltas|Counting objects|Compressing objects|Total |Enumerating objects|Writing objects|$)/;
+/**
+ * A line that does not continue the message before it: a line Git prefixes, an empty line, or the
+ * `To <url>` of a push.
+ */
+const MESSAGE_CONTINUATION_END =
+  /^(?:(?:error|fatal|warning|hint|remote): |To \S|\s*$|Everything up-to-date$|[A-Z][a-z]+(?: [a-z]+)*: +\d+% )/;
+/**
+ * The closing line of the status `git commit` prints on stdout when there is nothing to commit
+ * (wt-status.c). Only these are taken from stdout: other output there (a diff, file contents) is
+ * not a message.
+ */
+const NOTHING_TO_COMMIT =
+  /^(?:nothing to commit\b|nothing added to commit\b|no changes added to commit\b)/;
+/** A message line that Git ends with a list (`:`) or wraps (no closing punctuation). */
+const MESSAGE_CONTINUES = /(?::|[^.!?)'"`\]])$/;
+
 const LINE_SEPARATOR_PATTERN = /\r|\n/;
 
 /** A rooted Windows path (`\\x`, `/x`, `C:\\x`, `C:/x`, UNC), not drive-relative `C:x`. */
@@ -173,13 +220,16 @@ function callerRelativeProgram(program: string, cwd: string | undefined): string
  */
 const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.c:)/;
 
-/** Variables that make Git (or curl) write diagnostics into stderr alongside its own messages. */
+/** The runtimes' wording of a spawn that found no program or no working directory. */
+const SPAWN_NOT_FOUND =
+  /ENOENT|ENOTDIR|No such cwd|cwd is not a directory|entity not found|NotFound|Not a directory/;
 /**
  * A conflict reported on stdout: `CONFLICT (content): ...` from ort/recursive, rebase, cherry-pick
  * and revert, or `Automatic merge failed; fix conflicts ...` from `git merge`, which the `resolve`
  * and `octopus` strategies print without a `CONFLICT` line.
  */
 const STDOUT_CONFLICT = /^(?:CONFLICT \(|Automatic merge failed; fix conflicts)/m;
+/** Variables that make Git (or curl) write diagnostics into stderr alongside its own messages. */
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;
 
 /** Remove tracing variables (GIT_TRACE, GIT_TRACE2*, GIT_TRACE_*, GIT_CURL_VERBOSE) in place. */
@@ -263,31 +313,102 @@ function processProgressLine(
  * Whether `args` run `git credential fill`, whose output holds a user name and password.
  * Global options before the subcommand are skipped (`-c k=v`, `-C dir` and the like).
  */
-export function printsCredential(args: readonly string[]): boolean {
-  // Git's global options that take their value as the next word (git.c handle_options).
-  const withValue = new Set([
-    '-c',
-    '-C',
-    '--config-env',
-    '--git-dir',
-    '--work-tree',
-    '--namespace',
-    '--super-prefix',
-    '--shallow-file',
-    '--attr-source',
-  ]);
+/**
+ * Whether `args` run `git config` with a word that names an `extraHeader`, a credential helper or
+ * an SMTP password (a key, a name pattern), or `git config get` by a pattern or URL without
+ * `--show-names` (`--regexp`, `--url`): its standard output is then a value, with no key beside it
+ * to show whether it is a secret one.
+ */
+export function readsExtraHeader(args: readonly string[]): boolean {
+  const command = commandWordIndex(args);
+  if (command === -1 || args[command] !== 'config') {
+    return false;
+  }
+  const words = args.slice(command + 1);
+  return (
+    words.some((word) => /extraheader|smtppass|credential\./i.test(word)) ||
+    (words.some((word) => word === '--regexp' || word === '--url' || word.startsWith('--url=')) &&
+      !lastFlag(words, ['--show-names'], ['--no-show-names']))
+  );
+}
+
+/**
+ * Whether `args` runs `git config` without `-z`, or `git var -l` (which lists the config too and
+ * has no `-z`), whose output gives a value's line feeds as they are: a secret value in it cannot be
+ * told apart from the entries after it.
+ */
+function listsConfigByLine(args: readonly string[]): boolean {
+  const command = commandWordIndex(args);
+  if (command === -1) {
+    return false;
+  }
+  const words = args.slice(command + 1);
+  return args[command] === 'var'
+    ? words.includes('-l')
+    : args[command] === 'config' && !lastFlag(words, ['-z', '--null'], ['--no-null']);
+}
+
+/**
+ * Whether the last of `on` and `off` in `words` is one of `on` (Git takes the last of an option
+ * and its negation): false when neither is given.
+ */
+function lastFlag(
+  words: readonly string[],
+  on: readonly string[],
+  off: readonly string[],
+): boolean {
+  let set = false;
+  for (const word of words) {
+    if (on.includes(word)) {
+      set = true;
+    } else if (off.includes(word)) {
+      set = false;
+    }
+  }
+  return set;
+}
+
+/** The index of the first word of `args` that is not a Git global option (or its value). */
+function commandWordIndex(args: readonly string[]): number {
   for (let index = 0; index < args.length; index++) {
     const word = args[index] as string;
-    if (withValue.has(word)) {
+    if (GLOBAL_OPTIONS_WITH_VALUE.has(word)) {
       index++;
       continue;
     }
-    if (word.startsWith('-')) {
-      continue;
+    if (!word.startsWith('-')) {
+      return index;
     }
-    return word === 'credential' && args.slice(index + 1).includes('fill');
   }
-  return false;
+  return -1;
+}
+
+/** Git's global options that take their value as the next word (git.c handle_options). */
+const GLOBAL_OPTIONS_WITH_VALUE = new Set([
+  '-c',
+  '-C',
+  '--config-env',
+  '--git-dir',
+  '--work-tree',
+  '--namespace',
+  '--super-prefix',
+  '--shallow-file',
+  '--attr-source',
+]);
+
+export function printsCredential(args: readonly string[]): boolean {
+  const command = commandWordIndex(args);
+  const rest = args.slice(command + 1);
+  switch (command === -1 ? undefined : args[command]) {
+    case 'credential':
+      return rest.includes('fill');
+    // A helper Git ships, run directly: `get` prints the stored credential.
+    case 'credential-store':
+    case 'credential-cache':
+      return rest.includes('get');
+    default:
+      return false;
+  }
 }
 
 /**
@@ -1266,8 +1387,11 @@ export class CliRunner {
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
     validateArgv(argv);
-    // Fixed with argv: `git credential fill` prints the credential, which the audit log omits.
+    // Fixed with argv: `git credential fill` prints the credential, which the audit log omits,
+    // and `git config` with an `extraHeader` key prints a header value, which it hides.
     const redactsStdout = printsCredential(args);
+    const hidesStdout = !redactsStdout && readsExtraHeader(args);
+    const listsLines = !redactsStdout && listsConfigByLine(args);
     const { signal, onProgress, onLfsProgress, env: envOverride } = opts ?? {};
 
     if (signal?.aborted) {
@@ -1469,9 +1593,29 @@ export class CliRunner {
       if (error instanceof GitError) {
         throw error;
       }
+      const reason = error instanceof Error ? error.message : String(error);
+      // A repository directory removed (or replaced by a file) after the handle was made: Node and
+      // Bun then word it as a problem of the program (`spawn git ENOENT`, `spawn ENOTDIR`), so
+      // name the directory instead.
+      let cwdProblem: string | undefined;
+      if (!signal?.aborted && cwd !== undefined && SPAWN_NOT_FOUND.test(reason)) {
+        try {
+          // `<dir>/.` exists only when `<dir>` is a directory, except on Windows, which drops a
+          // trailing `.` from a path (Node and Bun then also word a file as `spawn git ENOENT`),
+          // so there the path is also read as a file.
+          cwdProblem = !(await this.fs.exists(cwd))
+            ? 'does not exist'
+            : !(await this.fs.exists(`${cwd}/.`)) ||
+                (process.platform === 'win32' && (await this.isFile(cwd)))
+              ? 'is not a directory'
+              : undefined;
+        } catch {
+          // An FsAdapter that cannot tell leaves the runtime's message as it is.
+        }
+      }
       throw new GitError(
         signal?.aborted ? 'Aborted' : 'SpawnFailed',
-        error instanceof Error ? error.message : String(error),
+        cwdProblem ? `The repository directory ${cwdProblem}: ${cwd} (${reason})` : reason,
         {
           argv,
           ...(target.type === 'worktree'
@@ -1497,7 +1641,13 @@ export class CliRunner {
         ...(redactsStdout
           ? { stdout: '' }
           : {
-              stdout: typeof result.stdout === 'string' ? result.stdout : '',
+              stdout:
+                typeof result.stdout !== 'string'
+                  ? ''
+                  : result.stdout !== '' &&
+                      (hidesStdout || (listsLines && listsSecretConfig(result.stdout)))
+                    ? REDACTED
+                    : redactStdout(result.stdout),
               ...(typeof result.stdout === 'string'
                 ? {}
                 : { stdoutBytes: new Uint8Array(result.stdout) }),
@@ -1612,12 +1762,16 @@ export class CliRunner {
 
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
-      const message = this.extractErrorMessage(result);
+      const message = this.extractErrorMessage(result, argv);
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
       const fromStderr = detectErrorCategory(result.stderr);
       const category =
-        fromStderr === 'unknown' && STDOUT_CONFLICT.test(result.stdout) ? 'conflict' : fromStderr;
+        fromStderr === 'unknown' &&
+        // `rebase --continue` with unmerged paths prints its refusal on stdout.
+        (STDOUT_CONFLICT.test(result.stdout) || rebaseUnresolved(result.stdout))
+          ? 'conflict'
+          : fromStderr;
 
       return new GitError(
         kind,
@@ -1636,6 +1790,27 @@ export class CliRunner {
     }
 
     return null;
+  }
+
+  /**
+   * Whether `path`, which `exists()` and `exists(path + '/.')` both report, is a file: a listing
+   * finds nothing (as for an empty directory) and it can be read as a file. Used on Windows,
+   * where a trailing `.` does not tell the two apart.
+   */
+  private async isFile(path: string): Promise<boolean> {
+    const { readDirectory, readFile } = this.fs;
+    if (readDirectory === undefined || readFile === undefined) {
+      return false;
+    }
+    try {
+      if ((await readDirectory.call(this.fs, path)).length > 0) {
+        return false;
+      }
+      await readFile.call(this.fs, path);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -1659,14 +1834,29 @@ export class CliRunner {
   /**
    * Extract user-friendly error message from stderr
    */
-  private extractErrorMessage(result: RawResult): string {
+  private extractErrorMessage(result: RawResult, argv: readonly string[] = []): string {
     // Trace lines and the commands they echo are not messages.
-    const stderr = messageLines(result.stderr).join('\n').trim();
+    const ownLines = messageLines(result.stderr);
+    const stderr = ownLines.join('\n').trim();
+    // A refusal to overwrite local changes keeps the paths Git lists after it, also where a later
+    // line (`fatal: cherry-pick failed`, rebase's `Could not detach HEAD`) would be the message.
+    const overwrite = localChangesMessage(ownLines);
+    if (overwrite !== undefined) {
+      // `submodule update` ends with the submodule it could not check out, whose paths those are.
+      const submodule = ownLines.find((line) => /^fatal: .*\bsubmodule path '/.test(line));
+      return submodule === undefined
+        ? overwrite
+        : `${submodule.slice('fatal: '.length)}\n${overwrite}`;
+    }
 
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
     const fatalMessage = fatalMatch?.[1];
-    const errorMatch = stderr.match(ERROR_PATTERN);
+    // Git's own `error:` line, not one a remote's hook printed (`remote: error: ...`), which is
+    // a reason; a remote's line is the message only when Git printed none.
+    const ownError = ownLines.some(isOwnErrorLine);
+    const errorStarts = ownError ? isOwnErrorLine : (line: string) => ERROR_PATTERN.test(line);
+    const errorMatch = (ownLines.find(errorStarts) ?? stderr).match(ERROR_PATTERN);
     const errorMessage = errorMatch?.[1];
     if (fatalMessage && SEQUENCER_SUMMARY.test(fatalMessage)) {
       // cherry-pick and revert end every refusal with `fatal: <command> failed` after the
@@ -1676,12 +1866,29 @@ export class CliRunner {
       const reason = [...stderr.matchAll(SEQUENCER_REASON)].at(-1)?.[1];
       return reason ?? fatalMessage;
     }
+    if (fatalMessage && FATAL_SUMMARY.test(fatalMessage.trim()) && errorMessage) {
+      const fatalIndex = ownLines.findIndex((line) => FATAL_ERROR_PATTERN.test(line));
+      const errorIndex = ownLines.findIndex(errorStarts);
+      if (errorIndex !== -1 && errorIndex < fatalIndex) {
+        const message = continuedMessage(ownLines, errorStarts, errorMessage);
+        return isPushSummary(message, ownLines, result.stdout)
+          ? withPushReasons(message, ownLines, result.stdout)
+          : message;
+      }
+    }
     if (fatalMessage) {
-      return fatalMessage;
+      // `fatal: Exiting because of an unresolved conflict.` follows the line naming the step.
+      return (
+        unresolvedConflictReason(ownLines) ??
+        continuedMessage(ownLines, (line) => FATAL_ERROR_PATTERN.test(line), fatalMessage)
+      );
     }
 
     if (errorMessage) {
-      return errorMessage;
+      const message = continuedMessage(ownLines, errorStarts, errorMessage);
+      return isPushSummary(message, ownLines, result.stdout)
+        ? withPushReasons(message, ownLines, result.stdout)
+        : message;
     }
 
     // Return the first line, or a generic message. The ref lines a fetch prints first (`git pull`
@@ -1689,14 +1896,38 @@ export class CliRunner {
     const lines = stderr.split('\n').filter((line) => line.trim() !== '');
     const firstLine = lines.find((line) => !FETCH_REPORT_LINE.test(line));
     if (firstLine) {
-      return firstLine.trim();
+      return continuedMessage(
+        ownLines,
+        (line) => line.trim() === firstLine.trim(),
+        firstLine.trim(),
+      );
     }
     // `stash pop`/`stash apply`, and a `pull` that merged into a conflict, report the conflict
-    // only on stdout (the pull after the ref lines of its fetch).
-    const conflict = /^CONFLICT \(.*$/m.exec(result.stdout)?.[0];
+    // only on stdout (the pull after the ref lines of its fetch), and so does `rebase --continue`
+    // with unmerged paths.
+    const conflict =
+      /^CONFLICT \(.*$/m.exec(result.stdout)?.[0] ??
+      (rebaseUnresolved(result.stdout)
+        ? 'You must edit all merge conflicts and then mark them as resolved using git add'
+        : undefined);
+    // `git commit` with nothing to commit says so only at the end of the status it prints on
+    // stdout (`nothing to commit, working tree clean`, `no changes added to commit ...`).
+    const lastStdoutLine =
+      lines.length === 0 && runsCommand(argv, 'commit')
+        ? result.stdout
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => line !== '')
+            .at(-1)
+        : undefined;
+    const nothingToCommit =
+      lastStdoutLine !== undefined && NOTHING_TO_COMMIT.test(lastStdoutLine)
+        ? lastStdoutLine
+        : undefined;
     return (
       conflict ??
       lines[0] ??
+      nothingToCommit ??
       (result.signal
         ? `Git was stopped by ${result.signal}`
         : `Git exited with code ${result.exitCode}`)
@@ -1772,4 +2003,88 @@ export class CliRunner {
     }
     return result;
   }
+}
+
+/**
+ * The message Git began on the first of `lines` that `starts` matches, with the lines that carry
+ * it on: when that line ends with `:` (a list follows, as `git add` prints the ignored paths) or
+ * without closing punctuation (Git wrapped the sentence, as `git rm` does), the lines after it up
+ * to one Git prefixes, an empty line, a push's `To <url>` or `Everything up-to-date`, or progress
+ * (`Receiving objects: 10% ...`); past `MESSAGE_LIST_LIMIT` (20) lines the rest is counted, as
+ * for the paths of a refusal (a hook can print many lines on stderr). The first line is trimmed and the
+ * others lose their trailing spaces (a remote pads its lines; a listed path keeps its indent); the
+ * lines are joined by line feeds.
+ */
+function continuedMessage(
+  lines: readonly string[],
+  starts: (line: string) => boolean,
+  message: string,
+): string {
+  const first = message.trim();
+  const index = lines.findIndex(starts);
+  if (index === -1 || !MESSAGE_CONTINUES.test(first)) {
+    return first;
+  }
+  const rest: string[] = [];
+  for (const line of lines.slice(index + 1)) {
+    if (MESSAGE_CONTINUATION_END.test(line)) {
+      break;
+    }
+    rest.push(line.trimEnd());
+  }
+  return [first, ...limitedList(rest)].join('\n');
+}
+
+/**
+ * A refused push's closing line with the reasons Git printed before it: each ` ! [...]` ref status
+ * line (or `!` line on stdout with `--porcelain`), and the remote's own lines (a hook's message)
+ * when the remote refused, joined by `; ` with runs of white space as one space.
+ */
+function withPushReasons(message: string, lines: readonly string[], stdout: string): string {
+  // With --porcelain Git prints the ref lines on stdout instead (`!<TAB><src>:<dst><TAB><why>`).
+  const rejected = [
+    ...lines.filter((line) => PUSH_REJECTED_LINE.test(line)),
+    ...stdout.split('\n').filter((line) => line.startsWith('!\t')),
+  ].map((line) => line.trim().replace(/\s+/g, ' '));
+  if (rejected.length === 0) {
+    return message;
+  }
+  const remote = rejected.some((line) => /^! (?:\S+ )?\[remote rejected\]/.test(line))
+    ? lines
+        .filter((line) => line.startsWith('remote: ') && !REMOTE_PROGRESS.test(line.trim()))
+        .map((line) => line.trim())
+    : [];
+  return `${message}: ${[...limitedList(rejected), ...limitedList(remote)].join('; ')}`;
+}
+
+/** An `error:` line Git printed itself, not one of the remote's lines (`remote: error: ...`). */
+function isOwnErrorLine(line: string): boolean {
+  return !line.startsWith('remote:') && ERROR_PATTERN.test(line);
+}
+
+/** Whether `argv` (`git [<global options>] <command> ...`) runs `command`. */
+function runsCommand(argv: readonly string[], command: string): boolean {
+  const args = argv.slice(1);
+  return args[commandWordIndex(args)] === command;
+}
+
+/**
+ * Whether `message` closes a refused push: Git's English closing line, or (when Git translates it,
+ * with `localizedMessages: true`) an `error:` line after the ` ! [...]` ref status lines, which
+ * transport.c prints untranslated.
+ */
+function isPushSummary(message: string, lines: readonly string[], stdout: string): boolean {
+  if (PUSH_SUMMARY.test(message)) {
+    return true;
+  }
+  // With --porcelain the ref lines are on stdout, so an `error:` line closes them.
+  if (stdout.split('\n').some((line) => line.startsWith('!\t'))) {
+    return true;
+  }
+  const rejected = lines.findIndex((line) => PUSH_REJECTED_LINE.test(line));
+  return (
+    rejected !== -1 &&
+    lines.findIndex((line, index) => index > rejected && isOwnErrorLine(line)) ===
+      lines.findIndex(isOwnErrorLine)
+  );
 }
