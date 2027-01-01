@@ -1006,6 +1006,9 @@ describe('config values that can carry a secret besides helpers and headers', ()
     expect(listsSecretConfig('core.sshcommand=sshpass -p x ssh\n')).toBe(true);
     expect(listsSecretConfig('local\thttp.proxy=u:p@h\n')).toBe(true);
     expect(listsSecretConfig('core.editor=vi\nhttp.proxyauthmethod=basic\n')).toBe(false);
+    // A subsection can hold `=`: the words count wherever they stand.
+    expect(listsSecretConfig('remote.foo=bar.proxy=user:tok@proxy\n')).toBe(true);
+    expect(listsSecretConfig('url.a=b core.sshcommand=x\n')).toBe(true);
   });
 
   it('hides the same values in -c assignments', () => {
@@ -1114,6 +1117,37 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
     expect(out).not.toMatch(secret);
     expect(out).toContain('\nbatch response: Unable to parse HTTP response for POST');
     expect(out).toContain('\nUploading LFS objects:   0% (0/1)');
+  });
+
+  it('keeps hiding a body line that only starts with a time', () => {
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: 401`,
+      `${t(3)} trace git-lfs: HTTP: denied`,
+      '12:00:00.123456 tok-auth',
+      'more tok-sig',
+      `${t(4)} trace git-lfs: api error: Authentication required`,
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain(`${t(4)} trace git-lfs: api error: Authentication required\n`);
+  });
+
+  it('hides a copied body whose next line starts like its first', () => {
+    const stderr = [
+      '< HTTP/1.1 200 OK',
+      '< ',
+      `${t(3)} trace git-lfs: HTTP: [`,
+      '[{"Authorization":"tok-auth"}]',
+      ']',
+      '[',
+      '[{"Authorization":"tok-auth"}]',
+      `]${t(4)} trace git-lfs: tq: starting transfer adapter "basic"`,
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain(`***${t(4)} trace git-lfs: tq: starting transfer adapter "basic"\n`);
   });
 
   it('reads a body of many lines in time proportional to its length', () => {

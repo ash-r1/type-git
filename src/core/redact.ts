@@ -293,8 +293,13 @@ const SHELL_ERROR =
 /** A git-lfs trace line (`<time> trace git-lfs: ...`), also where it does not start a line. */
 const LFS_TRACE_PART = /\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: /g;
 
-/** A timed line: a Git or git-lfs trace line. */
-const TIMED_PART = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
+/**
+ * A Git or git-lfs trace line, which ends a body: a time and the source file that wrote it,
+ * `trace:`, `trace git-lfs: `, or git-lfs's GIT_TRACE_PERFORMANCE timing. A body line that only
+ * starts with a time is part of the body.
+ */
+const TIMED_PART =
+  /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:|trace git-lfs: |performance [^:\n]+: [\d.]+ s\s*$)/;
 
 /** git-lfs's trace of HTTP (lfshttp/verbose.go): a request, the status of its answer or a body. */
 const LFS_HTTP_TRACE = /^(\s*\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: HTTP: )(.*)$/;
@@ -414,6 +419,7 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
       const hidden = copiedPiece(
         content,
         following.map(({ part: p }) => p.text),
+        body.complete,
       );
       let left = hidden;
       for (const entry of following) {
@@ -453,11 +459,12 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
  * How many characters of `lines` (joined with line breaks) git-lfs wrote for a piece whose first
  * line is `first`, under GIT_CURL_VERBOSE: the rest of the piece, a line break, and the whole
  * piece again (`<rest>\n<first>\n<rest>`), or only `first` again for a piece without line
- * breaks. All of them when neither fits.
+ * breaks (followed by more text only when the piece `closes` its JSON body). All of them when
+ * neither fits.
  */
-function copiedPiece(first: string, lines: readonly string[]): number {
+function copiedPiece(first: string, lines: readonly string[], closes: boolean): number {
   const text = lines.join('\n');
-  if (text.startsWith(first) && !text.slice(first.length).startsWith('\n')) {
+  if (text === first) {
     return first.length;
   }
   for (
@@ -470,6 +477,11 @@ function copiedPiece(first: string, lines: readonly string[]): number {
     if (text.startsWith(rest, copyStart)) {
       return copyStart + rest.length;
     }
+  }
+  // A piece without line breaks that closes its JSON body, copied with git-lfs's next line after
+  // it (`{"message":"..."}Locking a.bin failed: ...`).
+  if (closes && first !== '' && text.startsWith(first)) {
+    return first.length;
   }
   return text.length;
 }
@@ -612,8 +624,8 @@ export function listsSecretConfig(text: string): boolean {
 const CONFIG_ENTRY_NUL = /(^|\0)([^\n\0]+)(\n)[^\0]*/g;
 
 /** The keys of SECRET_ASSIGNMENT where they stand in a line of `git config` output. */
-const SECRET_KEY_WORDS =
-  /(?:^|[\s\t])(?:imap\.(?:pass|tunnel)|core\.(?:sshcommand|gitproxy)|(?:http|remote)\.(?:[^=\n]*\.)?proxy)[= ]/;
+// A subsection may hold `=` and spaces, so the words count wherever they stand in the line.
+const SECRET_KEY_WORDS = /(?:imap\.(?:pass|tunnel)|core\.(?:sshcommand|gitproxy)|\.proxy)[= ]/;
 
 /**
  * Whether a config key holds a secret: an `extraHeader` (`http.<url>.extraHeader`), an SMTP or
