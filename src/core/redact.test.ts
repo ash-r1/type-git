@@ -901,6 +901,15 @@ describe('libcurl verbose request headers (older Git under GIT_CURL_VERBOSE)', (
 
   it('hides an NTLM challenge, a cookie after two spaces, and headers after a padded request line', () => {
     expect(redactText('< WWW-Authenticate: NTLM tok\r\n')).toBe('< WWW-Authenticate: NTLM ***\r\n');
+    expect(
+      redactText('15:46:37.561032 http.c:804 <= Recv header: WWW-Authenticate: Negotiate tok\n'),
+    ).toBe('15:46:37.561032 http.c:804 <= Recv header: WWW-Authenticate: Negotiate ***\n');
+    expect(redactText('<= Recv header: Proxy-Authenticate: NTLM tok\n')).toBe(
+      '<= Recv header: Proxy-Authenticate: NTLM ***\n',
+    );
+    expect(redactText('<= Recv header: WWW-Authenticate: Basic realm="x"\n')).toBe(
+      '<= Recv header: WWW-Authenticate: Basic realm="x"\n',
+    );
     expect(redactText('< WWW-Authenticate: Basic realm="x"\r\n')).toBe(
       '< WWW-Authenticate: Basic realm="x"\r\n',
     );

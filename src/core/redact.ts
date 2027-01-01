@@ -539,10 +539,12 @@ const LOCATION_QUERY = /^(\s*(?:<|(?:.*\s)?<= Recv header:) location:\s*[^\s?]*)
  * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request; and a cookie the
  * server sets (`Recv header: Set-Cookie:`, `< Set-Cookie:`, `== Info: Added cookie `, and
  * `* Added cookie ` from libcurl's own verbose output, which also starts the HTTP/2 info line with
- * `* ` in place of `== Info: `; a pseudo-header such as `:path` counts too).
+ * `* ` in place of `== Info: `; a pseudo-header such as `:path` counts too); and the token of an
+ * NTLM or Negotiate challenge (`< WWW-Authenticate: `, or `<= Recv header: WWW-Authenticate: ` in
+ * the trace format of newer Git; `Proxy-Authenticate` too).
  */
 const CURL_HEADER =
-  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|^\s*\*\s+(?:Added|Replaced) cookie |^\s*< (?:WWW|Proxy)-Authenticate:\s*(?:NTLM|Negotiate) |(?:== Info: |^\s*\* )(?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[:?[\w-]+:|(?:Added|Replaced) cookie )/i;
+  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|^\s*\*\s+(?:Added|Replaced) cookie |(?:^\s*<|Recv header:) (?:WWW|Proxy)-Authenticate:\s*(?:NTLM|Negotiate) |(?:== Info: |^\s*\* )(?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[:?[\w-]+:|(?:Added|Replaced) cookie )/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted
