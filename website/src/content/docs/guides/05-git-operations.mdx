@@ -252,10 +252,12 @@ if (entries.length > 0) {
 A name that is valid UTF-8 comes back as it is. One that holds a line feed, ends with a carriage
 return or starts with `"` must be quoted before it is written (`JSON.stringify(name)` gives a form
 Git reads unless the name holds another control character); a valid name that starts with `"` is
-rare, and the example leaves it out. An empty `stdin` is refused, because Git would then act on
-every path. Each line is a pathspec, so `*` and a
-leading `:` keep their meaning unless the repository was opened with `literalPathspecs`. Commands
-without `--pathspec-from-file`, such as `switch`, `log` and `diff`, cannot name such a file.
+rare, and the example leaves it out. An empty `stdin` is refused before Git runs (the types
+accept it), because Git would then act on every path; Git does the same with an empty file named
+in `pathspecFromFile`, which type-git passes on without reading. Each line is a pathspec, so `*`
+and a leading `:` keep their meaning unless the repository was opened with `literalPathspecs`;
+`stashPush` refuses `pathspecFromFile` on such a repository. Commands without
+`--pathspec-from-file`, such as `switch`, `log` and `diff`, cannot name such a file.
 
 ### Resolving conflicts
 
