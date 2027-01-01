@@ -429,7 +429,8 @@ usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earli
 category `conflict`), `error.wouldOverwriteLocalChanges()` (whose `message` lists the paths Git
 names), `error.isNotRepository()` and
 `error.isRevisionNotFound()` (a revision, branch or ref that does not exist) tell the common
-refusals apart. `category` is read from Git's English messages and is `'unknown'` when none
+refusals apart, and `error.lfsLockFailure()` says why `lfsLock` or `lfsUnlock` failed
+(`'lock-refused'`, `'unlock-refused'`, `'no-matching-lock'`, `'uncommitted-changes'`). `category` is read from Git's English messages and is `'unknown'` when none
 matches.
 
 Many invalid literal values are refused before that, at compile time. The type in the error then
@@ -686,7 +687,10 @@ lists what each API level checks and what stays the caller's responsibility.
   `GIT_TEXTDOMAINDIR` at a path that cannot be a directory. Git then also skips `LC_TIME`, and
   Git before 2.39 skips `LC_CTYPE`. Put `localizedMessages: true` in the context or pass it to
   `openRepo()` to keep Git's translations; translated messages then leave the category
-  `unknown`.
+  `unknown`. git-lfs 3 picks its own translations from `LC_ALL`, `LC_MESSAGES` and `LANG` and
+  ignores `GIT_TEXTDOMAINDIR`, so type-git does not stop them; git-lfs 3.8.1 ships one Spanish
+  message (for `git lfs filter-process` started by hand) and no translation of the messages
+  `category` is read from.
 
 **Untrusted repositories** (`openRepo(ctx, path, { untrusted: true })`)
 

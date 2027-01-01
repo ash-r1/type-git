@@ -58,6 +58,7 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
       typeof value.oid !== 'string' ||
       !/^[a-f0-9]{64}$/.test(value.oid) ||
       typeof value.checkout !== 'boolean' ||
+      typeof value.downloaded !== 'boolean' ||
       !validSize(value.size)
     ) {
       throw new GitError('ParseError', 'Invalid Git LFS file entry');
@@ -67,6 +68,7 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
       oid: value.oid,
       size: value.size,
       status: value.checkout ? 'checked-out' : 'not-checked-out',
+      downloaded: value.downloaded,
     };
   });
 }
@@ -166,11 +168,12 @@ function parseLfsDebugRecords(stdout: string): LfsDebugRecord[] {
 
 /** Parse `git lfs ls-files --debug` (Git LFS before 3.2) into the `--json` file entries. */
 export function parseLfsFilesDebug(stdout: string): LfsFileEntry[] {
-  return parseLfsDebugRecords(stdout).map(({ path, oid, size, checkout }) => ({
+  return parseLfsDebugRecords(stdout).map(({ path, oid, size, checkout, downloaded }) => ({
     path,
     oid,
     size,
     status: checkout ? 'checked-out' : 'not-checked-out',
+    downloaded,
   }));
 }
 

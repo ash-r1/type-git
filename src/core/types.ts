@@ -17,6 +17,7 @@ import {
   hasRevisionNotFound,
   hasUnresolvedConflict,
 } from './error-states.js';
+import { type LfsLockFailure, lfsLockFailure, lfsSubcommand } from './lfs-lock-failure.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
@@ -354,7 +355,10 @@ export type GitErrorCategory =
   | 'conflict'
   /** LFS-specific errors (storage capacity, transfer failure, etc.) */
   | 'lfs'
-  /** Permission errors (directory access, file lock) */
+  /**
+   * Permission errors (directory access, file lock), and a lock server that refused
+   * `git lfs lock` or `git lfs unlock` (see {@link GitError.lfsLockFailure})
+   */
   | 'permission'
   /** Repository corruption */
   | 'corruption'
@@ -401,6 +405,12 @@ function rawStderr(error: GitError): string {
   return RAW_STDERR.get(error) ?? error.context.stderr ?? '';
 }
 
+/**
+ * The git-lfs lock subcommand (`lock` or `unlock`) a {@link GitError} ran, read from its argv
+ * before redaction, which can hide the command (after a Git binary named like `config`).
+ */
+const LFS_LOCK_SUBCOMMAND = new WeakMap<object, 'lock' | 'unlock' | undefined>();
+
 /** The command a {@link GitError} ran with `--porcelain`, read from its argv before redaction. */
 const PORCELAIN_COMMAND = new WeakMap<object, string | undefined>();
 
@@ -426,6 +436,7 @@ export class GitError extends Error {
     RAW_STDERR.set(this, context.stderr ?? '');
     // Read before redaction, which hides every word after a bare `-c http.extraHeader`
     PORCELAIN_COMMAND.set(this, porcelainCommand(context.argv));
+    LFS_LOCK_SUBCOMMAND.set(this, context.argv ? lfsSubcommand(context.argv) : undefined);
     this.context = {
       ...context,
       ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
@@ -450,8 +461,9 @@ export class GitError extends Error {
    * Network errors and some LFS errors are typically retryable. Lock conflicts
    * ({@link GitError.isLockConflict}) are not, nor are the LFS errors that fail the same way on
    * every attempt: a server out of space (HTTP 507, as git-lfs 2 and 3 word it for an upload or
-   * one object of a batch) and a downloaded object whose content does not match its ID, as
-   * `git lfs pull` reports it (`category` stays `lfs` for both).
+   * one object of a batch), an object the server does not have (HTTP 404 for one object of a
+   * batch) and a downloaded object whose content does not match its ID, as `git lfs pull`
+   * reports it (`category` stays `lfs` for all three).
    */
   public isRetryable(): boolean {
     if (this.category === 'network') {
@@ -513,6 +525,33 @@ export class GitError extends Error {
    */
   public isUnresolvedConflict(): boolean {
     return hasUnresolvedConflict(rawStderr(this), this.context.stdout ?? '');
+  }
+
+  /**
+   * Why `lfsLock` or `lfsUnlock` (`git lfs lock`, `git lfs unlock`) failed, when the lock server
+   * answered or git-lfs refused on its own: `'lock-refused'` (the server refused the lock: the
+   * path is already locked, by the user or someone else, or the user may not lock),
+   * `'unlock-refused'` (the server refused the unlock: the lock belongs to someone else and
+   * `force` was not set, the ID names no lock, or the user may not unlock), `'no-matching-lock'`
+   * (`lfsUnlock` by path found no lock for it) and `'uncommitted-changes'` (git-lfs refuses to
+   * unlock a file with uncommitted changes unless `force` is set). `undefined` for other errors,
+   * and for a lock server git-lfs could not reach, authenticate with or get an answer from
+   * (`category` such as `'network'`, `'auth'` or `'lfs'` for a 5xx or 429 answer, or a TLS
+   * failure).
+   *
+   * git-lfs words these failures itself (`Locking <path> failed: <server message>`, `Lock
+   * failed:` in git-lfs 2; `unable to get lock ID: no matching locks found`; `Cannot unlock file
+   * with uncommitted changes`); the server's message, which says why it refused (such as
+   * `already created lock` for a path that is already locked), is the server's own wording and
+   * stays in `message`. The two refusals have `category` `'permission'`; the other two keep
+   * `'unknown'`.
+   */
+  public lfsLockFailure(): LfsLockFailure | undefined {
+    if (this.category !== 'unknown' && this.category !== 'permission') {
+      return undefined;
+    }
+    const subcommand = LFS_LOCK_SUBCOMMAND.get(this);
+    return subcommand ? lfsLockFailure(['git', 'lfs', subcommand], rawStderr(this)) : undefined;
   }
 
   /**

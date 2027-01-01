@@ -9,14 +9,14 @@ export const LFS_SMUDGE_PREFIX: string =
   'Error downloading object: [\\s\\S]*?Smudge error: Error downloading [\\s\\S]*? \\([0-9a-f]{64}\\): ';
 
 /**
- * git-lfs's messages for a server that is out of space (a 507 answer to an upload without a
- * message of its own, and a 507 error for one object of a batch response:
+ * git-lfs's messages for a server that is out of space (a 507 answer to an upload or to the
+ * batch request without a message of its own, and a 507 error for one object of a batch response:
  * `[<oid>] <server's message>: [507] <server's message>`) and for a downloaded object whose
  * content does not match its ID. They keep the `lfs` category, but a retry sends or fetches the
  * whole object again and fails the same way until someone frees space or repairs the object.
  */
 export const LFS_STORAGE_FULL: readonly RegExp[] = [
-  /^LFS: Insufficient server storage: /m,
+  /^(?:batch (?:request|response): )?(?:LFS: )?Insufficient server storage: /m,
   new RegExp(`^(?:${LFS_SMUDGE_PREFIX})?\\[[0-9a-f]{64}\\] .*: \\[507\\] `, 'm'),
 ];
 export const LFS_CONTENT_MISMATCH: RegExp = new RegExp(
@@ -24,7 +24,24 @@ export const LFS_CONTENT_MISMATCH: RegExp = new RegExp(
   'm',
 );
 
+/**
+ * git-lfs's message for an object the server does not have (a 404 error for one object of a
+ * batch response: `[<oid>] Object does not exist: [404] Object does not exist`, the server's own
+ * words on both sides), and for a 404 answer without a message of its own (`Repository or object
+ * not found: <url>`, lfshttp/errors.go). A retry asks for the same object until someone pushes
+ * it.
+ */
+export const LFS_OBJECT_MISSING: RegExp = new RegExp(
+  `^(?:${LFS_SMUDGE_PREFIX})?(?:\\[[0-9a-f]{64}\\] .*: \\[404\\] |` +
+    `(?:batch (?:request|response): )?(?:LFS: )?Repository or object not found: )`,
+  'm',
+);
+
 /** Whether `stderr` holds one of the git-lfs failures above. */
 export function hasPermanentLfsFailure(stderr: string): boolean {
-  return LFS_CONTENT_MISMATCH.test(stderr) || LFS_STORAGE_FULL.some((p) => p.test(stderr));
+  return (
+    LFS_CONTENT_MISMATCH.test(stderr) ||
+    LFS_OBJECT_MISSING.test(stderr) ||
+    LFS_STORAGE_FULL.some((p) => p.test(stderr))
+  );
 }

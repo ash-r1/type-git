@@ -203,6 +203,10 @@ export function redactMessageUrls(message: string): string {
  * kept: the rest of the echo, however nested or quoted, is one `***`.
  */
 export function redactText(text: string): string {
+  // Within the request headers that libcurl's own verbose output prints (older Git under
+  // GIT_CURL_VERBOSE): only the request line has the `> ` mark, and the header lines after it,
+  // up to the empty line, are bare (`Authorization: Bearer ...`, `Cookie: ...`).
+  let requestHeaders = false;
   return classifyLines(text)
     .map(({ line, kind, prefix }) => {
       // A line inside an echo whose quote has not closed is part of that echo, whatever it looks
@@ -210,11 +214,32 @@ export function redactText(text: string): string {
       if (kind === 'continuation') {
         return `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`;
       }
+      const end = LINE_END.exec(line)?.[0] ?? '';
+      const body = line.slice(0, line.length - end.length);
+      if (requestHeaders) {
+        const header = BARE_HEADER.exec(body);
+        if (header !== null) {
+          return `${header[0]}${REDACTED}${end}`;
+        }
+        if (FOLDED_HEADER.test(body)) {
+          return `${REDACTED}${end}`;
+        }
+        requestHeaders = false;
+      }
+      if (LOCATION_QUERY.test(body)) {
+        return redactLine(`${body.replace(LOCATION_QUERY, '$1?***')}${end}`);
+      }
+      if (CURL_REQUEST_LINE.test(body)) {
+        requestHeaders = true;
+        // The target is the path of the URL (the whole URL through a proxy), and its query can
+        // carry a token as the URL's query does.
+        const target = body.replace(REQUEST_TARGET_QUERY, '$1?***$2');
+        return redactLine(`${target}${end}`);
+      }
       if (TRACE2_EVENT.test(line)) {
         return redactTraceEvent(line);
       }
       if (kind === 'echo') {
-        const end = LINE_END.exec(line)?.[0] ?? '';
         const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
         return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
       }
@@ -489,14 +514,35 @@ const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
 /** `git` itself, by name or path, as the first word of an echoed command line. */
 const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
 
+/** The request line that libcurl's verbose output prints before the request headers. */
+const CURL_REQUEST_LINE = /^\s*> [A-Z]+ \S+ HTTP\/[\d.]+\s*$/;
+
+/** The query of a request line's target that is a path (`> GET /r?token=... HTTP/1.1`). */
+const REQUEST_TARGET_QUERY = /^(\s*> [A-Z]+ \/[^\s?]*)\?\S*( HTTP\/)/;
+
+/** A header line, up to its value (`Authorization: `), as libcurl prints it after the request line. */
+const BARE_HEADER = /^[!#$%&'*+.^`|~\w-]+:\s*/;
+
+/** A header value that libcurl prints folded onto the next line, after white space. */
+const FOLDED_HEADER = /^[ \t]+\S/;
+
+/**
+ * A redirect's target whose query can carry a token: `< Location: ` (GIT_CURL_VERBOSE) or
+ * `<= Recv header: Location: ` (GIT_TRACE_CURL), up to the query of a relative URL; an absolute one
+ * goes through the URL rules.
+ */
+const LOCATION_QUERY = /^(\s*(?:<|(?:.*\s)?<= Recv header:) location:\s*[^\s?]*)\?\S*/i;
+
 /**
  * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,
  * a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE, or the
  * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request; and a cookie the
- * server sets (`Recv header: Set-Cookie:`, `< Set-Cookie:`, `== Info: Added cookie `).
+ * server sets (`Recv header: Set-Cookie:`, `< Set-Cookie:`, `== Info: Added cookie `, and
+ * `* Added cookie ` from libcurl's own verbose output, which also starts the HTTP/2 info line with
+ * `* ` in place of `== Info: `; a pseudo-header such as `:path` counts too).
  */
 const CURL_HEADER =
-  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|== Info: (?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[[\w-]+:|(?:Added|Replaced) cookie )/i;
+  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|^\s*\*\s+(?:Added|Replaced) cookie |^\s*< (?:WWW|Proxy)-Authenticate:\s*(?:NTLM|Negotiate) |(?:== Info: |^\s*\* )(?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[:?[\w-]+:|(?:Added|Replaced) cookie )/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted

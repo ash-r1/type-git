@@ -95,11 +95,13 @@ function lfsTrim(value: string): string {
 }
 
 /**
- * Whether Git LFS reads a trimmed pattern as empty: it strips one trailing `/` or `\`, so `/`
- * and `\` become empty patterns, which match nothing.
+ * Whether a trimmed pattern names no path: an empty pattern, or one of `/` and `\` only. Git LFS
+ * 3 strips one trailing separator and matches nothing with what is left; Git LFS 2 matches every
+ * file with it (checked with 2.13.3 and 3.8.1: `,`, `/`, `//`, `/\`, `*.bin,`), so neither
+ * applies it as written.
  */
 function lfsEmptyPattern(pattern: string): boolean {
-  return pattern === '' || pattern === '/' || pattern === '\\';
+  return /^[/\\]*$/.test(pattern);
 }
 
 /**
@@ -107,7 +109,8 @@ function lfsEmptyPattern(pattern: string): boolean {
  *
  * Git LFS reads a blank filter as "no filter" (for pull and fetch it also overrides
  * `lfs.fetchinclude` / `lfs.fetchexclude`), splits the value at commas and trims each pattern; an
- * empty pattern (also `/` or `\` alone, whose trailing separator it strips) matches nothing. A
+ * empty pattern, or one made only of `/` and `\`, matches nothing in Git LFS 3 and every file in
+ * Git LFS 2. A
  * blank list or string, a string with an empty comma-separated pattern, a blank list item, a list
  * item with a comma and a list item that starts or ends with whitespace are refused, so that the
  * filter Git LFS applies is the one the caller wrote. Whitespace is what Go's `strings.TrimSpace`
@@ -246,7 +249,11 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   if (oids?.length === 0 && !opts?.stdin) {
     throw new TypeError('lfsPush with objectId requires at least one OID unless stdin is enabled');
   }
-  args.push(oids ? '--object-id' : '--all');
+  if (oids) {
+    args.push('--object-id');
+  } else if (opts?.all) {
+    args.push('--all');
+  }
   args.push(checkedOperand('lfsPush', 'remote', opts?.remote ?? 'origin'));
 
   const values = oids ?? (opts?.ref ? [opts.ref] : []);

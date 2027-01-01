@@ -1884,6 +1884,71 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
     return (error as GitError).message;
   }
 
+  it('puts the reasons git-lfs prints before its closing transfer line first', async () => {
+    // git-lfs 3.8.1: `lfs fetch` closes with `error: failed to fetch some objects from`, whose
+    // reasons were dropped before; `lfs pull` prints the same lines without `error:`.
+    const oid = 'e102cc048a84ab60402d04294d30bfd8a7d02fbec6dee1288d7025751975286b';
+    const url = 'http://127.0.0.1:38537/r.git/info/lfs';
+    expect(
+      await messageOf({
+        stderr:
+          `Fetching reference refs/heads/main\n[${oid}] Object does not exist: [404] Object does not exist\n` +
+          `error: failed to fetch some objects from '${url}'\n`,
+      }),
+    ).toBe(
+      `[${oid}] Object does not exist: [404] Object does not exist\n` +
+        `failed to fetch some objects from '${url}'`,
+    );
+    // The `error:` inside a batch failure is not the message, nor is the log notice.
+    expect(
+      await messageOf({
+        stderr:
+          'Fetching reference refs/heads/main\nbatch response: Fatal error: internal error for the check\n\n' +
+          "Errors logged to '/w/.git/lfs/logs/20261228T171624.725948653.log'.\n" +
+          'Use `git lfs logs last` to view the log.\n' +
+          `error: failed to fetch some objects from '${url}'\n`,
+      }),
+    ).toBe(
+      `batch response: Fatal error: internal error for the check\nfailed to fetch some objects from '${url}'`,
+    );
+    expect(
+      await messageOf({
+        stderr: `LFS: Get "http://127.0.0.1:1/obj/${oid}": EOF\nFailed to fetch some objects from '${url}'\n`,
+      }),
+    ).toBe(
+      `LFS: Get "http://127.0.0.1:1/obj/${oid}": EOF\nFailed to fetch some objects from '${url}'`,
+    );
+    // Many objects: twenty reasons, then a count, then the closing line.
+    const many = Array.from(
+      { length: 25 },
+      (_, i) => `[${String(i).padStart(64, '0')}] Not Found: [404] Not Found`,
+    );
+    expect(
+      (
+        await messageOf({
+          stderr: `${many.join('\n')}\nFailed to fetch some objects from '${url}'\n`,
+        })
+      ).split('\n'),
+    ).toEqual([
+      ...many.slice(0, 20),
+      '... and 5 more lines',
+      `Failed to fetch some objects from '${url}'`,
+    ]);
+  });
+
+  it('skips the lock API warning git-lfs prints before the reason a push failed', async () => {
+    expect(
+      await messageOf({
+        stderr:
+          'Remote "origin" does not support the Git LFS locking API. Consider disabling it with:\n' +
+          '  $ git config lfs.http://127.0.0.1:1/none.locksverify false\n' +
+          'batch response: Post "http://127.0.0.1:1/none/objects/batch": dial tcp 127.0.0.1:1: connect: connection refused\n',
+      }),
+    ).toBe(
+      'batch response: Post "http://127.0.0.1:1/none/objects/batch": dial tcp 127.0.0.1:1: connect: connection refused',
+    );
+  });
+
   it('adds the refs a push rejected, and the remote lines when the remote refused', async () => {
     expect(
       await messageOf({
@@ -2160,5 +2225,354 @@ describe('CliRunner audit end event: credentials in stdout', () => {
     expect(await endStdout(['credential-store', 'get'], 'password=tok\n')).toBe('');
     // Other output is reported as it is.
     expect(await endStdout(['log', '--oneline'], 'abc1234 subject\n')).toBe('abc1234 subject\n');
+  });
+});
+
+describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
+  // stderr of git-lfs 3.8.1 and 2.13.3 against a local LFS server (the server's own messages are
+  // the examples of git-lfs's docs/api/locking.md).
+  async function errorOf(args: string[], stderr: string): Promise<GitError> {
+    const runner = new CliRunner(createMockAdapters({ exitCode: 2, stderr }));
+    const error = await runner.runOrThrow({ type: 'global' }, args).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    return error as GitError;
+  }
+
+  it.each([
+    [['lfs', 'lock', 'p.bin'], 'Locking p.bin failed: already created lock\n', 'lock-refused'],
+    [['lfs', 'lock', '--json', 'p.bin'], 'Lock failed: already created lock\n', 'lock-refused'],
+    [
+      ['lfs', 'lock', 'q.bin'],
+      'Locking q.bin failed: You must have push access to create a lock\n',
+      'lock-refused',
+    ],
+    [['lfs', 'unlock', 'o.bin'], 'lock is owned by other\n', 'unlock-refused'],
+    [
+      ['lfs', 'unlock', '--id=999'],
+      'Unable to unlock 999: unable to find lock\n',
+      'unlock-refused',
+    ],
+  ] as const)('%j refused by the server: permission', async (args, stderr, failure) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.lfsLockFailure()).toBe(failure);
+    expect(error.category).toBe('permission');
+    expect(error.isRetryable()).toBe(false);
+    expect(error.message).toBe(stderr.trim());
+  });
+
+  it.each([
+    ['unable to get lock ID: no matching locks found\n', 'no-matching-lock'],
+    ['unable to get lock id: lfs: no matching locks found\n', 'no-matching-lock'],
+    ['Cannot unlock file with uncommitted changes\n', 'uncommitted-changes'],
+  ] as const)('unlock refused by git-lfs itself: %j', async (stderr, failure) => {
+    const error = await errorOf(['lfs', 'unlock', 'p.bin'], stderr);
+    expect(error.lfsLockFailure()).toBe(failure);
+    expect(error.category).toBe('unknown');
+  });
+
+  it.each([
+    [
+      ['lfs', 'lock', 'z.bin'],
+      'Locking z.bin failed: Post "http://h.test/none/locks": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    ],
+    [
+      ['lfs', 'lock', 'z.bin'],
+      'Lock failed: Post "http://h.test/none/locks": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    ],
+    [
+      ['lfs', 'unlock', 'z.bin'],
+      'unable to get lock ID: Get "http://h.test/none/locks?path=z.bin": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Post "http://h.test/none/locks/1/unlock": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    ],
+  ] as const)('a lock server git-lfs cannot reach is network, not a refusal: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).toBe('network');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it('is undefined for other commands and for an authentication failure', async () => {
+    expect(
+      (
+        await errorOf(['lfs', 'push', 'origin', 'main'], 'lock is owned by other\n')
+      ).lfsLockFailure(),
+    ).toBeUndefined();
+    const auth = await errorOf(
+      ['lfs', 'lock', 'p.bin'],
+      "fatal: could not read Username for 'http://h.test': terminal prompts disabled\n" +
+        'Locking p.bin failed: Git credentials for http://h.test/r.git not found.\n',
+    );
+    expect(auth.category).toBe('auth');
+    expect(auth.lfsLockFailure()).toBeUndefined();
+  });
+
+  it.each([
+    [
+      ['lfs', 'lock', 'p.bin'],
+      'Locking p.bin failed: Authorization error: http://h.test/r.git/info/lfs/locks\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Authorization error: http://h.test/r.git/info/lfs/locks/1/unlock\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p.bin'],
+      'unable to get lock ID: Authorization error: http://h.test/r.git/info/lfs/locks?path=p.bin\n',
+    ],
+  ] as const)('an authorization error after the lock prefix is auth, not a refusal: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).toBe('auth');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it('takes the bare error of an unlock request by path as network', async () => {
+    const error = await errorOf(
+      ['lfs', 'unlock', 'p.bin'],
+      'Post "http://h.test/r.git/info/lfs/locks/1/unlock": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    );
+    expect(error.category).toBe('network');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it('takes the unquoted unlock request error of an older git-lfs as network', async () => {
+    const error = await errorOf(
+      ['lfs', 'unlock', 'p.bin'],
+      'Post https://h.test/r.git/info/lfs/locks/1/unlock: dial tcp 127.0.0.1:1: connect: connection refused\n',
+    );
+    expect(error.category).toBe('network');
+  });
+
+  it.each([
+    [
+      ['lfs', 'lock', 'p'],
+      'Locking p failed: Post "https://h.test/r.git/info/lfs/locks": tls: failed to verify certificate: x509: certificate signed by unknown authority\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Post "https://h.test/r.git/info/lfs/locks/1/unlock": tls: failed to verify certificate: x509: certificate signed by unknown authority\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p'],
+      'Post "https://h.test/r.git/info/lfs/locks/1/unlock": tls: failed to verify certificate: x509: certificate signed by unknown authority\n',
+    ],
+  ] as const)('does not take a request that failed before the server answered for a refusal: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).not.toBe('permission');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it.each([
+    [['lfs', 'lock', 'p.bin'], 'Locking p.bin failed: chmod p.bin: operation not permitted\n'],
+    [['lfs', 'unlock', '--id=1'], 'Unable to unlock 1: chmod p.bin: operation not permitted\n'],
+    [['lfs', 'unlock', 'p.bin'], 'chmod p.bin: operation not permitted\n'],
+  ] as const)('does not take a local chmod failure for a refusal: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).not.toBe('permission');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it.each([
+    [
+      ['lfs', 'lock', 'p.bin'],
+      'Locking p.bin failed: Rate limit exceeded: https://h.test/r.git/info/lfs/locks\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Server error https://h.test/r.git/info/lfs/locks/1/unlock from HTTP 503\n',
+    ],
+    [
+      ['lfs', 'lock', 'p.bin'],
+      'Locking p.bin failed: Server error: https://h.test/r.git/info/lfs/locks\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p.bin'],
+      'Server error https://h.test/r.git/info/lfs/locks/1/unlock from HTTP 502\n',
+    ],
+  ] as const)('takes a 429 or 5xx answer after the lock prefix as lfs: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).toBe('lfs');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it('finds the lfs command after a Git binary named like a command', async () => {
+    const runner = new CliRunner(
+      createMockAdapters({ exitCode: 1, stderr: 'lock is owned by other\n' }),
+      {
+        gitBinary: 'config',
+      },
+    );
+    const error = (await runner
+      .runOrThrow({ type: 'worktree', workdir: '/r' }, ['lfs', 'unlock', 'p.bin'])
+      .catch((e: unknown) => e)) as GitError;
+    expect(error.category).toBe('permission');
+    // Read before redaction, which hides every word after a first word `config`.
+    expect(error.lfsLockFailure()).toBe('unlock-refused');
+  });
+
+  it('leaves the same bare line from another command to the usual patterns', async () => {
+    const error = await errorOf(
+      ['commit', '-m', 'x'],
+      'Post "http://h.test/r.git/info/lfs/locks/1/unlock": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    );
+    expect(error.category).not.toBe('network');
+  });
+
+  it('does not take a directory named lfs for the command', async () => {
+    const error = await errorOf(['-C', 'lfs', 'unlock'], 'lock is owned by other\n');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  async function stdoutErrorOf(args: string[], stdout: string, stderr = ''): Promise<GitError> {
+    const runner = new CliRunner(createMockAdapters({ exitCode: 1, stdout, stderr }));
+    const error = await runner.runOrThrow({ type: 'worktree', workdir: '/r' }, args).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    return error as GitError;
+  }
+
+  it('takes the reason git-lfs prints only on stdout', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'push', 'origin'],
+      'At least one ref must be supplied without --all\n',
+    );
+    expect(error.message).toBe('At least one ref must be supplied without --all');
+  });
+
+  it('takes the objects a push is missing from stdout, after the locking warning', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'push', 'origin', 'main'],
+      'Git LFS upload failed:\n  (missing) a.bin (abc)\n' +
+        'hint: Your push was rejected due to missing or corrupt local objects.\n' +
+        'hint: You can disable this check with: `git config lfs.allowincompletepush true`\n',
+      'Locking support detected on remote "origin". Consider enabling it with:\n' +
+        '  $ git config lfs.http://h.test/r.git/info/lfs.locksverify true\n',
+    );
+    expect(error.message).toBe(
+      'Git LFS upload failed:\n  (missing) a.bin (abc)\n' +
+        'hint: Your push was rejected due to missing or corrupt local objects.\n' +
+        'hint: You can disable this check with: `git config lfs.allowincompletepush true`',
+    );
+  });
+
+  it("takes git lfs install's conflict with an existing filter from stdout", async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'install'],
+      'warning: the "filter.lfs.clean" attribute should be "git-lfs clean -- %f" but is "foo"\n' +
+        'Run `git lfs install --force` to reset Git configuration.\n',
+    );
+    expect(error.message).toBe(
+      'warning: the "filter.lfs.clean" attribute should be "git-lfs clean -- %f" but is "foo"\n' +
+        'Run `git lfs install --force` to reset Git configuration.',
+    );
+  });
+
+  it('hides credentials in a reason taken from stdout', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'push', 'origin', 'main'],
+      'Git LFS upload failed:\n  (missing) https://u:tg-secret@h.test/x (abc)\n',
+    );
+    expect(error.message).not.toContain('tg-secret');
+    expect(String(error)).not.toContain('tg-secret');
+  });
+
+  it('hides a secret config value in a reason taken from stdout, as the stdout rules do', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'install'],
+      'warning: conflicting configuration\ncredential.helper=!f() { echo password=tg-secret; }; f\n',
+    );
+    expect(error.message).not.toContain('tg-secret');
+    expect(error.message).toContain('warning: conflicting configuration');
+  });
+
+  it('leaves out the locking warning and hides a credential header in a reason from stdout', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'locks'],
+      'Remote "origin" does not support the Git LFS locking API. Consider disabling it with:\n' +
+        '  $ git config lfs.https://h.test/r.git/info/lfs.locksverify false\n' +
+        'request failed\n  Authorization: Basic tg-secret\n',
+    );
+    expect(error.message).toBe('request failed\n  Authorization: ***');
+  });
+
+  it('does not take stdout as the message of a command other than git lfs', async () => {
+    const error = await stdoutErrorOf(['add', 'lfs'], 'some output\n');
+    expect(error.message).toBe('Git exited with code 1');
+  });
+
+  const OID = 'a5c66bb4b5e430d98bffa9a5e84eed98c4654152c8a06aef5c1c7402c0481d38';
+  const WARNING =
+    'Locking support detected on remote "origin". Consider enabling it with:\n' +
+    '  $ git config lfs.http://h.test/r.git/info/lfs.locksverify true\n';
+  it.each([
+    // A 401 or 403 for one object of the batch response, with the server's message.
+    [
+      `${WARNING}[${OID}] object refused 401: [401] object refused 401\n`,
+      'auth',
+      false,
+      `[${OID}] object refused 401: [401] object refused 401`,
+    ],
+    [
+      `[${OID}] object refused 403: [403] object refused 403\n`,
+      'auth',
+      false,
+      `[${OID}] object refused 403: [403] object refused 403`,
+    ],
+    // git-lfs's own words for a 403 without a message (lfshttp/errors.go defaultErrors).
+    [
+      `${WARNING}batch response: Authorization error: http://h.test/r.git/info/lfs/objects/batch\nCheck that you have proper access to the repository\n`,
+      'auth',
+      false,
+      'batch response: Authorization error: http://h.test/r.git/info/lfs/objects/batch\nCheck that you have proper access to the repository',
+    ],
+    [
+      `LFS: Authorization error: http://h.test/obj/${OID}\nCheck that you have proper access to the repository\n`,
+      'auth',
+      false,
+      `LFS: Authorization error: http://h.test/obj/${OID}\nCheck that you have proper access to the repository`,
+    ],
+    [
+      'batch response: Repository or object not found: http://h.test/r.git/info/lfs/objects/batch\nCheck that it exists and that you have proper access to it\n',
+      'lfs',
+      false,
+      'batch response: Repository or object not found: http://h.test/r.git/info/lfs/objects/batch\nCheck that it exists and that you have proper access to it',
+    ],
+    [
+      `${WARNING}batch response: Insufficient server storage: http://h.test/r.git/info/lfs/objects/batch\n`,
+      'lfs',
+      false,
+      'batch response: Insufficient server storage: http://h.test/r.git/info/lfs/objects/batch',
+    ],
+    // A 5xx (`Fatal error: `) and a 429 keep the lfs category and stay retryable.
+    [
+      `${WARNING}Fatal error: Server error: http://h.test/obj/${OID}\n`,
+      'lfs',
+      true,
+      `Fatal error: Server error: http://h.test/obj/${OID}`,
+    ],
+    [
+      "batch response: Fatal error: batch refused 500\n\nErrors logged to '/w/.git/lfs/logs/1.log'.\nUse `git lfs logs last` to view the log.\n",
+      'lfs',
+      true,
+      'batch response: Fatal error: batch refused 500',
+    ],
+    [
+      'batch response: LFS: Rate limit exceeded: http://h.test/r.git/info/lfs/objects/batch\n',
+      'lfs',
+      true,
+      'batch response: LFS: Rate limit exceeded: http://h.test/r.git/info/lfs/objects/batch',
+    ],
+  ] as const)('lfs push: %j', async (stderr, category, retryable, message) => {
+    const error = await errorOf(['lfs', 'push', 'origin', 'main'], stderr);
+    expect(error.category).toBe(category);
+    expect(error.isRetryable()).toBe(retryable);
+    expect(error.needsAuthentication()).toBe(category === 'auth');
+    expect(error.message).toBe(message);
   });
 });

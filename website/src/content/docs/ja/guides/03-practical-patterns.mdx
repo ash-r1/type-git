@@ -169,6 +169,7 @@ try {
 
 - `CONFLICT (` で始まる最初の行（競合したときの `stash pop`、マージで競合した `pull` など）
 - 未解決のパスがある `rebase({ continue: true })` では `You must edit all merge conflicts and then mark them as resolved using git add`
+- 一部の拒否を標準出力にだけ出す `git lfs` のコマンド（`lfsPush()`・`lfsInstall()` など。`At least one ref must be supplied without --all`、push に足りないオブジェクト）では、空でない行を20行まで。URL の認証情報と秘密の設定値は伏せます（`error.context.stdout` は Git が出したまま）
 - コミットするものがない `commit()` では（標準エラーが空のとき）、出力される状態の最後の行（`nothing to commit, working tree clean`、`nothing added to commit but untracked files present ...` など）
 
 それ以外は、シグナルでGitが止まったときは `Git was stopped by <signal>`、理由が何もないときは `Git exited with code <n>` だけになります。こうしたコマンドは残りの説明も標準出力に書くので、`error.context.stdout` も確かめてください。

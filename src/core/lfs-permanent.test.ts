@@ -44,6 +44,21 @@ describe('isRetryable() for Git LFS failures', () => {
     }
   });
 
+  it('is false for an object the server does not have', () => {
+    // git-lfs 3.8.1 `lfs pull` and `lfs fetch` against an LFS server that answers 404 for the
+    // object in its batch response; before this, the category was unknown.
+    for (const stderr of [
+      `[${OID}] Object does not exist: [404] Object does not exist\n` +
+        "Failed to fetch some objects from 'http://127.0.0.1:38537/r.git/info/lfs'\n",
+      `Fetching reference refs/heads/main\n[${OID}] Not Found: [404] Not Found\n` +
+        "error: failed to fetch some objects from 'http://127.0.0.1:38537/r.git/info/lfs'\n",
+    ]) {
+      const error = lfsError(stderr);
+      expect(error.category).toBe('lfs');
+      expect(error.isRetryable()).toBe(false);
+    }
+  });
+
   it('stays true for other LFS failures', () => {
     const error = lfsError(
       'batch response: Fatal error: internal error\n' +

@@ -130,16 +130,7 @@ describe('lfsPush', () => {
     await tg.lfsPush(repo, { ref: 'feature', stdin });
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
       expect.objectContaining({
-        argv: [
-          'git',
-          '-C',
-          '/repo',
-          'lfs',
-          'push',
-          '--all',
-          'origin',
-          stdin ? '--stdin' : 'feature',
-        ],
+        argv: ['git', '-C', '/repo', 'lfs', 'push', 'origin', stdin ? '--stdin' : 'feature'],
         stdin: stdin ? 'feature\n' : undefined,
       }),
       undefined,
@@ -165,14 +156,35 @@ describe('lfsPush', () => {
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
 
-  it('preserves the default all-refs push', async () => {
+  it.each([
+    [{}, ['origin']],
+    [{ ref: 'main' }, ['origin', 'main']],
+    [{ all: true }, ['--all', 'origin']],
+    [{ all: true, ref: 'main' }, ['--all', 'origin', 'main']],
+    [{ all: false, ref: 'main' }, ['origin', 'main']],
+  ] as const)('sends --all only when all is set: %j', async (opts, rest) => {
+    // Like `git lfs push <remote> <ref>`, a push without --all skips the objects that the
+    // remote's tracking refs already reach; without a ref git-lfs refuses it.
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
-    await tg.lfsPush(repo);
+    await tg.lfsPush(repo, opts);
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
       expect.objectContaining({
-        argv: ['git', '-C', '/repo', 'lfs', 'push', '--all', 'origin'],
+        argv: ['git', '-C', '/repo', 'lfs', 'push', ...rest],
         stdin: undefined,
+      }),
+      undefined,
+    );
+  });
+
+  it('lets objectId win over all, as git-lfs does', async () => {
+    const adapters = createMockAdapters();
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    const oid = 'a'.repeat(64);
+    await tg.lfsPush(repo, { all: true, objectId: oid });
+    expect(adapters.exec.spawn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        argv: ['git', '-C', '/repo', 'lfs', 'push', '--object-id', 'origin', oid],
       }),
       undefined,
     );

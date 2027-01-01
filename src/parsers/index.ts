@@ -1,5 +1,6 @@
 import {
   LFS_CONTENT_MISMATCH,
+  LFS_OBJECT_MISSING,
   LFS_SMUDGE_PREFIX,
   LFS_STORAGE_FULL,
 } from '../core/lfs-permanent.js';
@@ -1078,6 +1079,13 @@ function hasMissingRepositoryMessage(stderr: string): boolean {
 const OBJECT_ID = '[0-9a-f]{40}(?:[0-9a-f]{24})?';
 
 /** Go's wordings, in git-lfs's output, for a connection that failed or broke off. */
+/**
+ * The prefixes git-lfs puts before the error of a lock request: `Locking <path> failed: `
+ * (`Lock failed: ` in git-lfs 2), `unable to get lock ID: ` (`id` in git-lfs 2) and `Unable to
+ * unlock <id>: ` (commands/command_lock.go, command_unlock.go, locking/locks.go).
+ */
+const LFS_LOCK_PREFIX =
+  'Locking .+ failed: |Lock failed: |unable to get lock (?:ID|id): |Unable to unlock .+: ';
 const LFS_NETWORK_ERRORS: readonly string[] = [
   'dial tcp ',
   'connection refused',
@@ -1122,6 +1130,18 @@ const ERROR_PATTERNS: Array<{
   // plink in batch mode cannot ask for a password or a key's passphrase.
   { pattern: /^FATAL ERROR: Cannot answer interactive prompts in batch mode/m, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
+  // git-lfs: a 401 or 403 from the LFS server without a message of its own (lfshttp/errors.go
+  // defaultErrors, `Authorization error: <url>` before `Check that you have proper access to the
+  // repository`, after the lock commands' own prefix too: `Locking <path> failed: `,
+  // `Unable to unlock <id>: `), and a 401 or 403 for one object of a batch response, whose message
+  // is the server's (`[<oid>] <message>: [403] <message>`).
+  {
+    pattern: new RegExp(
+      `^(?:${LFS_SMUDGE_PREFIX}|${LFS_LOCK_PREFIX})?(?:(?:batch (?:request|response): )?(?:LFS: )?Authorization error: |\\[[0-9a-f]{64}\\] .*: \\[40[13]\\] )`,
+      'm',
+    ),
+    category: 'auth',
+  },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
   {
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
@@ -1231,11 +1251,13 @@ const ERROR_PATTERNS: Array<{
       /^(?:fetch-pack|send-pack|archive): unexpected disconnect while reading sideband packet$/m,
     category: 'network',
   },
-  // git-lfs: a server out of space and a downloaded object whose content does not match its ID
-  // (core/lfs-permanent.ts, where `isRetryable()` reads them too). Checked before git-lfs's
-  // network errors, which another object of the same transfer can print beside them.
+  // git-lfs: a server out of space, a downloaded object whose content does not match its ID and
+  // an object the server does not have (core/lfs-permanent.ts, where `isRetryable()` reads them
+  // too). Checked before git-lfs's network errors, which another object of the same transfer can
+  // print beside them.
   ...LFS_STORAGE_FULL.map((pattern) => ({ pattern, category: 'lfs' as const })),
   { pattern: LFS_CONTENT_MISMATCH, category: 'lfs' },
+  { pattern: LFS_OBJECT_MISSING, category: 'lfs' },
   // git-lfs reports a transfer that broke off, or a server it cannot reach, with Go's network
   // errors on its own lines: `LFS: Put "<url>": write tcp ...: connection reset by peer`,
   // `cannot write data to temporary file "<path>": LFS: unexpected EOF` (`tempfile` before
@@ -1245,11 +1267,12 @@ const ERROR_PATTERNS: Array<{
   {
     pattern: new RegExp(
       `^(?:${LFS_SMUDGE_PREFIX})?(?:LFS: |batch (?:request|response): |` +
-        `cannot write data to temp(?:orary )?file ).*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+        `cannot write data to temp(?:orary )?file |${LFS_LOCK_PREFIX}).*(?:${LFS_NETWORK_ERRORS.join('|')})`,
       'im',
     ),
     category: 'network',
   },
+  // git-lfs's lock and unlock commands put the same errors after their own prefix (LFS_LOCK_PREFIX).
   // ssh remotes print their own error, then "Could not read from remote repository" below.
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
 
@@ -1267,6 +1290,20 @@ const ERROR_PATTERNS: Array<{
 
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
+  // git-lfs's wording for a 5xx answer (`Fatal error: <reason>`, errors.NewFatalError, which
+  // `batch response: `, the lock prefix or nothing precedes) and a 429 (`Rate limit exceeded:
+  // <url>`). lock and unlock print the cause without `Fatal error: `, so the default messages of
+  // a 5xx, 429 or 509 answer without a message of its own (lfshttp/errors.go defaultError) are
+  // matched as well: `Server error: <url>`, `Server error <url> from HTTP 503`, ...
+  {
+    pattern: new RegExp(
+      `^(?:batch (?:request|response): |${LFS_LOCK_PREFIX})?(?:LFS: )?(?:Fatal error: |` +
+        'Rate limit exceeded: |Server error(?:: | \\S+ from HTTP 5\\d\\d)|Not Implemented: |' +
+        'Insufficient server storage: |Bandwidth limit exceeded: )',
+      'm',
+    ),
+    category: 'lfs',
+  },
   { pattern: /batch response:.*error/i, category: 'lfs' },
   { pattern: /smudge filter lfs failed/i, category: 'lfs' },
 
@@ -1320,6 +1357,17 @@ const ERROR_PATTERNS: Array<{
     category: 'corruption',
   },
 ];
+
+/**
+ * The bare error of the unlock request that `git lfs unlock <path>` prints after its lock search
+ * succeeded (commands/command_unlock.go): `Post "<url>/locks/<id>/unlock": dial tcp ...` (without
+ * the quotes from git-lfs built with Go 1.13 or earlier). It has
+ * no prefix of git-lfs's own, so the runner applies it only when the command is `lfs unlock`.
+ */
+export const LFS_UNLOCK_REQUEST_NETWORK: RegExp = new RegExp(
+  `^Post "?[^"\\s]*/locks/[^"\\s]*/unlock"?: .*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+  'im',
+);
 
 /**
  * Detect error category from stderr content (§13.3)

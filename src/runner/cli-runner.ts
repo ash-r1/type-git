@@ -28,6 +28,7 @@ import {
   rebaseUnresolved,
   unresolvedConflictReason,
 } from '../core/error-states.js';
+import { lfsLockFailure, lfsSubcommand } from '../core/lfs-lock-failure.js';
 import {
   listsSecretConfig,
   messageLines,
@@ -58,13 +59,23 @@ import {
 } from '../internal/credential-plan.js';
 import { checkedEnvInheritance, checkedNames } from '../internal/env-shape.js';
 import { decodeEscaped, plainText } from '../internal/path-bytes.js';
-import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
+import {
+  detectErrorCategory,
+  LFS_UNLOCK_REQUEST_NETWORK,
+  parseGitProgress,
+  parseLfsStderrProgress,
+} from '../parsers/index.js';
 
 /**
  * Regex patterns for error message extraction
  */
 const FATAL_ERROR_PATTERN = /fatal:\s*(.+)/i;
-const ERROR_PATTERN = /error:\s*(.+)/i;
+/**
+ * An `error:` line, also after another prefix (`remote: error: ...`), but not git-lfs's own
+ * `Fatal error: <reason>` or `Authorization error: <url>`, whose words before `error:` belong to
+ * the reason.
+ */
+const ERROR_PATTERN = /(?<![A-Za-z] )error:\s*(.+)/i;
 /** The closing line of a refused `git cherry-pick` or `git revert` (sequencer.c). */
 const SEQUENCER_SUMMARY = /^(?:cherry-pick|revert) failed$/;
 /**
@@ -112,6 +123,26 @@ const MESSAGE_CONTINUATION_END =
  */
 const NOTHING_TO_COMMIT =
   /^(?:nothing to commit\b|nothing added to commit\b|no changes added to commit\b)/;
+/**
+ * The closing line git-lfs prints after a transfer failed (`error: failed to fetch some objects
+ * from '<url>'` from `lfs fetch`, `Failed to fetch some objects from '<url>'` from `lfs pull`,
+ * `failed to push some objects to '<url>'`). The reasons, one per object or one for the batch,
+ * are the lines it printed before it.
+ */
+const LFS_TRANSFER_SUMMARY =
+  /^(?:error: )?failed to (?:fetch some objects from|push some objects to) '/i;
+/**
+ * git-lfs lines that say nothing about why it failed: the ref it scans, where it logged a panic,
+ * and the warnings (with the command they suggest) that the server has no locking API or that it
+ * has one which is not turned on.
+ */
+const LFS_NOT_A_REASON =
+  /^(?:Fetching reference |Errors logged to |Use `git lfs logs last`|Remote ".*" does not support the Git LFS locking API\. |Locking support detected on remote ".*"\. |\s+\$ git config )/;
+
+/** A credential header line (`Authorization: Basic ...`), up to its value. */
+const SECRET_HEADER_LINE = /^(\s*(?:(?:proxy-)?authorization|cookie):\s*).+$/i;
+const REDACTED_VALUE = '***';
+
 /** A message line that Git ends with a list (`:`) or wraps (no closing punctuation). */
 const MESSAGE_CONTINUES = /(?::|[^.!?)'"`\]])$/;
 
@@ -1765,13 +1796,25 @@ export class CliRunner {
       const message = this.extractErrorMessage(result, argv);
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
-      const fromStderr = detectErrorCategory(result.stderr);
+      const detected = detectErrorCategory(result.stderr);
+      const fromStderr =
+        detected === 'unknown' &&
+        lfsSubcommand(argv) === 'unlock' &&
+        LFS_UNLOCK_REQUEST_NETWORK.test(result.stderr)
+          ? 'network'
+          : detected;
+      // A lock server's refusal of `git lfs lock` or `unlock` is worded by the server, so only the
+      // command tells it apart (see GitError.lfsLockFailure).
+      const lockFailure =
+        fromStderr === 'unknown' ? lfsLockFailure(argv, result.stderr) : undefined;
       const category =
         fromStderr === 'unknown' &&
         // `rebase --continue` with unmerged paths prints its refusal on stdout.
         (STDOUT_CONFLICT.test(result.stdout) || rebaseUnresolved(result.stdout))
           ? 'conflict'
-          : fromStderr;
+          : lockFailure === 'lock-refused' || lockFailure === 'unlock-refused'
+            ? 'permission'
+            : fromStderr;
 
       return new GitError(
         kind,
@@ -1876,6 +1919,20 @@ export class CliRunner {
           : message;
       }
     }
+    const lfsSummary = fatalMessage
+      ? -1
+      : ownLines.findIndex((line) => LFS_TRANSFER_SUMMARY.test(line));
+    if (lfsSummary !== -1) {
+      // git-lfs closes a failed transfer with that line after the reasons (`[<oid>] Object does
+      // not exist: [404] ...`, `batch response: ...`, `LFS: Get ...: EOF`), which come first.
+      // An `error:` inside a reason (`batch response: Fatal error: ...`) is not the message.
+      const reasons = ownLines
+        .slice(0, lfsSummary)
+        .filter((line) => line.trim() !== '' && !LFS_NOT_A_REASON.test(line))
+        .map((line) => line.trimEnd());
+      const summary = (ownLines[lfsSummary] as string).trim().replace(/^error: /i, '');
+      return [...limitedList(reasons), summary].join('\n');
+    }
     if (fatalMessage) {
       // `fatal: Exiting because of an unresolved conflict.` follows the line naming the step.
       return (
@@ -1892,15 +1949,33 @@ export class CliRunner {
     }
 
     // Return the first line, or a generic message. The ref lines a fetch prints first (`git pull`
-    // fetches before it says why it cannot merge) are skipped.
+    // fetches before it says why it cannot merge) are skipped, and so is git-lfs's warning that
+    // the server has no locking API, which `lfs push` prints before the reason it failed.
     const lines = stderr.split('\n').filter((line) => line.trim() !== '');
-    const firstLine = lines.find((line) => !FETCH_REPORT_LINE.test(line));
+    const firstLine = lines.find(
+      (line) => !(FETCH_REPORT_LINE.test(line) || LFS_NOT_A_REASON.test(line)),
+    );
     if (firstLine) {
       return continuedMessage(
         ownLines,
         (line) => line.trim() === firstLine.trim(),
         firstLine.trim(),
       );
+    }
+    // git-lfs prints some refusals on stdout and nothing on stderr (`At least one ref must be
+    // supplied without --all`, the objects a push is missing, `git lfs install`'s conflict with an
+    // existing filter, `Not in a Git repository.`): commands/command_push.go, uploader.go,
+    // command_install.go and commands.go, which `Print` them before `ExitWithCode`.
+    if (runsCommand(argv, 'lfs')) {
+      // Hidden by the rules for standard output (a secret config value too), before the message's
+      // own redaction, which knows only the rules for standard error.
+      const printed = redactStdout(result.stdout)
+        .split(/\r?\n/)
+        .map((line) => line.trimEnd().replace(SECRET_HEADER_LINE, `$1${REDACTED_VALUE}`))
+        .filter((line) => line.trim() !== '' && !LFS_NOT_A_REASON.test(line));
+      if (printed.length > 0) {
+        return limitedList(printed).join('\n');
+      }
     }
     // `stash pop`/`stash apply`, and a `pull` that merged into a conflict, report the conflict
     // only on stdout (the pull after the ref lines of its fetch), and so does `rebase --continue`

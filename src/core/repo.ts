@@ -3613,7 +3613,19 @@ export type LfsPullOpts = CheckedOptions<
 export type LfsPushOpts = CheckedOptions<
   {
     remote?: string;
+    /**
+     * The ref whose objects are pushed. Without `all`, git-lfs skips the objects that a
+     * remote-tracking ref of the remote already reaches, as `git lfs push <remote> <ref>` does.
+     * Without `ref`, `all` and `objectId`, git-lfs 3 refuses the call (`At least one ref must be
+     * supplied without --all`), and git-lfs 2 pushes nothing and succeeds.
+     */
     ref?: string;
+    /**
+     * Push every object reachable from `ref`, or from all local branches and tags when `ref` is
+     * omitted, whether or not the remote is known to have it (`--all`). Ignored by git-lfs with
+     * `objectId`.
+     */
+    all?: boolean;
 
     // New options
     /** Dry run - show what would be pushed without actually pushing */
@@ -3783,8 +3795,16 @@ export type LfsFileEntry = {
   oid: string;
   /** File size in bytes */
   size?: number;
-  /** Checkout status */
+  /**
+   * Whether the working tree holds the file's content (`*` in `git lfs ls-files`) rather than
+   * its pointer or something else (`-`)
+   */
   status: 'checked-out' | 'not-checked-out';
+  /**
+   * Whether the object's content is in the local LFS object store, whatever the working tree
+   * holds: `true` after `lfsFetch` even before `lfsCheckout` (`downloaded` in `--json`)
+   */
+  downloaded: boolean;
 };
 
 /**
