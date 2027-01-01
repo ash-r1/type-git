@@ -221,7 +221,13 @@ export function redactText(text: string): string {
         if (header !== null) {
           return `${header[0]}${REDACTED}${end}`;
         }
+        if (FOLDED_HEADER.test(body)) {
+          return `${REDACTED}${end}`;
+        }
         requestHeaders = false;
+      }
+      if (LOCATION_QUERY.test(body)) {
+        return redactLine(`${body.replace(LOCATION_QUERY, '$1?***')}${end}`);
       }
       if (CURL_REQUEST_LINE.test(body)) {
         requestHeaders = true;
@@ -509,23 +515,34 @@ const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
 const GIT_PROGRAM = /(?:^|[\\/])git(?:\.exe)?$/i;
 
 /** The request line that libcurl's verbose output prints before the request headers. */
-const CURL_REQUEST_LINE = /^\s*> [A-Z]+ \S+ HTTP\/[\d.]+\r?$/;
+const CURL_REQUEST_LINE = /^\s*> [A-Z]+ \S+ HTTP\/[\d.]+\s*$/;
 
 /** The query of a request line's target that is a path (`> GET /r?token=... HTTP/1.1`). */
 const REQUEST_TARGET_QUERY = /^(\s*> [A-Z]+ \/[^\s?]*)\?\S*( HTTP\/)/;
 
 /** A header line, up to its value (`Authorization: `), as libcurl prints it after the request line. */
-const BARE_HEADER = /^[\w-]+:\s*/;
+const BARE_HEADER = /^[!#$%&'*+.^`|~\w-]+:\s*/;
+
+/** A header value that libcurl prints folded onto the next line, after white space. */
+const FOLDED_HEADER = /^[ \t]+\S/;
+
+/**
+ * A redirect's target whose query can carry a token: `< Location: ` (GIT_CURL_VERBOSE) or
+ * `<= Recv header: Location: ` (GIT_TRACE_CURL), up to the query of a relative URL; an absolute one
+ * goes through the URL rules.
+ */
+const LOCATION_QUERY = /^(\s*(?:<|(?:.*\s)?<= Recv header:) location:\s*[^\s?]*)\?\S*/i;
 
 /**
  * A header that curl tracing prints with its value: `Send header: <name>: ` under GIT_TRACE_CURL,
  * a request header line (`> <name>: `) that curl prints under GIT_CURL_VERBOSE, or the
  * `[HTTP/2] [<stream>] [<name>: ` info line of an HTTP/2 or HTTP/3 request; and a cookie the
  * server sets (`Recv header: Set-Cookie:`, `< Set-Cookie:`, `== Info: Added cookie `, and
- * `* Added cookie ` from libcurl's own verbose output).
+ * `* Added cookie ` from libcurl's own verbose output, which also starts the HTTP/2 info line with
+ * `* ` in place of `== Info: `; a pseudo-header such as `:path` counts too).
  */
 const CURL_HEADER =
-  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|^\s*\* (?:Added|Replaced) cookie |== Info: (?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[[\w-]+:|(?:Added|Replaced) cookie )/i;
+  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|^\s*\*\s+(?:Added|Replaced) cookie |^\s*< (?:WWW|Proxy)-Authenticate:\s*(?:NTLM|Negotiate) |(?:== Info: |^\s*\* )(?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[:?[\w-]+:|(?:Added|Replaced) cookie )/i;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted

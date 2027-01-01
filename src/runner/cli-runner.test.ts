@@ -2375,6 +2375,16 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(error.message).toContain('warning: conflicting configuration');
   });
 
+  it('leaves out the locking warning and hides a credential header in a reason from stdout', async () => {
+    const error = await stdoutErrorOf(
+      ['lfs', 'locks'],
+      'Remote "origin" does not support the Git LFS locking API. Consider disabling it with:\n' +
+        '  $ git config lfs.https://h.test/r.git/info/lfs.locksverify false\n' +
+        'request failed\n  Authorization: Basic tg-secret\n',
+    );
+    expect(error.message).toBe('request failed\n  Authorization: ***');
+  });
+
   it('does not take stdout as the message of a command other than git lfs', async () => {
     const error = await stdoutErrorOf(['add', 'lfs'], 'some output\n');
     expect(error.message).toBe('Git exited with code 1');

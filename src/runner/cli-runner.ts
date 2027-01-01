@@ -134,6 +134,10 @@ const LFS_TRANSFER_SUMMARY =
 const LFS_NOT_A_REASON =
   /^(?:Fetching reference |Errors logged to |Use `git lfs logs last`|Remote ".*" does not support the Git LFS locking API\. |Locking support detected on remote ".*"\. |\s+\$ git config )/;
 
+/** A credential header line (`Authorization: Basic ...`), up to its value. */
+const SECRET_HEADER_LINE = /^(\s*(?:(?:proxy-)?authorization|cookie):\s*).+$/i;
+const REDACTED_VALUE = '***';
+
 /** A message line that Git ends with a list (`:`) or wraps (no closing punctuation). */
 const MESSAGE_CONTINUES = /(?::|[^.!?)'"`\]])$/;
 
@@ -1956,8 +1960,8 @@ export class CliRunner {
       // own redaction, which knows only the rules for standard error.
       const printed = redactStdout(result.stdout)
         .split(/\r?\n/)
-        .map((line) => line.trimEnd())
-        .filter((line) => line.trim() !== '');
+        .map((line) => line.trimEnd().replace(SECRET_HEADER_LINE, `$1${REDACTED_VALUE}`))
+        .filter((line) => line.trim() !== '' && !LFS_NOT_A_REASON.test(line));
       if (printed.length > 0) {
         return limitedList(printed).join('\n');
       }

@@ -875,6 +875,47 @@ describe('libcurl verbose request headers (older Git under GIT_CURL_VERBOSE)', (
     );
   });
 
+  it('hides the headers of an HTTP/2 info line that libcurl itself prints', () => {
+    expect(redactText('* [HTTP/2] [1] [authorization: Bearer tok]\n')).toBe(
+      '* [HTTP/2] [1] [authorization:***\n',
+    );
+    expect(redactText('* [HTTP/2] [1] [:path: /r?access_token=tok]\n')).toBe(
+      '* [HTTP/2] [1] [:path:***\n',
+    );
+    expect(redactText('* h2h3 [cookie: sid=tok]\n')).toBe('* h2h3 [cookie:***\n');
+    expect(redactText('* [HTTP/2] [1] OPENED stream for https://h.test/r\n')).toBe(
+      '* [HTTP/2] [1] OPENED stream for https://h.test/r\n',
+    );
+  });
+
+  it('hides the query of a relative redirect target', () => {
+    expect(redactText('< Location: /r2/info/refs?service=x&access_token=tok\r\n')).toBe(
+      '< Location: /r2/info/refs?***\r\n',
+    );
+    expect(redactText('< location: /r2?t=tok\n')).toBe('< location: /r2?***\n');
+    expect(redactText('12:00:00.000000 http.c:703 <= Recv header: Location: /r2?t=tok\n')).toBe(
+      '12:00:00.000000 http.c:703 <= Recv header: Location: /r2?***\n',
+    );
+    expect(redactText('< Location: /r2/info/refs\n')).toBe('< Location: /r2/info/refs\n');
+  });
+
+  it('hides an NTLM challenge, a cookie after two spaces, and headers after a padded request line', () => {
+    expect(redactText('< WWW-Authenticate: NTLM tok\r\n')).toBe('< WWW-Authenticate: NTLM ***\r\n');
+    expect(redactText('< WWW-Authenticate: Basic realm="x"\r\n')).toBe(
+      '< WWW-Authenticate: Basic realm="x"\r\n',
+    );
+    expect(redactText('*  Added cookie a="tok"\n')).toBe('*  Added cookie ***\n');
+    expect(redactText('> GET /r HTTP/1.1 \r\nAuthorization: Bearer tok\r\n\r\n')).toBe(
+      '> GET /r HTTP/1.1 \r\nAuthorization: ***\r\n\r\n',
+    );
+  });
+
+  it('hides a header name with other token characters, and a folded value', () => {
+    expect(
+      redactText('> GET /r HTTP/1.1\nX.Token: tok\nAuthorization: Bearer\n tok\n\nfatal: x\n'),
+    ).toBe('> GET /r HTTP/1.1\nX.Token: ***\nAuthorization: ***\n***\n\nfatal: x\n');
+  });
+
   it('leaves a header-like line alone outside a request', () => {
     expect(redactText('Note: see the docs\n')).toBe('Note: see the docs\n');
   });
