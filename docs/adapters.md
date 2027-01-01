@@ -507,10 +507,12 @@ same repository succeeded (`git fsck` reported no errors afterwards).
   `.git/lfs/incomplete/`. A later pull that succeeds does not remove them, nor does
   `git lfs prune`, and type-git leaves them too. They can be deleted when no git-lfs process is
   running in the repository.
-- Large LFS objects, checked on Linux only (git-lfs 3.8.1, a 4.6 GiB object, a local LFS server,
-  each of the three adapters): `lfsPush` and `lfsPull` complete, `onLfsProgress` reports byte
-  counts past 4 GiB, and an abort part way rejects with kind `Aborted` and
-  leaves no git-lfs process. An aborted download is not resumed: git-lfs leaves its part in
+- Large LFS objects, checked by hand on Linux (git-lfs 3.8.1, a 4.6 GiB object, a local LFS
+  server, each of the three adapters): `lfsPush` and `lfsPull` complete, `onLfsProgress` reports
+  byte counts past 4 GiB, and an abort part way rejects with kind `Aborted` and
+  leaves no git-lfs process. The push, pull and abort part of this (with Node.js) can be run on
+  the hosted Linux, macOS and Windows runners with the manually started `LFS large transfer`
+  workflow (`.github/workflows/lfs-large.yml`, `scripts/lfs-large-check.mjs`). An aborted download is not resumed: git-lfs leaves its part in
   `.git/lfs/incomplete/` under a name the next `lfsPull` does not look for, and that call
   starts the object again from its first byte. (When the server breaks a download off, git-lfs
   keeps the part as `<oid>.part` and asks for the rest with a `Range` header next time, if the

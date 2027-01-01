@@ -1,0 +1,54 @@
+name: LFS large transfer
+
+# Started by hand only (Actions > LFS large transfer > Run workflow); pull requests, pushes and
+# schedules never run it. It pushes and pulls one Git LFS object larger than 4 GiB through the
+# built type-git on the standard hosted runners, against a local LFS server, and checks that an
+# abort part way stops git-lfs and Git's other descendants and that the complete transfer arrives
+# intact (scripts/lfs-large-check.mjs). Each job writes about five times the object size to the
+# runner's temporary directory and takes about 10 to 15 minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      size_mb:
+        description: Size of the LFS object in MiB (4200 is just past 4 GiB)
+        required: true
+        default: '4200'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lfs-large-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: LFS large transfer (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Configure Git line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Show Git and Git LFS
+        run: |
+          git --version
+          git lfs version
+      - name: Push and pull a large LFS object
+        run: node scripts/lfs-large-check.mjs
+        env:
+          SIZE_MB: ${{ inputs.size_mb }}
+          WORK_DIR: ${{ runner.temp }}/lfs-large
