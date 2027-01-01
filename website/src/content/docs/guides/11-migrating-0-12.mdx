@@ -341,3 +341,11 @@ A later 0.12 release removes the extra Git processes of these functions:
   `maxCount` and `skip` of `log`, `context`, `renameLimit` and `abbrev` of `diff`, and more)
   accept only integers from -2147483648 to 2147483647, the range of a C `int`, instead of any safe
   integer.
+
+## `lfsPrune()` returns what Git LFS counted
+
+`lfsPrune()` returns `{ localObjects, retained, pruned }` (with `dryRun`, `pruned` and
+`prunedSize` are what would go; with `verifyRemote`, `verifiedWithRemote` and `notOnRemote` are
+added) instead of `void`. A count Git LFS does not print is `undefined`, as `pruned` is with
+`dryRun` and `verbose`. Only code that names the old `void` type needs a change. `verifyRemote`
+with the new `noVerifyRemote` is refused, as Git LFS refuses it.

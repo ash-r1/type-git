@@ -218,3 +218,7 @@ const locks = await lfs.lfsLocks(repo).catch((error: unknown) => {
 - `clone`・`fetch`・`submoduleUpdate`・`cherryPick`・`revert` は、数の読み方を知るために手元の Git を調べなくなりました。どれかの Git のビルドが拒否する値や違う意味に読む値は、手元の Git が受け付けるものでも `GitArgumentError` で拒否します。1〜2147483647 の外の `depth`・`mainline`、32ビットの `long` に収まらない 4 GiB 以上のフィルターのサイズ（`blob:limit=4g`、`tree:4294967296`）、`blob:limit=-0` のような負のサイズが該当します。そのような値は、`raw()` か、ビルドを調べる `type-git/strict` で渡してください。
 - `fetch({ filter })` は、`clone`・`submoduleUpdate` と同じく Git のフィルターの文法で検査するようになりました。文法に合わないフィルターは、Git を起動する前に `GitArgumentError` で拒否します。以前はどんな文字列もそのまま渡していました。
 - ほかの数値オプション（`fetch`・`pull` の `deepen`・`depth`・`jobs`、`log` の `maxCount`・`skip`、`diff` の `context`・`renameLimit`・`abbrev` など）も、安全な整数なら何でも通すのをやめ、C の `int` の範囲（-2147483648〜2147483647）だけを受け付けます。
+
+## `lfsPrune()` は Git LFS が数えた件数を返す
+
+`lfsPrune()` は `void` ではなく `{ localObjects, retained, pruned }` を返します（`dryRun` では `pruned` と `prunedSize` が消える予定の分、`verifyRemote` では `verifiedWithRemote` と `notOnRemote` が加わります）。Git LFS が出さない件数は `undefined` です（`dryRun` と `verbose` を一緒に付けたときの `pruned` など）。書き換えが要るのは、古い `void` の型を書いたコードだけです。新しい `noVerifyRemote` を `verifyRemote` と一緒に渡すと、Git LFS と同じく拒否します。
