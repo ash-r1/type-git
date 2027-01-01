@@ -59,6 +59,13 @@ describe('lfsLocksFailure', () => {
         `${ok}1"}],"next_cur\n${T}HTTP: sor":"2"}\n${T}HTTP: GET http://h/locks\n${T}HTTP: 503`,
       ),
     ).toEqual({ reason: 'the lock server answered HTTP 503', category: 'lfs' });
+    // a body cut inside the cursor is not whole: what follows is still body
+    expect(
+      failureOf(
+        `${T}HTTP: GET http://h/locks\n${T}HTTP: 200\n${T}HTTP: {"locks":[],"next_cursor":"x\n` +
+          `${T}HTTP: GET http://h/locks\n${T}HTTP: 503\n${T}HTTP: "}`,
+      ),
+    ).toBe(undefined);
     // the last page names no next one
     expect(
       failureOf(`${ok}1"}],"next_cursor":""}\n${T}HTTP: GET http://h/locks\n${T}HTTP: 503`),

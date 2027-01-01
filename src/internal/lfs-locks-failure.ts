@@ -19,13 +19,12 @@ const TRACE_LINE = /^\d{2}:\d{2}:\d{2}\.\d+ +(?:trace |[\w./-]+\.c:\d+ +trace: )
  * while a request waits for its answer (a `403` chunk after it does not), and once the first
  * request is answered, a line counts as a new request only when git-lfs would send one: the same
  * method and URL (the locks endpoint) after a 401 or 407 (the retry with credentials) or after a
- * body that names a next page (`"next_cursor":"<cursor>"`, which a JSON string value cannot hold
- * unescaped). A chunk such as `GET https://h/x` or a repeat of the request line in the middle of
- * a listing is body.
+ * whole JSON body that names a next page (`next_cursor`). A chunk such as `GET https://h/x`, or a
+ * repeat of the request line before the body is whole, is body. A body that git-lfs traced over
+ * several lines (pretty-printed JSON) does not read as whole, so a next page after it is not seen.
  */
 const HTTP_REQUEST = /trace git-lfs: HTTP: ([A-Z]+ https?:\/\/\S+)\s*$/;
 const HTTP_CHUNK = /trace git-lfs: HTTP: (.*)$/;
-const NEXT_PAGE = /"next_cursor"\s*:\s*"[^"]/;
 const HTTP_STATUS = /trace git-lfs: HTTP: (\d{3})\s*$/;
 /** A line only a failure prints, such as a credential helper that could not ask for a name. */
 const FAILURE_LINE = /^(?:fatal|error): /m;
@@ -69,7 +68,7 @@ export function lfsLocksFailure(
   for (const line of trace) {
     const asked = HTTP_REQUEST.exec(line)?.[1];
     const again =
-      answered && asked === request && (status === 401 || status === 407 || NEXT_PAGE.test(body));
+      answered && asked === request && (status === 401 || status === 407 || namesNextPage(body));
     if (asked !== undefined && (request === undefined || again)) {
       request = asked;
       requested = true;
@@ -102,6 +101,20 @@ export function lfsLocksFailure(
     return { reason: rest.trim(), category: detectErrorCategory(rest) };
   }
   return undefined;
+}
+
+/** Whether a traced answer body is a whole JSON object with a `next_cursor` to ask for. */
+function namesNextPage(body: string): boolean {
+  try {
+    const parsed: unknown = JSON.parse(body);
+    const cursor =
+      typeof parsed === 'object' && parsed !== null
+        ? (parsed as Record<string, unknown>)['next_cursor']
+        : undefined;
+    return typeof cursor === 'string' && cursor !== '';
+  } catch {
+    return false;
+  }
 }
 
 /** The category of a lock server's answer: as git-lfs's own messages for it are classified. */
