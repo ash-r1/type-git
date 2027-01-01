@@ -39,11 +39,15 @@ describe('lfsLocksFailure', () => {
       undefined,
     );
     expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET https://h/x`)).toBe(undefined);
-    // the next page: the same request again, which a status must answer
-    expect(failureOf(`${ok}1"}],"next_cursor":"2"}\n${T}HTTP: GET http://h/locks`)).toEqual({
-      reason: 'the lock server did not answer',
-      category: 'network',
-    });
+    // a chunk that repeats the request line, with no status after it: the 200 decides
+    expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET http://h/locks\n${T}HTTP: "}]}`)).toBe(
+      undefined,
+    );
+    expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET http://h/locks`)).toBe(undefined);
+    // the next page, answered
+    expect(
+      failureOf(`${ok}1"}],"next_cursor":"2"}\n${T}HTTP: GET http://h/locks\n${T}HTTP: 503`),
+    ).toEqual({ reason: 'the lock server answered HTTP 503', category: 'lfs' });
     // a status after the body of a 401 and a new request still counts
     expect(
       failureOf(

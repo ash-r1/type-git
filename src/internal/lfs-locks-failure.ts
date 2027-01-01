@@ -19,7 +19,8 @@ const TRACE_LINE = /^\d{2}:\d{2}:\d{2}\.\d+ +(?:trace |[\w./-]+\.c:\d+ +trace: )
  * only while a request waits for its answer (a `403` chunk after it does not), and once the first
  * request is answered, only a request for the same method and URL counts as a new one: git-lfs
  * asks the locks endpoint again for the next page or after a 401, and a chunk such as
- * `GET https://h/x` is not that request.
+ * `GET https://h/x` is not that request. A chunk that repeats the request line exactly cannot be
+ * told from that request, so a repeated request that gets no status leaves the earlier answer.
  */
 const HTTP_REQUEST = /trace git-lfs: HTTP: ([A-Z]+ https?:\/\/\S+)\s*$/;
 const HTTP_STATUS = /trace git-lfs: HTTP: (\d{3})\s*$/;
@@ -45,10 +46,10 @@ export type LfsLocksFailure = {
 
 /**
  * The failure the trace and the other standard error lines (`rest`) of a `git lfs locks --json`
- * that exited 0 show: the last request to the lock server got no answer (a broken connection) or
- * an answer of 400 or more, or, when no request shows, git-lfs printed a `fatal:` or `error:` line
+ * that exited 0 show: no request to the lock server got an answer (a broken connection), or the
+ * last answer was 400 or more, or, when no request shows, git-lfs printed a `fatal:` or `error:` line
  * (as when it could not get credentials before asking). `undefined` otherwise: after an answer
- * below 400 to the last request (a `fatal:` of a credential helper that another helper followed
+ * below 400 (a `fatal:` of a credential helper that another helper followed
  * did not stop the listing), and when nothing shows (a remote without an HTTP lock server, where
  * the trace tells nothing). A TLS failure shows as a request without an answer (`network`).
  */
@@ -74,7 +75,10 @@ export function lfsLocksFailure(
       status = Number(match[1]);
     }
   }
-  if (requested && !answered) {
+  // No answer at all: a broken connection. A request after an answer that no status follows is
+  // either a body chunk that repeats the request line or a later page whose connection broke;
+  // the answer before it decides.
+  if (requested && status === 0) {
     return { reason: 'the lock server did not answer', category: 'network' };
   }
   if (requested && status >= 400) {
