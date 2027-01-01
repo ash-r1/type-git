@@ -12,7 +12,13 @@ import { detectErrorCategory } from '../parsers/index.js';
 
 /** A line of Git's or git-lfs's trace (`GIT_TRACE=1`): a time, then `trace` or `<file>.c:<n>`. */
 const TRACE_LINE = /^\d{2}:\d{2}:\d{2}\.\d+ +(?:trace |[\w./-]+\.c:\d+ +trace: )/;
-const HTTP_REQUEST = /trace git-lfs: HTTP: [A-Z]+ \S/;
+/**
+ * git-lfs traces a request as `HTTP: <METHOD> <url without the query>` and the status of its
+ * answer as `HTTP: <status>`; it also traces each chunk of a JSON or text answer's body as
+ * `HTTP: <chunk>` (lfshttp/verbose.go), so a request needs an http(s) URL, and a status counts
+ * only while a request waits for its answer (a body chunk such as `403` after it does not).
+ */
+const HTTP_REQUEST = /trace git-lfs: HTTP: [A-Z]+ https?:\/\//;
 const HTTP_STATUS = /trace git-lfs: HTTP: (\d{3})\s*$/;
 /** A line only a failure prints, such as a credential helper that could not ask for a name. */
 const FAILURE_LINE = /^(?:fatal|error): /m;
@@ -57,7 +63,7 @@ export function lfsLocksFailure(
       continue;
     }
     const match = HTTP_STATUS.exec(line);
-    if (match && requested) {
+    if (match && requested && !answered) {
       answered = true;
       status = Number(match[1]);
     }

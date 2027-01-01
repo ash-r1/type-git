@@ -260,5 +260,5 @@ const locks = await lfs.lfsLocks(repo).catch((error: unknown) => {
 - A push whose lock verification (`lfs.locksverify`) the server refused with 401 or 403
   (`error: Authentication error: ...`, `ERROR:` in git-lfs 2) is now category `auth`.
 - A 5xx or 429 answer for one object of an LFS transfer (`[<oid>] ...: [503] ...`) is now
-  category `lfs` and retryable, no longer `unknown`.
-- A 407 answer of the lock server (proxy authentication) is `auth`.
+  category `lfs` and retryable, no longer `unknown`. A 507 (insufficient storage) was already
+  `lfs` and stays not retryable.

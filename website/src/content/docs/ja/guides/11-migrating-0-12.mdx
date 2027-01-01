@@ -185,5 +185,4 @@ const locks = await lfs.lfsLocks(repo).catch((error: unknown) => {
 
 - `git lfs lock`・`git lfs unlock`（パス指定・ID 指定とも）のあとの git-lfs の既定の 404 のメッセージ（`Repository or object not found: ...`）は、category が `lfs` で再試行できないものになり、`error.lfsLockFailure()` は `undefined` を返します。以前は `permission`（`lfsLockFailure()` は `'lock-refused'` か `'unlock-refused'`）か `unknown` でした。ロック API のないサーバーはこう答えます。
 - push 前のロックの検証（`lfs.locksverify`）をサーバーが 401 か 403 で拒んだとき（`error: Authentication error: ...`、git-lfs 2 では `ERROR:`）は、category が `auth` になりました。
-- LFS の転送でオブジェクト1つに 5xx か 429 が返ったとき（`[<oid>] ...: [503] ...`）は、`unknown` ではなく category が `lfs` で再試行できるものになりました。
-- ロックサーバーの 407（プロキシの認証）は `auth` です。
+- LFS の転送でオブジェクト1つに 5xx か 429 が返ったとき（`[<oid>] ...: [503] ...`）は、`unknown` ではなく category が `lfs` で再試行できるものになりました。507（容量不足）は以前から `lfs` で、再試行できないままです。
