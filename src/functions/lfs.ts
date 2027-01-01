@@ -106,6 +106,15 @@ function lfsEmptyPattern(pattern: string): boolean {
 }
 
 /**
+ * Why a pattern that {@link lfsEmptyPattern} refuses names no path: blank, or separators only.
+ */
+function lfsEmptyPatternReason(pattern: string): string {
+  return pattern === ''
+    ? 'is empty'
+    : 'is made only of "/" and "\\", which Git LFS 3 matches with no file and Git LFS 2 with every file';
+}
+
+/**
  * The comma-separated value of one Git LFS `--include` / `--exclude` filter.
  *
  * Git LFS reads a blank filter as "no filter" (for pull and fetch it also overrides
@@ -135,9 +144,10 @@ function lfsFilter(
         `${method}: ${name} must not be empty; Git LFS reads an empty filter as no filter. Leave it out instead.`,
       );
     }
-    if (value.split(',').some((pattern) => lfsEmptyPattern(lfsTrim(pattern)))) {
+    const empty = value.split(',').map(lfsTrim).find(lfsEmptyPattern);
+    if (empty !== undefined) {
       throw new GitArgumentError(
-        `${method}: ${name} must not hold an empty pattern between commas (got ${JSON.stringify(value)})`,
+        `${method}: ${name} must name a path in each comma-separated pattern; a pattern ${lfsEmptyPatternReason(empty)} (got ${JSON.stringify(value)})`,
       );
     }
     return value;
@@ -156,7 +166,7 @@ function lfsFilter(
   for (const pattern of patterns) {
     if (lfsEmptyPattern(lfsTrim(pattern))) {
       throw new GitArgumentError(
-        `${method}: an ${name} pattern must not be empty (got ${JSON.stringify(pattern)})`,
+        `${method}: an ${name} pattern must name a path; this one ${lfsEmptyPatternReason(lfsTrim(pattern))} (got ${JSON.stringify(pattern)})`,
       );
     }
     if (lfsTrim(pattern) !== pattern) {

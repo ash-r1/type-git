@@ -1088,7 +1088,7 @@ describe('lfs migrate values', () => {
     );
     // Git LFS reads ',' as two empty patterns, which match nothing: refused as well.
     await expect(tg.lfsMigrateExport(repo, { include: ',' })).rejects.toThrow(
-      'lfsMigrateExport: include must not hold an empty pattern between commas',
+      'lfsMigrateExport: include must name a path in each comma-separated pattern',
     );
     expect(argvOf(adapters)).toEqual([]);
   });

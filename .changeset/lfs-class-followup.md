@@ -10,3 +10,5 @@ Behavior change, error categories of git-lfs failures:
 - A 5xx or 429 answer for one object of a batch (`[<oid>] ...: [503] ...`) is `lfs` and retryable, no longer `unknown`.
 
 `GitError.lfsLockFailure()` now documents two failures git-lfs prints like a refusal: a 5xx or 429 answer that carries the server's own message, and git-lfs 2's `Lock failed: Error` for a 429 with `Retry-After`.
+
+The `GitArgumentError` for an LFS `include` / `exclude` pattern made only of `/` and `\` (such as `//`) now says that it names no path and why (Git LFS 3 matches no file with it, Git LFS 2 every file), no longer that the pattern "must not be empty".

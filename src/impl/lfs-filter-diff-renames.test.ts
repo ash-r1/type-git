@@ -97,18 +97,34 @@ describe('Git LFS include and exclude filters', () => {
     ['an empty list', [], /must name at least one pattern; .*Leave it out instead\./],
     ['an empty string', '', /must not be empty; .*Leave it out instead\./],
     ['a blank string', '  ', /must not be empty; .*Leave it out instead\./],
-    ['an empty pattern', ['*.bin', ''], /pattern must not be empty/],
-    ['a blank pattern', ['*.bin', ' '], /pattern must not be empty/],
+    ['an empty pattern', ['*.bin', ''], /pattern must name a path; this one is empty/],
+    ['a blank pattern', ['*.bin', ' '], /pattern must name a path; this one is empty/],
     ['a pattern with a comma', ['a,b.bin'], /must not contain a comma, .* \(got "a,b\.bin"\)/],
     ['a pattern with outer whitespace', [' a.bin'], /must not start or end with whitespace/],
-    ['a string with an empty pattern', '*.bin,', /must not hold an empty pattern between commas/],
-    ['a string of commas', ',', /must not hold an empty pattern between commas/],
-    ['a pattern of a separator alone', ['*.bin', '/'], /pattern must not be empty \(got "\/"\)/],
-    ['a backslash pattern alone', ['\\'], /pattern must not be empty/],
-    ['a string with a separator pattern', '*.bin, /', /empty pattern between commas/],
+    [
+      'a string with an empty pattern',
+      '*.bin,',
+      /must name a path in each comma-separated pattern; a pattern is empty/,
+    ],
+    [
+      'a string of commas',
+      ',',
+      /must name a path in each comma-separated pattern; a pattern is empty/,
+    ],
+    [
+      'a pattern of a separator alone',
+      ['*.bin', '/'],
+      /this one is made only of "\/" and "\\", .* \(got "\/"\)/,
+    ],
+    ['a backslash pattern alone', ['\\'], /this one is made only of/],
+    [
+      'a string with a separator pattern',
+      '*.bin, /',
+      /a pattern is made only of "\/" and "\\", which Git LFS 3/,
+    ],
     // Go's strings.TrimSpace, which Git LFS uses, trims U+0085; JavaScript's trim() does not.
     ['a string of U+0085 alone', '\u0085', /must not be empty; .*Leave it out instead\./],
-    ['a pattern of U+0085 alone', ['*.bin', '\u0085'], /pattern must not be empty/],
+    ['a pattern of U+0085 alone', ['*.bin', '\u0085'], /this one is empty/],
     ['a pattern ending in U+0085', ['a.bin\u0085'], /must not start or end with whitespace/],
   ];
   for (const [what, value, message] of refused) {
