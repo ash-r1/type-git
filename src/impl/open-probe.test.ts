@@ -60,7 +60,15 @@ describe('open probe failures', () => {
         exitCode: 128,
         stderr: NOT_GIT_DIR,
         firstProbe: {
-          argv: ['-C', '/srv/repo', 'rev-parse', '--is-bare-repository'],
+          argv: [
+            '-C',
+            '/srv/repo',
+            'rev-parse',
+            '--is-bare-repository',
+            '--is-inside-git-dir',
+            '--show-cdup',
+            '--git-dir',
+          ],
           exitCode: 128,
           stderr: BARE_REFUSAL,
         },
@@ -140,7 +148,8 @@ describe('open probe failures', () => {
 
     const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
     // The first probe, the ownership check without safe.bareRepository, and the --git-dir probe.
-    expect(calls.map((options) => [options.argv.slice(-4, -2), options.cwd])).toEqual([
+    const before = (argv: readonly string[]) => argv.slice(argv.indexOf('rev-parse') - 2);
+    expect(calls.map((options) => [before(options.argv).slice(0, 2), options.cwd])).toEqual([
       [['-C', '/srv/repo.git'], '/srv/repo.git'],
       [['-C', '/srv/repo.git'], '/srv/repo.git'],
       [['--git-dir', '/srv/repo.git'], '/srv/repo.git'],
@@ -161,11 +170,14 @@ describe('open probe failures', () => {
     expect(repo.kind).toBe('bare');
     const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.argv.slice(-4)).toEqual([
+    expect(calls[0]?.argv.slice(-7)).toEqual([
       '-C',
       '/srv/repo.git',
       'rev-parse',
       '--is-bare-repository',
+      '--is-inside-git-dir',
+      '--show-cdup',
+      '--git-dir',
     ]);
   });
 
@@ -191,6 +203,9 @@ describe('open probe failures', () => {
             '/srv/repo',
             'rev-parse',
             '--is-bare-repository',
+            '--is-inside-git-dir',
+            '--show-cdup',
+            '--git-dir',
           ],
         },
       },
@@ -318,6 +333,88 @@ describe('openAnyRepo runs one probe; openAnyRepoEx asks again', () => {
         kind: 'NonZeroExit',
         message: expect.stringContaining("safe.bareRepository is 'explicit'"),
       });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('open of a directory inside a bare repository', () => {
+  it('names the bare repository Git finds above the path, with real Git', async () => {
+    const git = { runtime: createNodeAdapters() };
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'type-git-probe-inside-')));
+    try {
+      const bare = join(dir, 'bare.git');
+      await tg.init(git, bare, { bare: true });
+      const inside = join(bare, 'refs');
+      // `git -C bare.git/refs` finds the repository above; the handle runs `--git-dir`, so it
+      // names that repository, and a command on it works.
+      const opened = [
+        await tg.openBareRepo(git, inside),
+        await tg.openAnyRepo(git, inside),
+        await tg.openAnyRepoEx(git, inside),
+      ];
+      for (const repo of opened) {
+        expect(repo).toMatchObject({ kind: 'bare', gitDir: bare });
+        await expect(tg.branchList(repo as tg.BareRepo)).resolves.toEqual([]);
+      }
+      // The Git directory itself keeps the path as given.
+      expect(await tg.openBareRepo(git, bare)).toMatchObject({ gitDir: bare });
+      // A line break in the repository's path stays in the gitDir.
+      const broken = join(dir, 'a\nb.git');
+      await tg.init(git, broken, { bare: true });
+      const inBroken = await tg.openBareRepo(git, join(broken, 'refs'));
+      expect(inBroken).toMatchObject({ gitDir: broken });
+      await expect(tg.branchList(inBroken)).resolves.toEqual([]);
+
+      const version = (await tg.version(git)).split('.').map(Number);
+      if ((version[0] ?? 0) > 2 || ((version[0] ?? 0) === 2 && (version[1] ?? 0) >= 38)) {
+        const env = {
+          GIT_CONFIG_COUNT: '1',
+          GIT_CONFIG_KEY_0: 'safe.bareRepository',
+          GIT_CONFIG_VALUE_0: 'explicit',
+        };
+        for (const repo of [
+          await tg.openBareRepo(git, inside, { env }),
+          await tg.openAnyRepoEx(git, inside, { env }),
+        ]) {
+          expect(repo).toMatchObject({ kind: 'bare', gitDir: bare });
+          await expect(tg.branchList(repo as tg.BareRepo)).resolves.toEqual([]);
+        }
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('open of a Git directory with core.worktree', () => {
+  it('opens it as the worktree Git runs in, with real Git', async () => {
+    const git = { runtime: createNodeAdapters() };
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'type-git-probe-coreworktree-')));
+    try {
+      const work = join(dir, 'work');
+      const gitDir = join(dir, 'sep.git');
+      await mkdir(work);
+      // A separate Git directory that names its worktree in core.worktree, as a submodule's
+      // `<super>/.git/modules/<name>` does (without it, the directory is refused).
+      await tg.raw(git, ['init', '-q', `--separate-git-dir=${gitDir}`, work]);
+      await tg.raw(git, ['--git-dir', gitDir, 'config', 'core.worktree', work]);
+      await writeFile(join(work, 'a.txt'), 'a');
+      const repo = await tg.openRepo(git, gitDir);
+      expect(repo.kind).toBe('worktree');
+      const status = await tg.status(repo);
+      expect(status.entries.map((entry) => entry.path)).toEqual(['a.txt']);
+      expect((await tg.openAnyRepo(git, gitDir)).kind).toBe('worktree');
+
+      // Without core.worktree, a directory inside a worktree's Git directory is refused, also when
+      // the path holds a line break (which Git's --git-dir prints as it is).
+      const broken = join(dir, 'a\nw');
+      await tg.init(git, broken);
+      for (const path of [join(broken, '.git'), join(broken, '.git', 'refs')]) {
+        await expect(tg.openRepo(git, path)).rejects.toThrow(/top-level directory/);
+        await expect(tg.openAnyRepo(git, path)).rejects.toThrow(/top-level directory/);
+      }
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

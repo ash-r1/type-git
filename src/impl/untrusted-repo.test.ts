@@ -441,7 +441,16 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openUntrustedRepo and openUntrustedBareRepo'
       // Older Git cannot resolve a path inside .git under `explicit` at all.
       expect((error as GitError).message).toMatch(/top-level directory|Not a git repository/);
     }
-    await expect(tg.openRepo(git, join(work, '.git'))).resolves.toBeDefined();
+    // The other open functions refuse it too: commands of a handle there would run outside the
+    // worktree.
+    for (const path of [join(work, '.git'), join(work, '.git', 'refs')]) {
+      await expect(tg.openRepo(git, path)).rejects.toThrow(/top-level directory/);
+      await expect(tg.openAnyRepo(git, path)).rejects.toThrow(/top-level directory/);
+      await expect(tg.openBareRepo(git, path)).rejects.toMatchObject({
+        kind: 'NotBareRepo',
+        message: expect.stringContaining('top-level directory'),
+      });
+    }
   });
 
   it('checks the configuration of populated submodules', async () => {

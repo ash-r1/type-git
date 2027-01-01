@@ -230,15 +230,15 @@ each. What used to run several moved to functions of its own:
   overrides. The `untrusted` option is refused, never ignored: its type names the new functions,
   and any value but `undefined` throws `GitArgumentError` before Git runs, so an open cannot skip the checks
   silently.
-- `probeBare` is removed (any value but `undefined` throws `GitArgumentError`). `openBareRepo()` now runs
-  `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository`, so it opens a bare
-  repository under `safe.bareRepository=explicit` with that one process, and still applies Git's
-  other checks, such as the owner's. `openAnyRepo()` no longer asks again when Git refuses a bare
-  repository under that setting: it throws, and `openAnyRepoEx()` keeps the old retry.
-  `openRepo()` does not ask again either: it throws `NonZeroExit` with Git's
-  `cannot use bare repository` line (before, a bare repository gave `NotWorktreeRepo`).
-  `probeBare` defaulted to `true`, so the three functions retried even where `probeBare` was not
-  written: code that opens a bare repository with `openAnyRepo()` under
+- `probeBare` is removed (any value but `undefined` throws `GitArgumentError`). `openBareRepo()` now
+  runs `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository --is-inside-git-dir
+  --show-cdup --git-dir`, so it opens a bare repository under `safe.bareRepository=explicit` with
+  that one process, and still applies Git's other checks, such as the owner's. `openAnyRepo()` no
+  longer asks again when Git refuses a bare repository under that setting: it throws, and
+  `openAnyRepoEx()` keeps the old retry. `openRepo()` does not ask again either: it throws
+  `NonZeroExit` with Git's `cannot use bare repository` line (before, a bare repository gave
+  `NotWorktreeRepo`). `probeBare` defaulted to `true`, so the three functions retried even where
+  `probeBare` was not written: code that opens a bare repository with `openAnyRepo()` under
   `safe.bareRepository=explicit` (set in the user's or system configuration, or through `env`)
   relied on it without saying so. Such a call now fails, with no type error; its message names
   `openBareRepo()` and `openAnyRepoEx()` (`openRepo()`'s names `openBareRepo()`). Use
@@ -246,6 +246,15 @@ each. What used to run several moved to functions of its own:
 - A rooted path that is a file now fails with the same `Not a git repository: <path> (cannot change
   to '<path>': Not a directory)` message without a second Git process; the error no longer carries
   that process's `exitCode` and `stderr`.
+- A worktree's Git directory (`<worktree>/.git`, or a directory inside it) is refused by
+  `openRepo()` and `openAnyRepo()` with `NonZeroExit` (`Open a worktree by its top-level
+  directory, not its .git directory`). Before, they returned a worktree handle there, on which
+  commands such as `status()` failed. Open the worktree directory instead. `openBareRepo()` still
+  throws `NotBareRepo` there, and its message now says the same. A Git directory with
+  `core.worktree`, such as a submodule's `<super>/.git/modules/<name>`, still opens as before.
+- A directory inside a bare repository (such as `<repo>.git/refs`), from which Git finds the
+  repository, gives a handle whose `gitDir` is the repository Git found (an absolute path), so
+  commands on it work. Before, the handle named the path given, on which commands failed.
 
 ```ts
 // before
