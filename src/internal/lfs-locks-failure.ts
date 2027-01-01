@@ -15,10 +15,13 @@ const TRACE_LINE = /^\d{2}:\d{2}:\d{2}\.\d+ +(?:trace |[\w./-]+\.c:\d+ +trace: )
 /**
  * git-lfs traces a request as `HTTP: <METHOD> <url without the query>` and the status of its
  * answer as `HTTP: <status>`; it also traces each chunk of a JSON or text answer's body as
- * `HTTP: <chunk>` (lfshttp/verbose.go), so a request needs an http(s) URL, and a status counts
- * only while a request waits for its answer (a body chunk such as `403` after it does not).
+ * `HTTP: <chunk>` (lfshttp/verbose.go). A body chunk can read like either, so a status counts
+ * only while a request waits for its answer (a `403` chunk after it does not), and once the first
+ * request is answered, only a request for the same method and URL counts as a new one: git-lfs
+ * asks the locks endpoint again for the next page or after a 401, and a chunk such as
+ * `GET https://h/x` is not that request.
  */
-const HTTP_REQUEST = /trace git-lfs: HTTP: [A-Z]+ https?:\/\//;
+const HTTP_REQUEST = /trace git-lfs: HTTP: ([A-Z]+ https?:\/\/\S+)\s*$/;
 const HTTP_STATUS = /trace git-lfs: HTTP: (\d{3})\s*$/;
 /** A line only a failure prints, such as a credential helper that could not ask for a name. */
 const FAILURE_LINE = /^(?:fatal|error): /m;
@@ -53,11 +56,14 @@ export function lfsLocksFailure(
   trace: readonly string[],
   rest: string,
 ): LfsLocksFailure | undefined {
+  let request: string | undefined;
   let requested = false;
   let answered = false;
   let status = 0;
   for (const line of trace) {
-    if (HTTP_REQUEST.test(line)) {
+    const asked = HTTP_REQUEST.exec(line)?.[1];
+    if (asked !== undefined && (request === undefined || (answered && asked === request))) {
+      request = asked;
       requested = true;
       answered = false;
       continue;

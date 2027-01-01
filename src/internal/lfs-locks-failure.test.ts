@@ -35,12 +35,20 @@ describe('lfsLocksFailure', () => {
     const ok = `${T}HTTP: GET http://h/locks\n${T}HTTP: 200\n${T}HTTP: {"locks":[{"id":"`;
     expect(failureOf(`${ok}\n${T}HTTP: 403\n${T}HTTP: ","path":"a"}]}`)).toBe(undefined);
     expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET file\n${T}HTTP: "}]}`)).toBe(undefined);
-    expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET https://h/x\n${T}HTTP: 200`)).toBe(undefined);
+    expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET https://h/x\n${T}HTTP: "}]}`)).toBe(
+      undefined,
+    );
+    expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET https://h/x`)).toBe(undefined);
+    // the next page: the same request again, which a status must answer
+    expect(failureOf(`${ok}1"}],"next_cursor":"2"}\n${T}HTTP: GET http://h/locks`)).toEqual({
+      reason: 'the lock server did not answer',
+      category: 'network',
+    });
     // a status after the body of a 401 and a new request still counts
     expect(
       failureOf(
         `${T}HTTP: GET http://h/locks\n${T}HTTP: 401\n${T}HTTP: {"message":"no"}\n` +
-          `${T}HTTP: GET https://h/locks\n${T}HTTP: 403\n${T}HTTP: 200`,
+          `${T}HTTP: GET http://h/locks\n${T}HTTP: 403\n${T}HTTP: 200`,
       ),
     ).toEqual({ reason: 'the lock server answered HTTP 403', category: 'auth' });
   });
