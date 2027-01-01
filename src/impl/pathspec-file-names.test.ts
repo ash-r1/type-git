@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
@@ -129,8 +130,9 @@ const CASES: Record<string, Case> = {
     staged: false,
     run: (repo, from) => tg.checkout(repo, [], from),
     acted: (repo) => {
+      // The names no longer changed, OTHER included: restoring OTHER too is also a failure.
       const left = listed(repo, ['diff', '--name-only']);
-      return WANT.filter((name) => !left.includes(name));
+      return [...WANT, OTHER].filter((name) => !left.includes(name));
     },
   },
   reset: {
@@ -142,8 +144,9 @@ const CASES: Record<string, Case> = {
     staged: false,
     run: (repo, from) => tg.restore(repo, [], from),
     acted: (repo) => {
+      // The names no longer changed, OTHER included: restoring OTHER too is also a failure.
       const left = listed(repo, ['diff', '--name-only']);
-      return WANT.filter((name) => !left.includes(name));
+      return [...WANT, OTHER].filter((name) => !left.includes(name));
     },
   },
   rm: {
@@ -239,5 +242,15 @@ describe('stdin for pathspecFromFile', () => {
     });
     expect(listed(repo, ['diff', '--cached', '--name-only'])).not.toContain(OTHER);
     expect(listed(repo, ['diff', '--cached', '--name-only'])).toEqual(['a.txt', 'b.txt']);
+  });
+});
+
+describe('stdin from another realm', () => {
+  it('takes a Uint8Array made in another JavaScript context', async () => {
+    const repo = await repository(false);
+    const input = runInNewContext('new Uint8Array([111, 116, 104, 101, 114, 46, 116, 120, 116])');
+    expect(input instanceof Uint8Array).toBe(false);
+    await tg.add(repo, [], { pathspecFromFile: '-', stdin: input });
+    expect(listed(repo, ['diff', '--cached', '--name-only'])).toEqual([OTHER]);
   });
 });

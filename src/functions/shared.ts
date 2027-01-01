@@ -65,13 +65,16 @@ export function pathspecStdin(
 ): string | Uint8Array | undefined {
   const stdin = opts?.stdin;
   if (opts?.pathspecFromFile === '-') {
-    if (typeof stdin !== 'string' && !(stdin instanceof Uint8Array)) {
+    // A brand check, as the runner's stdin check makes, so a Uint8Array from another realm passes.
+    const bytes =
+      ArrayBuffer.isView(stdin) && Object.prototype.toString.call(stdin) === '[object Uint8Array]';
+    if (typeof stdin !== 'string' && !bytes) {
       throw new GitArgumentError(
         `${method}: pathspecFromFile '-' reads the pathspecs from standard input, so stdin must ` +
           'hold them (a string or a Uint8Array); with no input Git would read no pathspec.',
       );
     }
-    if (stdin.length === 0) {
+    if ((stdin as string | Uint8Array).length === 0) {
       // Git reads no pathspec from empty input and then acts as if none was given: reset and
       // stash push take every path, and commit records the whole index.
       throw new GitArgumentError(
@@ -79,7 +82,7 @@ export function pathspecStdin(
           'act on every path.',
       );
     }
-    return stdin;
+    return stdin as string | Uint8Array;
   }
   if (stdin !== undefined) {
     throw new GitArgumentError(
