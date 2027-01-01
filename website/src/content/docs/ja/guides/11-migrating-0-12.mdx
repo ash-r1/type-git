@@ -153,21 +153,37 @@ if (info === undefined) {
 `lfsPush()` は、オブジェクトIDを指定しない `git lfs push` に常に `--all` を付けていました。そのため `lfsPush(repo, { remote, ref })` は、リモートのリモート追跡 ref がすでに届くものも含めて `ref` から届くLFSオブジェクトをすべて送り、`ref` のない呼び出しはローカルの全ブランチとタグの分を送っていました。今はコマンドを書いたとおりに実行します。`ref` を指定すると `git lfs push <remote> <ref>` と同じ分を送り、リモート追跡 ref がすでに届くオブジェクトは送りません。`ref` も `all` も指定しないと、git-lfs 3 は拒否し（`At least one ref must be supplied without --all` がエラーの message になります）、git-lfs 2 は受け付けますが前の送り方はしません。型は前と同じ呼び出しを受け付けるので、変わるのは送る範囲だけです。従来の動きに頼っていた箇所には `all: true` を加えてください。
 
 ```ts
+import * as lfs from 'type-git/lfs';
+
 // 0.12.24 以前：--all 付きで送っていた
-await git.lfsPush(repo, { remote: 'origin', ref: 'main' });
+await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
 // 今：前と同じオブジェクトを送る
-await git.lfsPush(repo, { remote: 'origin', ref: 'main', all: true });
+await lfs.lfsPush(repo, { remote: 'origin', ref: 'main', all: true });
 // 今：`git lfs push origin main` が送る分だけを送る
-await git.lfsPush(repo, { remote: 'origin', ref: 'main' });
+await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
 ```
 
 ## `lfsLocks()` はロックサーバーへの問い合わせに失敗すると例外を投げる
 
-`git lfs locks --json` は、ロックサーバーへの問い合わせがどう失敗しても（資格情報の拒否、404、5xx、接続の切断）`[]` を出力して終了コード0で終わります。`lfsLocks()` はその `[]` を返していたため、ロックのないリポジトリと見分けがつきませんでした。今は `local` も `cached` も指定しないとき、コマンドを `GIT_TRACE=1` 付きで実行します。trace から、最後の問い合わせの答えが400以上だった、または答えがなかったと分かったとき、あるいは問い合わせが見えないまま git-lfs が `fatal:` か `error:` の行を出したときに、`GitError`（kind は `NonZeroExit`、終了コードは0）を投げます。category は、401・403・407 が `auth`、404（再試行できない）・429・5xx が `lfs`、答えがないとき（TLS の失敗も含む）が `network` です。Git の起動は1回のままです。HTTP のロックサーバーがないリモート（リモートなし、`file://`、SSH のみ）では問い合わせが見えないので、これまでどおり `[]` が返ります。ロックサーバーに届かないことを「ロックなし」と扱いたい箇所では、例外を捕まえてください。
+`git lfs locks --json` は、ロックサーバーへの問い合わせがどう失敗しても（資格情報の拒否、404、5xx、接続の切断）`[]` を出力して終了コード0で終わります。`lfsLocks()` はその `[]` を返していたため、ロックのないリポジトリと見分けがつきませんでした。今は `local` も `cached` も指定しないとき、コマンドを `GIT_TRACE=1` 付きで実行します。trace から、最後の問い合わせの答えが400以上だった、または答えがなかったと分かったとき、あるいは問い合わせが見えないまま git-lfs が `fatal:` か `error:` の行を出したときに、`GitError`（kind は `NonZeroExit`、終了コードは0）を投げます。category は、401・403・407 が `auth`、404（再試行できない）・429・5xx が `lfs`、答えがないとき（TLS の失敗も含む）が `network` です。Git の起動は1回のままです。HTTP のロックサーバーがないリモート（リモートなし、`file://`、SSH のみ）では問い合わせが見えないので、これまでどおり `[]` が返ります。LFS のオブジェクトは置けてもロック API のないサーバーは、検索に 404 を返すので、`lfsLocks()` はそこでも例外を投げます。category が `lfs` で `isRetryable()` が `false` の `GitError` です（429・5xx は再試行できます）。ロックサーバーに届かないこと、またはロック API がないことを「ロックなし」と扱いたい箇所では、例外を捕まえてください。
 
 ```ts
-const locks = await git.lfsLocks(repo).catch((error: unknown) => {
-  if (error instanceof git.GitError && error.category === 'network') return [];
+import * as git from 'type-git';
+import * as lfs from 'type-git/lfs';
+
+const locks = await lfs.lfsLocks(repo).catch((error: unknown) => {
+  if (!(error instanceof git.GitError)) throw error;
+  // ロックサーバーから答えがない
+  if (error.category === 'network') return [];
+  // 404：サーバーにロック API がない
+  if (error.category === 'lfs' && !error.isRetryable()) return [];
   throw error;
 });
 ```
+
+## LFS のほかのエラーの category
+
+- `git lfs lock`・`git lfs unlock`（パス指定・ID 指定とも）のあとの git-lfs の既定の 404 のメッセージ（`Repository or object not found: ...`）は、category が `lfs` で再試行できないものになり、`error.lfsLockFailure()` は `undefined` を返します。以前は `permission`（`lfsLockFailure()` は `'lock-refused'` か `'unlock-refused'`）か `unknown` でした。ロック API のないサーバーはこう答えます。
+- push 前のロックの検証（`lfs.locksverify`）をサーバーが 401 か 403 で拒んだとき（`error: Authentication error: ...`、git-lfs 2 では `ERROR:`）は、category が `auth` になりました。
+- LFS の転送でオブジェクト1つに 5xx か 429 が返ったとき（`[<oid>] ...: [503] ...`）は、`unknown` ではなく category が `lfs` で再試行できるものになりました。
+- ロックサーバーの 407（プロキシの認証）は `auth` です。
