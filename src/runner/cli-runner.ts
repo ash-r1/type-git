@@ -328,7 +328,7 @@ export function readsExtraHeader(args: readonly string[]): boolean {
   return (
     words.some((word) => /extraheader|smtppass|credential\./i.test(word)) ||
     (words.some((word) => word === '--regexp' || word === '--url' || word.startsWith('--url=')) &&
-      !words.includes('--show-names'))
+      !lastFlag(words, ['--show-names'], ['--no-show-names']))
   );
 }
 
@@ -345,7 +345,27 @@ function listsConfigByLine(args: readonly string[]): boolean {
   const words = args.slice(command + 1);
   return args[command] === 'var'
     ? words.includes('-l')
-    : args[command] === 'config' && !words.some((word) => word === '-z' || word === '--null');
+    : args[command] === 'config' && !lastFlag(words, ['-z', '--null'], ['--no-null']);
+}
+
+/**
+ * Whether the last of `on` and `off` in `words` is one of `on` (Git takes the last of an option
+ * and its negation): false when neither is given.
+ */
+function lastFlag(
+  words: readonly string[],
+  on: readonly string[],
+  off: readonly string[],
+): boolean {
+  let set = false;
+  for (const word of words) {
+    if (on.includes(word)) {
+      set = true;
+    } else if (off.includes(word)) {
+      set = false;
+    }
+  }
+  return set;
 }
 
 /** The index of the first word of `args` that is not a Git global option (or its value). */
@@ -1371,6 +1391,7 @@ export class CliRunner {
     // and `git config` with an `extraHeader` key prints a header value, which it hides.
     const redactsStdout = printsCredential(args);
     const hidesStdout = !redactsStdout && readsExtraHeader(args);
+    const listsLines = !redactsStdout && listsConfigByLine(args);
     const { signal, onProgress, onLfsProgress, env: envOverride } = opts ?? {};
 
     if (signal?.aborted) {
@@ -1624,7 +1645,7 @@ export class CliRunner {
                 typeof result.stdout !== 'string'
                   ? ''
                   : result.stdout !== '' &&
-                      (hidesStdout || (listsConfigByLine(args) && listsSecretConfig(result.stdout)))
+                      (hidesStdout || (listsLines && listsSecretConfig(result.stdout)))
                     ? REDACTED
                     : redactStdout(result.stdout),
               ...(typeof result.stdout === 'string'

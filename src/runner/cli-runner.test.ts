@@ -2121,6 +2121,16 @@ describe('CliRunner audit end event: credentials in stdout', () => {
     expect(
       await endStdout(['config', 'get', '--show-names', '--regexp', 'user'], 'user.name Me\n'),
     ).toBe('user.name Me\n');
+    // The last of an option and its negation counts.
+    expect(
+      await endStdout(
+        ['config', 'get', '--show-names', '--no-show-names', '--regexp', 'x'],
+        'tok\n',
+      ),
+    ).toBe('***');
+    expect(
+      await endStdout(['config', '--list', '-z', '--no-null'], 'sendemail.smtppass=first\ntok\n'),
+    ).toBe('***');
     // `git var -l` lists the config as `config --list` does.
     expect(
       await endStdout(

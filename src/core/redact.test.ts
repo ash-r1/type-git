@@ -772,6 +772,14 @@ describe('leaks found by a second check of the redaction', () => {
       '--config=sendemail.smtpPass=***',
     );
     expect(redactArgvWord('sendemail.smtpServer=smtp.test')).toBe('sendemail.smtpServer=smtp.test');
+    // The subsection holds no `=`, so a value with `.smtpPass=` in it is hidden from its start, and
+    // URL user information in the key is hidden too.
+    expect(redactArgvWord('sendemail.smtpPass=left.right.smtpPass=tail')).toBe(
+      'sendemail.smtpPass=***',
+    );
+    expect(redactArgvWord('sendemail.https://u:pw@h.smtpPass=tok')).toBe(
+      'sendemail.https://***@h.smtpPass=***',
+    );
   });
 
   it('keeps only the program and command of a GIT_TRACE2_PERF row that echoes a command line', () => {
@@ -805,6 +813,13 @@ describe('leaks found by a second check of the redaction', () => {
     );
     expect(redactText(line(['git', 'status']))).toBe(line(['git', 'status']));
     expect(redactText('{"event":"start","argv":["git","-c","x=tok"\n')).toBe('***\n');
+    // Inside an echo whose quote has not closed, an event-like line is part of the echo.
+    expect(
+      redactText(
+        "12:00:00.000000 git.c:460 trace: built-in: git -c 'credential.helper=!f() {\n" +
+          '{"event":"start","argv":["tok"]}\n}\'\n',
+      ),
+    ).toBe('12:00:00.000000 git.c:460 trace: built-in: ***\n***\n***\n');
     const other = '{"event":"exit","sid":"s","code":0}\n';
     expect(redactText(other)).toBe(other);
   });

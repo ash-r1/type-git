@@ -205,6 +205,11 @@ export function redactMessageUrls(message: string): string {
 export function redactText(text: string): string {
   return classifyLines(text)
     .map(({ line, kind, prefix }) => {
+      // A line inside an echo whose quote has not closed is part of that echo, whatever it looks
+      // like (a Trace2 event line included).
+      if (kind === 'continuation') {
+        return `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`;
+      }
       if (TRACE2_EVENT.test(line)) {
         return redactTraceEvent(line);
       }
@@ -213,9 +218,7 @@ export function redactText(text: string): string {
         const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
         return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
       }
-      return kind === 'continuation'
-        ? `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`
-        : redactLine(line);
+      return redactLine(line);
     })
     .join('');
 }
@@ -577,11 +580,11 @@ export function redactArgvWord(word: string): string {
     return inlineHelper === null ? redacted : `${inlineHelper[0]}${REDACTED}`;
   }
   const smtpPass = SMTP_PASS.exec(redacted);
-  return smtpPass === null ? redactUrlUserinfo(redacted) : `${smtpPass[0]}${REDACTED}`;
+  return redactUrlUserinfo(smtpPass === null ? redacted : `${smtpPass[0]}${REDACTED}`);
 }
 
 /** A `sendemail.smtpPass` or `sendemail.<identity>.smtpPass` assignment, up to `=`. */
-const SMTP_PASS = /^(?:-c|--config=)?sendemail\.(?:\S*\.)?smtppass=/i;
+const SMTP_PASS = /^(?:-c|--config=)?sendemail\.(?:[^\s=]*\.)?smtppass=/i;
 
 /** A `credential.helper` or `credential.<url>.helper` assignment of a shell script, up to `!`. */
 const INLINE_HELPER = /^(?:-c|--config=)?credential\.(?:\S*\.)?helper=!/i;
