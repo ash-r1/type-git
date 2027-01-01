@@ -1121,14 +1121,20 @@ function readOpenProbe(stdout: string): OpenProbe {
 /**
  * The Git directory a bare repository's handle names: `path` when the probe's `--git-dir` is `.`,
  * that is when `path` is the Git directory itself; otherwise the directory Git found above `path`
- * (absolute, as Git prints it for a repository found from a directory inside it).
+ * (absolute, as Git prints it for a repository found from a directory inside it, with `\` on
+ * Windows).
  */
 function reportedGitDir(path: string, stdout: string): string {
   const probe = readOpenProbe(stdout);
   if (!probe.bare) {
     return path;
   }
-  return probe.gitDir !== '.' && /^(?:\/|[A-Za-z]:[\\/])/.test(probe.gitDir) ? probe.gitDir : path;
+  if (probe.gitDir === '.' || !/^(?:\/|[A-Za-z]:[\\/])/.test(probe.gitDir)) {
+    return path;
+  }
+  // Git for Windows prints `C:/...`; the handle names it with the platform's separator, as the
+  // path passed in does.
+  return process.platform === 'win32' ? probe.gitDir.replaceAll('/', '\\') : probe.gitDir;
 }
 
 /**

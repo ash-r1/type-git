@@ -32,5 +32,5 @@ ran more moved to functions of its own:
   there, on which commands failed; `openBareRepo()` keeps `NotBareRepo`, whose message now says to
   open the worktree directory; a Git directory with `core.worktree`, such as a submodule's, still
   opens), and a directory inside a bare repository (such as `<repo>.git/refs`) gives a handle whose
-  `gitDir` is the repository Git found (absolute, as Git prints it) instead of the path, on which
+  `gitDir` is the repository Git found (absolute, with `\` on Windows) instead of the path, on which
   commands failed. The one probe asks `--is-inside-git-dir`, `--show-cdup` and `--git-dir` for this.

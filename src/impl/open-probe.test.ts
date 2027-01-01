@@ -16,6 +16,8 @@ const DUBIOUS =
   "fatal: detected dubious ownership in repository at '/srv/repo'\n" +
   'To add an exception for this directory, call:\n\n' +
   '\tgit config --global --add safe.directory /srv/repo\n';
+/** A line break for the path shapes that hold one; Windows refuses it in a name, so a space. */
+const BREAK = process.platform === 'win32' ? ' ' : '\n';
 const NOT_GIT_DIR = "fatal: not a git repository: '/srv/repo'\n";
 const BARE_REFUSAL =
   "fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')\n";
@@ -363,8 +365,8 @@ describe('open of a directory inside a bare repository', () => {
       }
       // The Git directory itself keeps the path as given.
       expect(await tg.openBareRepo(git, bare)).toMatchObject({ gitDir: bare });
-      // A line break in the repository's path stays in the gitDir.
-      const broken = join(dir, 'a\nb.git');
+      // A line break in the repository's path stays in the gitDir (Windows has no such names).
+      const broken = join(dir, `a${BREAK}b.git`);
       await tg.init(git, broken, { bare: true });
       const inBroken = await tg.openBareRepo(git, join(broken, 'refs'));
       expect(inBroken).toMatchObject({ gitDir: broken });
@@ -412,7 +414,7 @@ describe('open of a Git directory with core.worktree', () => {
 
       // Without core.worktree, a directory inside a worktree's Git directory is refused, also when
       // the path holds a line break (which Git's --git-dir prints as it is).
-      const broken = join(dir, 'a\nw');
+      const broken = join(dir, `a${BREAK}w`);
       await tg.init(git, broken);
       // Through a symbolic link, Git prints the resolved directory, which is not above the path.
       await symlink(broken, join(dir, 'link'));
@@ -426,8 +428,8 @@ describe('open of a Git directory with core.worktree', () => {
       }
 
       // A worktree whose path holds a line break still opens from its core.worktree Git directory.
-      const lined = join(dir, 'b\nw');
-      const linedGitDir = join(dir, 'c\nsep.git');
+      const lined = join(dir, `b${BREAK}w`);
+      const linedGitDir = join(dir, `c${BREAK}sep.git`);
       await mkdir(lined);
       await tg.raw(git, ['init', '-q', `--separate-git-dir=${linedGitDir}`, lined]);
       await tg.raw(git, ['--git-dir', linedGitDir, 'config', 'core.worktree', lined]);
