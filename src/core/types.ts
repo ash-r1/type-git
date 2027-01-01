@@ -528,8 +528,9 @@ export class GitError extends Error {
    * `force` was not set, the ID names no lock, or the user may not unlock), `'no-matching-lock'`
    * (`lfsUnlock` by path found no lock for it) and `'uncommitted-changes'` (git-lfs refuses to
    * unlock a file with uncommitted changes unless `force` is set). `undefined` for other errors,
-   * and for a lock server git-lfs could not reach or authenticate with (`category` `'network'` or
-   * `'auth'`).
+   * and for a lock server git-lfs could not reach, authenticate with or get an answer from
+   * (`category` such as `'network'`, `'auth'` or `'lfs'` for a 5xx or 429 answer, or a TLS
+   * failure).
    *
    * git-lfs words these failures itself (`Locking <path> failed: <server message>`, `Lock
    * failed:` in git-lfs 2; `unable to get lock ID: no matching locks found`; `Cannot unlock file
@@ -539,7 +540,7 @@ export class GitError extends Error {
    * `'unknown'`.
    */
   public lfsLockFailure(): LfsLockFailure | undefined {
-    if (this.category === 'network' || this.category === 'auth') {
+    if (this.category !== 'unknown' && this.category !== 'permission') {
       return undefined;
     }
     return lfsLockFailure(this.context.argv ?? [], rawStderr(this));

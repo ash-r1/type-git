@@ -1291,9 +1291,13 @@ const ERROR_PATTERNS: Array<{
   // LFS errors
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
   // git-lfs's wording for a 5xx answer (`Fatal error: <reason>`, errors.NewFatalError, which
-  // `batch response: ` or nothing precedes) and a 429 (`Rate limit exceeded: <url>`).
+  // `batch response: `, the lock prefix or nothing precedes) and a 429 (`Rate limit exceeded:
+  // <url>`).
   {
-    pattern: /^(?:batch (?:request|response): )?(?:LFS: )?(?:Fatal error: |Rate limit exceeded: )/m,
+    pattern: new RegExp(
+      `^(?:batch (?:request|response): |${LFS_LOCK_PREFIX})?(?:LFS: )?(?:Fatal error: |Rate limit exceeded: )`,
+      'm',
+    ),
     category: 'lfs',
   },
   { pattern: /batch response:.*error/i, category: 'lfs' },

@@ -28,22 +28,25 @@ const NO_MATCHING_LOCK = /^unable to get lock (?:ID|id): (?:lfs: )?no matching l
 const UNCOMMITTED = /^Cannot unlock file with uncommitted changes\r?$/m;
 const UNLOCK_BY_ID_REFUSED = /^Unable to unlock .+: /m;
 /**
- * A request that failed before the lock server answered: Go's url.Error (`Post "<url>": <cause>`,
- * or `Post <url>: <cause>` from git-lfs built with Go 1.13 or earlier), alone or after the lock
- * prefix, such as a TLS certificate failure. The server's refusal carries its own message instead.
+ * A failure that is not the lock server's answer, alone or after the lock prefix: a request that
+ * failed before the server answered (Go's url.Error, `Post "<url>": <cause>`, or `Post <url>:
+ * <cause>` from git-lfs built with Go 1.13 or earlier), such as a TLS certificate failure; or the
+ * local change of the file's write permission that follows a lock or unlock (locking/locks.go,
+ * `chmod <path>: <cause>`). The server's refusal carries its own message instead.
  */
-const REQUEST_FAILED =
-  /^(?:(?:Locking .+ failed|Lock failed|Unable to unlock .+|unable to get lock (?:ID|id)): )?(?:Get|Post|Put|Delete) "?https?:\/\/[^"\s]*"?: /m;
+const NOT_THE_SERVER =
+  /^(?:(?:Locking .+ failed|Lock failed|Unable to unlock .+|unable to get lock (?:ID|id)): )?(?:(?:Get|Post|Put|Delete) "?https?:\/\/[^"\s]*"?|chmod .+): /m;
 /** git-lfs's own unlock failures that are not the server's refusal. */
 const UNLOCK_OWN_FAILURE =
   /^(?:unable to get lock (?:ID|id): |Unable to determine path: |Exactly one of --id or a set of paths must be provided|warning: |fatal: |error: )/;
 
 /**
- * The git-lfs subcommand of `argv` (`git [-C <dir>] [-c ...] lfs <subcommand> ...`), found after
- * Git's global options and their values, so a directory named `lfs` is not taken for the command.
+ * The git-lfs subcommand of `argv` (`<git binary> [-C <dir>] [-c ...] lfs <subcommand> ...`, the
+ * argv of a GitError), found after the program and Git's global options and their values, so a
+ * directory named `lfs` (or a Git binary named like a command) is not taken for the command.
  */
 export function lfsSubcommand(argv: readonly string[]): 'lock' | 'unlock' | undefined {
-  const command = commandIndex(argv);
+  const command = commandIndex(argv, 1);
   const subcommand = argv[command + 1];
   return command !== -1 &&
     argv[command] === 'lfs' &&
@@ -61,7 +64,7 @@ export function lfsLockFailure(
   stderr: string,
 ): LfsLockFailure | undefined {
   const subcommand = lfsSubcommand(argv);
-  if (subcommand !== undefined && REQUEST_FAILED.test(stderr)) {
+  if (subcommand !== undefined && NOT_THE_SERVER.test(stderr)) {
     return undefined;
   }
   if (subcommand === 'lock') {

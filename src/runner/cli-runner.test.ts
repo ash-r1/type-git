@@ -2366,6 +2366,46 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(error.lfsLockFailure()).toBeUndefined();
   });
 
+  it.each([
+    [['lfs', 'lock', 'p.bin'], 'Locking p.bin failed: chmod p.bin: operation not permitted\n'],
+    [['lfs', 'unlock', '--id=1'], 'Unable to unlock 1: chmod p.bin: operation not permitted\n'],
+    [['lfs', 'unlock', 'p.bin'], 'chmod p.bin: operation not permitted\n'],
+  ] as const)('does not take a local chmod failure for a refusal: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).not.toBe('permission');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it.each([
+    [
+      ['lfs', 'lock', 'p.bin'],
+      'Locking p.bin failed: Rate limit exceeded: https://h.test/r.git/info/lfs/locks\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Fatal error: Server error https://h.test/r.git/info/lfs/locks/1/unlock from HTTP 503\n',
+    ],
+  ] as const)('takes a 429 or 5xx answer after the lock prefix as lfs: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).toBe('lfs');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it('finds the lfs command after a Git binary named like a command', async () => {
+    const runner = new CliRunner(
+      createMockAdapters({ exitCode: 1, stderr: 'lock is owned by other\n' }),
+      {
+        gitBinary: 'config',
+      },
+    );
+    const error = (await runner
+      .runOrThrow({ type: 'worktree', workdir: '/r' }, ['lfs', 'unlock', 'p.bin'])
+      .catch((e: unknown) => e)) as GitError;
+    // The recorded argv hides every word after a first word `config` (redactArgv), so only the
+    // category, taken from the argv that ran, shows the refusal here.
+    expect(error.category).toBe('permission');
+  });
+
   it('leaves the same bare line from another command to the usual patterns', async () => {
     const error = await errorOf(
       ['commit', '-m', 'x'],
