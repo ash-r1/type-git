@@ -11,7 +11,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { it } from 'vitest';
 
 const REQUIRED =
@@ -48,11 +48,13 @@ function httpReason(): string | undefined {
   if (EXEC_PATH === undefined) {
     return undefined;
   }
-  return ['git-remote-http', 'git-remote-http.exe'].some((name) =>
-    existsSync(join(EXEC_PATH, name)),
+  // Git runs `git remote-http` like any other command: from its exec path first, then from PATH.
+  const dirs = [EXEC_PATH, ...(process.env.PATH ?? '').split(delimiter).filter((dir) => dir !== '')];
+  return dirs.some((dir) =>
+    ['git-remote-http', 'git-remote-http.exe'].some((name) => existsSync(join(dir, name))),
   )
     ? undefined
-    : 'the selected Git was built without HTTP support (NO_CURL=1: no git-remote-http in git --exec-path)';
+    : 'the selected Git was built without HTTP support (NO_CURL=1: no git-remote-http in git --exec-path or PATH)';
 }
 
 /** `'http'`, or a front end that a Git build may replace with a stub (`{ program: 'svn' }`). */
