@@ -48,8 +48,12 @@ function httpReason(): string | undefined {
   if (EXEC_PATH === undefined) {
     return undefined;
   }
-  // Git runs `git remote-http` like any other command: from its exec path first, then from PATH.
-  const dirs = [EXEC_PATH, ...(process.env.PATH ?? '').split(delimiter).filter((dir) => dir !== '')];
+  // Git runs `git remote-http` like any other command: from its exec path first, then from PATH,
+  // where an empty entry is the current directory.
+  const dirs = [
+    EXEC_PATH,
+    ...(process.env.PATH ?? '').split(delimiter).map((dir) => (dir === '' ? '.' : dir)),
+  ];
   return dirs.some((dir) =>
     ['git-remote-http', 'git-remote-http.exe'].some((name) => existsSync(join(dir, name))),
   )
