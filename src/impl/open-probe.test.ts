@@ -371,6 +371,12 @@ describe('open of a directory inside a bare repository', () => {
       const inBroken = await tg.openBareRepo(git, join(broken, 'refs'));
       expect(inBroken).toMatchObject({ gitDir: broken });
       await expect(tg.branchList(inBroken)).resolves.toEqual([]);
+      if (process.platform !== 'win32') {
+        // A POSIX path may also hold a carriage return before the line break.
+        const crlf = join(dir, 'c\r\nd.git');
+        await tg.init(git, crlf, { bare: true });
+        expect(await tg.openBareRepo(git, join(crlf, 'refs'))).toMatchObject({ gitDir: crlf });
+      }
 
       const version = (await tg.version(git)).split('.').map(Number);
       if ((version[0] ?? 0) > 2 || ((version[0] ?? 0) === 2 && (version[1] ?? 0) >= 38)) {

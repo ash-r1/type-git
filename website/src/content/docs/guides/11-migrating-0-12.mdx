@@ -219,6 +219,7 @@ await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
 await lfs.lfsPush(repo, { remote: 'origin', ref: 'main', all: true });
 // now, only what `git lfs push origin main` pushes
 await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
+```
 
 ## Opening runs one Git process; the untrusted opens are their own functions
 

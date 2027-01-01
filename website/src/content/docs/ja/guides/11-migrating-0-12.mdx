@@ -161,6 +161,7 @@ await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
 await lfs.lfsPush(repo, { remote: 'origin', ref: 'main', all: true });
 // 今：`git lfs push origin main` が送る分だけを送る
 await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
+```
 
 ## リポジトリを開くときの Git は1回になり、信頼しないリポジトリは別の関数で開く
 

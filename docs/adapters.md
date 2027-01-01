@@ -218,19 +218,17 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   step 2 does not run. On Linux and macOS an absolute `<path>` that is a file, or that has a
   file along it, is reported the same way with `Not a directory`. When `<path>` exists but
   the start failed anyway (Windows reports a file used as the working directory as `ENOENT`,
-  and `fs.exists('<path>/.')` finds the file), opening runs `git -C <path> rev-parse ...`
-  once more without `cwd` (untranslated; the run is reported to `audit` like the other
-  steps) and, if Git refuses with `cannot change to '<path>': ...`, throws the same
-  `NonZeroExit` error with Git's reason (Git for Windows says `Invalid argument`), that run's
-  `exitCode` and `stderr`, and the failed step 1's `context.argv`. Only `ENOENT` and
-  `ENOTDIR` start failures are converted, and only when `<path>` is missing, has a file along
-  it, or Git's own `-C` also refuses it, so a permission error (`EACCES`) stays
-  `SpawnFailed`, and so does a missing Git binary when `<path>` is a usable directory. A
-  missing `<path>`, or (on Linux and macOS) one that is a file or has a file along it, is
-  reported as above without checking that Git can start, since the working directory fails
-  first. A relative `<path>` that does not exist runs without `cwd`, so
-  both steps run and fail, and opening throws the `NonZeroExit` error above with `firstProbe`
-  (step 1 says `cannot change to '<path>'`).
+  and `fs.exists('<path>/.')` finds the file), opening starts no other Git process: it reads
+  `<path>` with the adapter's `readDirectory` and `readFile`, and a file is reported with the
+  same `NonZeroExit` error and `Not a directory`, with the failed step 1's `context.argv` and no
+  `exitCode` or `stderr`. A directory, or an adapter without those methods, leaves the start
+  failure as it was (`SpawnFailed`). Only `ENOENT` and `ENOTDIR` start failures are converted,
+  so a permission error (`EACCES`) stays `SpawnFailed`, and so does a missing Git binary when
+  `<path>` is a usable directory. A missing `<path>`, or (on Linux and macOS) one that is a file
+  or has a file along it, is reported as above without checking that Git can start, since the
+  working directory fails first. A relative `<path>` that does not exist runs without `cwd`, so
+  step 1 starts and fails with `cannot change to '<path>'`, and opening throws that
+  `NonZeroExit` error at once, with step 1's `exitCode` and `stderr`; it is not retried.
 - Typed `command()` calls (`type-git/strict`) may start **internal probes** before the real command when the
   result depends on how the installed Git parses an argument (for example `git <command> -h`,
   `git --exec-path`, or a probe inside a throwaway bare repository created with

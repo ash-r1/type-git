@@ -1104,7 +1104,11 @@ interface OpenProbe {
  * `false`. Only the final line break is removed, since a path may end in spaces.
  */
 function readOpenProbe(stdout: string): OpenProbe {
-  const lines = stdout.replace(/\r?\n$/, '').split(/\r?\n/);
+  // A POSIX path may hold a carriage return, so only Windows, where a path cannot, reads CRLF.
+  const lines =
+    process.platform === 'win32'
+      ? stdout.replace(/\r?\n$/, '').split(/\r?\n/)
+      : stdout.replace(/\n$/, '').split('\n');
   const [bareLine = '', insideLine] = lines;
   let marker = lines.indexOf(bareLine, 2);
   if (marker < 0) {
