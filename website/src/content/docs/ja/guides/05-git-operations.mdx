@@ -131,7 +131,7 @@ import * as lfs from 'type-git/lfs';
 
 // 基本的なLFS
 await lfs.lfsPull(repo);
-await lfs.lfsPush(repo);
+await lfs.lfsPush(repo, { ref: 'main' });
 await lfs.lfsStatus(repo);
 
 // 高度なLFS（2フェーズパターン）

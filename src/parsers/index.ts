@@ -1142,6 +1142,10 @@ const ERROR_PATTERNS: Array<{
     ),
     category: 'auth',
   },
+  // The lock verification before a push (lfs.locksverify) that the server refused with 401 or
+  // 403: `error: Authentication error: Authentication required: ...` (`ERROR: ` in git-lfs 2,
+  // commands/lockverifier.go).
+  { pattern: /^(?:error|ERROR): Authentication error: /m, category: 'auth' },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
   {
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
@@ -1300,6 +1304,20 @@ const ERROR_PATTERNS: Array<{
       `^(?:batch (?:request|response): |${LFS_LOCK_PREFIX})?(?:LFS: )?(?:Fatal error: |` +
         'Rate limit exceeded: |Server error(?:: | \\S+ from HTTP 5\\d\\d)|Not Implemented: |' +
         'Insufficient server storage: |Bandwidth limit exceeded: )',
+      'm',
+    ),
+    category: 'lfs',
+  },
+  // The default message of a 404 answer (no locks API, a wrong URL), alone or after the lock
+  // prefix: the same for every lock command, and not the lock server's refusal.
+  {
+    pattern: new RegExp(`^(?:${LFS_LOCK_PREFIX})(?:LFS: )?Repository or object not found: `, 'm'),
+    category: 'lfs',
+  },
+  // A 5xx or 429 answer for one object of a batch (`[<oid>] <message>: [503] <message>`).
+  {
+    pattern: new RegExp(
+      `^(?:${LFS_SMUDGE_PREFIX})?\\[[0-9a-f]{64}\\] .*: \\[(?:5\\d\\d|429)\\] `,
       'm',
     ),
     category: 'lfs',

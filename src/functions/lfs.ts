@@ -34,6 +34,7 @@ import type {
 import type { ExecOpts, LfsMode } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
+import { lfsLocksFailure, splitTrace } from '../internal/lfs-locks-failure.js';
 import {
   lfsRejectedJsonFlag,
   parseLfsFilesDebug,
@@ -105,6 +106,15 @@ function lfsEmptyPattern(pattern: string): boolean {
 }
 
 /**
+ * Why a pattern that {@link lfsEmptyPattern} refuses names no path: blank, or separators only.
+ */
+function lfsEmptyPatternReason(pattern: string): string {
+  return pattern === ''
+    ? 'is empty'
+    : 'is made only of "/" and "\\", which Git LFS 3 matches with no file and Git LFS 2 with every file';
+}
+
+/**
  * The comma-separated value of one Git LFS `--include` / `--exclude` filter.
  *
  * Git LFS reads a blank filter as "no filter" (for pull and fetch it also overrides
@@ -134,9 +144,10 @@ function lfsFilter(
         `${method}: ${name} must not be empty; Git LFS reads an empty filter as no filter. Leave it out instead.`,
       );
     }
-    if (value.split(',').some((pattern) => lfsEmptyPattern(lfsTrim(pattern)))) {
+    const empty = value.split(',').map(lfsTrim).find(lfsEmptyPattern);
+    if (empty !== undefined) {
       throw new GitArgumentError(
-        `${method}: ${name} must not hold an empty pattern between commas (got ${JSON.stringify(value)})`,
+        `${method}: ${name} must name a path in each comma-separated pattern; a pattern ${lfsEmptyPatternReason(empty)} (got ${JSON.stringify(value)})`,
       );
     }
     return value;
@@ -155,7 +166,7 @@ function lfsFilter(
   for (const pattern of patterns) {
     if (lfsEmptyPattern(lfsTrim(pattern))) {
       throw new GitArgumentError(
-        `${method}: an ${name} pattern must not be empty (got ${JSON.stringify(pattern)})`,
+        `${method}: an ${name} pattern must name a path; this one ${lfsEmptyPatternReason(lfsTrim(pattern))} (got ${JSON.stringify(pattern)})`,
       );
     }
     if (lfsTrim(pattern) !== pattern) {
@@ -819,9 +830,16 @@ export async function lfsUnlock(
  *
  * Runs with any {@link LfsMode}, `'disabled'` included (see {@link lfsLock}).
  *
- * Git LFS answers `git lfs locks --json` with an empty list and exit code 0 when it cannot reach
- * the lock server (an unknown or missing remote URL, among others), so `[]` does not prove that no
- * file is locked.
+ * Git LFS answers `git lfs locks --json` with an empty list and exit code 0 whenever its request
+ * to the lock server fails. Unless `local` or `cached` is set, the command therefore runs with
+ * `GIT_TRACE=1` (in place of any `GIT_TRACE` of the context or `env`), and throws a `GitError`
+ * (kind `NonZeroExit` with exit code 0) when the last answer was HTTP 400 or more or the last
+ * request got none, or, with no request shown, git-lfs printed a `fatal:` or `error:` line. Its category is
+ * `auth` for 401, 403 and 407, `lfs` for 404 (not retryable), 429 and 5xx, and `network` for no
+ * answer, which a TLS failure also is here. When no request shows (no remote, a `file://` or
+ * SSH-only remote) and nothing failed, `[]` still does not prove that no file is locked. A later
+ * page of a long listing is checked only after a page body that git-lfs traced on one line (not
+ * after pretty-printed JSON).
  */
 export async function lfsLocks(
   repo: WorktreeRepo,
@@ -880,9 +898,33 @@ export async function lfsLocks(
     args.push('--limit', String(limit));
   }
 
-  const result = await runner.runOrThrow(context, args, {
+  // git-lfs exits 0 with `[]` when its request to the lock server fails: its trace tells (see
+  // internal/lfs-locks-failure.ts). `--local` and `--cached` ask no server.
+  const asksServer = !local && !cached;
+  const traced = await runner.run(context, args, {
     signal: opts?.signal,
+    ...(asksServer ? { env: { GIT_TRACE: '1' } } : {}),
   });
+  const { trace, rest } = asksServer
+    ? splitTrace(traced.stderr)
+    : { trace: [], rest: traced.stderr };
+  const result = { ...traced, stderr: rest };
+  runner.checkResult(context, args, result);
+  const failure = asksServer ? lfsLocksFailure(trace, rest) : undefined;
+  if (failure) {
+    throw new GitError(
+      'NonZeroExit',
+      `git lfs locks reported no error, but ${failure.reason}`,
+      {
+        argv: ['git', ...args],
+        exitCode: result.exitCode,
+        stdout: result.stdout,
+        // the requests and answers only: a traced body chunk such as `404` would read as one
+        stderr: [...failure.exchange, rest].join('\n').trim(),
+      },
+      failure.category,
+    );
+  }
 
   type Lock = {
     id: string;

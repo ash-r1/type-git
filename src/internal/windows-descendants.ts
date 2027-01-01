@@ -194,8 +194,16 @@ export function spawnMark(): SpawnMark {
  * After either, only the children of the root are taken: a clock set back (also once of
  * several changes, as back, then forward) breaks the order of the stamps, so that a process left
  * by an earlier holder of a child's pid can look younger than that child. Their own children
- * (such as the ssh of a remote helper) stay. Changes that cancel out within a second do not show
- * and are not covered.
+ * (such as the ssh of a remote helper) stay.
+ *
+ * Changes that cancel out (set back, then forward by about as much, or the reverse, leaving the
+ * clocks within {@link MAX_CLOCK_DRIFT_MS}) do not show, however long the clock stayed changed.
+ * The processes created meanwhile are stamped off by the change: a child of the root may then fall
+ * outside the window and be left running, and a deeper descendant may look older than its parent
+ * and be left too. The order of the stamps can also let a process left by an earlier holder of a
+ * descendant's pid, created within the change of that descendant, look younger than it and be
+ * ended. That takes two opposite steps of the clock during one aborted command and a pid reused
+ * within them; telling it would take sampling the clocks while Git runs, which is not done.
  *
  * This holds for a clock change while Git ran; one between the spawn mark and the spawn, or
  * between the stop and the listing, is not covered.

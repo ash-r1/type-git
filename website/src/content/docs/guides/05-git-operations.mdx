@@ -135,7 +135,7 @@ import * as lfs from 'type-git/lfs';
 
 // Basic LFS
 await lfs.lfsPull(repo);
-await lfs.lfsPush(repo);
+await lfs.lfsPush(repo, { ref: 'main' });
 await lfs.lfsStatus(repo);
 
 // Advanced LFS (2-phase patterns)

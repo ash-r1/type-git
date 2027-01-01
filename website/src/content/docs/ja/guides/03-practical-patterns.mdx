@@ -21,7 +21,7 @@ const repo = await git.openRepo(ctx, './repo');
 await lfs.lfsPull(repo);
 
 // LFSオブジェクトをプッシュ
-await lfs.lfsPush(repo);
+await lfs.lfsPush(repo, { ref: 'main' });
 
 // LFSステータスを確認
 const status = await lfs.lfsStatus(repo);
@@ -38,7 +38,7 @@ await lfs.lfsPull(repo, {
 });
 
 // 特定のリモートにプッシュ
-await lfs.lfsPush(repo, { remote: 'upstream' });
+await lfs.lfsPush(repo, { remote: 'upstream', ref: 'main' });
 ```
 
 ## 進捗トラッキング
