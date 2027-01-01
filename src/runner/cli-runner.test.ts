@@ -2339,6 +2339,33 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(error.lfsLockFailure()).toBeUndefined();
   });
 
+  it('takes the unquoted unlock request error of an older git-lfs as network', async () => {
+    const error = await errorOf(
+      ['lfs', 'unlock', 'p.bin'],
+      'Post https://h.test/r.git/info/lfs/locks/1/unlock: dial tcp 127.0.0.1:1: connect: connection refused\n',
+    );
+    expect(error.category).toBe('network');
+  });
+
+  it.each([
+    [
+      ['lfs', 'lock', 'p'],
+      'Locking p failed: Post "https://h.test/r.git/info/lfs/locks": tls: failed to verify certificate: x509: certificate signed by unknown authority\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Post "https://h.test/r.git/info/lfs/locks/1/unlock": tls: failed to verify certificate: x509: certificate signed by unknown authority\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p'],
+      'Post "https://h.test/r.git/info/lfs/locks/1/unlock": tls: failed to verify certificate: x509: certificate signed by unknown authority\n',
+    ],
+  ] as const)('does not take a request that failed before the server answered for a refusal: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).not.toBe('permission');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
   it('leaves the same bare line from another command to the usual patterns', async () => {
     const error = await errorOf(
       ['commit', '-m', 'x'],

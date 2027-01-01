@@ -1352,11 +1352,12 @@ const ERROR_PATTERNS: Array<{
 
 /**
  * The bare error of the unlock request that `git lfs unlock <path>` prints after its lock search
- * succeeded (commands/command_unlock.go): `Post "<url>/locks/<id>/unlock": dial tcp ...`. It has
+ * succeeded (commands/command_unlock.go): `Post "<url>/locks/<id>/unlock": dial tcp ...` (without
+ * the quotes from git-lfs built with Go 1.13 or earlier). It has
  * no prefix of git-lfs's own, so the runner applies it only when the command is `lfs unlock`.
  */
 export const LFS_UNLOCK_REQUEST_NETWORK: RegExp = new RegExp(
-  `^Post "[^"\\n]*/locks/[^"\\n]*/unlock": .*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+  `^Post "?[^"\\s]*/locks/[^"\\s]*/unlock"?: .*(?:${LFS_NETWORK_ERRORS.join('|')})`,
   'im',
 );
 

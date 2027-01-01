@@ -27,6 +27,13 @@ const LOCK_REFUSED = /^(?:Locking .+ failed|Lock failed): /m;
 const NO_MATCHING_LOCK = /^unable to get lock (?:ID|id): (?:lfs: )?no matching locks found\r?$/m;
 const UNCOMMITTED = /^Cannot unlock file with uncommitted changes\r?$/m;
 const UNLOCK_BY_ID_REFUSED = /^Unable to unlock .+: /m;
+/**
+ * A request that failed before the lock server answered: Go's url.Error (`Post "<url>": <cause>`,
+ * or `Post <url>: <cause>` from git-lfs built with Go 1.13 or earlier), alone or after the lock
+ * prefix, such as a TLS certificate failure. The server's refusal carries its own message instead.
+ */
+const REQUEST_FAILED =
+  /^(?:(?:Locking .+ failed|Lock failed|Unable to unlock .+|unable to get lock (?:ID|id)): )?(?:Get|Post|Put|Delete) "?https?:\/\/[^"\s]*"?: /m;
 /** git-lfs's own unlock failures that are not the server's refusal. */
 const UNLOCK_OWN_FAILURE =
   /^(?:unable to get lock (?:ID|id): |Unable to determine path: |Exactly one of --id or a set of paths must be provided|warning: |fatal: |error: )/;
@@ -54,6 +61,9 @@ export function lfsLockFailure(
   stderr: string,
 ): LfsLockFailure | undefined {
   const subcommand = lfsSubcommand(argv);
+  if (subcommand !== undefined && REQUEST_FAILED.test(stderr)) {
+    return undefined;
+  }
   if (subcommand === 'lock') {
     return LOCK_REFUSED.test(stderr) ? 'lock-refused' : undefined;
   }
