@@ -1100,4 +1100,51 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
     expect(out).not.toMatch(secret);
     expect(out).toContain(`${t(4)} trace git-lfs: api error: Authentication required\n`);
   });
+
+  it('ends a body that is not JSON at a line git-lfs writes of its own', () => {
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: 200`,
+      `${t(3)} trace git-lfs: HTTP: not json tok-auth`,
+      'more tok-sig',
+      'batch response: Unable to parse HTTP response for POST http://127.0.0.1:1/objects/batch',
+      'Uploading LFS objects:   0% (0/1), 0 B | 0 B/s',
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain('\nbatch response: Unable to parse HTTP response for POST');
+    expect(out).toContain('\nUploading LFS objects:   0% (0/1)');
+  });
+
+  it('reads a body of many lines in time proportional to its length', () => {
+    const lines = Array.from({ length: 20000 }, (_, n) => `    "k${n}": "v",`);
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: 200`,
+      `${t(3)} trace git-lfs: HTTP: {`,
+      ...lines,
+      '    "header": {"Authorization": "RemoteAuth tok-auth"}',
+      '}',
+      'batch response: Fatal error',
+      '',
+    ].join('\n');
+    const started = performance.now();
+    const out = redactText(stderr);
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(out).not.toMatch(secret);
+    expect(out.endsWith('***\nbatch response: Fatal error\n')).toBe(true);
+  });
+});
+
+describe('errors of sh about a command Git ran through it', () => {
+  it('hides the command line that dash prints as $0', () => {
+    expect(redactText('sshpass -p tok ssh: 1: sshpass: not found\nfatal: Could not read\n')).toBe(
+      '***: 1: sshpass: not found\nfatal: Could not read\n',
+    );
+    expect(redactText('fatal: unable to access x: 1: y\n')).toBe(
+      'fatal: unable to access x: 1: y\n',
+    );
+    expect(redactText('ssh: connect to host h port 22: Connection refused\n')).toBe(
+      'ssh: connect to host h port 22: Connection refused\n',
+    );
+  });
 });

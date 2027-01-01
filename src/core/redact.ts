@@ -248,6 +248,12 @@ export function redactText(text: string): string {
       const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
       return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
     }
+    if (kind === 'message') {
+      const shell = SHELL_ERROR.exec(body);
+      if (shell !== null) {
+        return redactLine(`${REDACTED}${body.slice((shell[1] ?? '').length)}${end}`);
+      }
+    }
     return redactLine(line);
   };
   const classified = classifyLines(text);
@@ -275,6 +281,14 @@ export function redactText(text: string): string {
     })
     .join('');
 }
+
+/**
+ * An error of `sh` (dash) about a command Git ran through it, which starts with the command line
+ * itself as `$0` (`sshpass -p <password> ssh: 1: sshpass: not found` for `core.sshCommand`,
+ * GIT_SSH_COMMAND, an alias or a filter): group 1 is that command line, which holds a space.
+ */
+const SHELL_ERROR =
+  /^(?!(?:fatal|error|warning|hint|remote|usage): )(\S*\s.*?): \d+: (?:[^\s:]+: (?:not found|Permission denied)|Syntax error: .*|cannot (?:open|create) .*)\r?$/;
 
 /** A git-lfs trace line (`<time> trace git-lfs: ...`), also where it does not start a line. */
 const LFS_TRACE_PART = /\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: /g;
@@ -363,8 +377,8 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
     }
   });
   let verbose = false;
-  let body: string | undefined;
-  const touched = new Set<number>();
+  let body: JsonScan | undefined;
+  const touched = new Map<number, MaskedPart>();
   for (let index = 0; index < flat.length; index++) {
     const { part, timed } = flat[index] as (typeof flat)[number];
     if (!timed) {
@@ -384,11 +398,12 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
       continue;
     }
     if (LFS_HTTP_STATUS.test(content)) {
-      body = '';
+      body = new JsonScan();
       continue;
     }
     part.chunkStart = (http[1] ?? '').length;
-    body = `${body ?? ''}${content}`;
+    body ??= new JsonScan();
+    body.add(content);
     // The untimed parts up to the next timed one.
     let last = index;
     while (last + 1 < flat.length && !(flat[last + 1] as (typeof flat)[number]).timed) {
@@ -404,7 +419,7 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
       for (const entry of following) {
         const length = Math.min(entry.part.text.length, left);
         entry.part.hidden = length;
-        touched.add(entry.line);
+        touched.set(entry.line, entry.part);
         left -= entry.part.text.length + 1;
         if (left < 0) {
           break;
@@ -412,22 +427,23 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
       }
     } else {
       for (const entry of following) {
-        if (bodyComplete(body)) {
+        // A JSON body goes on while its brackets are open; any other body up to a line that
+        // git-lfs writes of its own after one (the reason it failed, its progress).
+        if (body.complete || (!body.json && LFS_OWN_LINE.test(entry.part.text))) {
           break;
         }
-        body += `\n${entry.part.text}`;
+        body.add(`\n${entry.part.text}`);
         entry.part.hidden = entry.part.text.length;
-        touched.add(entry.line);
+        touched.set(entry.line, entry.part);
       }
     }
     index = last;
   }
   // A line without git-lfs trace whose text is a body gets its one part.
-  for (const index of touched) {
+  for (const [index, part] of touched) {
     const entry = masked[index] as MaskedLine;
     if (entry.parts === undefined) {
-      const part = flat.find((candidate) => candidate.line === index)?.part;
-      masked[index] = { parts: part === undefined ? undefined : [part], end: entry.end };
+      masked[index] = { parts: [part], end: entry.end };
     }
   }
   return masked;
@@ -459,36 +475,56 @@ function copiedPiece(first: string, lines: readonly string[]): number {
 }
 
 /**
- * Whether a traced body is whole: a JSON object or array whose brackets are all closed. Any other
- * body is taken to go on (up to the next trace line).
+ * A line git-lfs writes of its own after a body it traced, which ends a body that is not JSON:
+ * the reason a request failed (`batch response: ...`, `Locking <path> failed: ...`,
+ * `unable to get lock ID: ...`), its log note and its progress.
  */
-function bodyComplete(body: string): boolean {
-  const start = body.search(/\S/);
-  if (start === -1 || (body[start] !== '{' && body[start] !== '[')) {
-    return false;
-  }
-  let depth = 0;
-  let quoted = false;
-  for (let index = start; index < body.length; index++) {
-    const char = body[index];
-    if (quoted) {
-      if (char === '\\') {
-        index++;
-      } else if (char === '"') {
-        quoted = false;
+const LFS_OWN_LINE =
+  /^(?:batch response: |Locking .* failed: |unable to get lock (?:ID|id): |Errors logged to |Use `git lfs logs last`|(?:Uploading|Downloading) LFS objects: |Fatal error: |error: |fatal: |LFS: )/;
+
+/**
+ * Whether a traced body is whole, read as its pieces come: a JSON object or array whose brackets
+ * are all closed. Any other body is taken to go on (up to the next trace line or LFS_OWN_LINE).
+ * Each character is read once, so a body of many lines costs its length.
+ */
+class JsonScan {
+  /** `true` for a JSON object or array, `false` for any other body, `undefined` before text. */
+  json: boolean | undefined;
+  complete = false;
+  private depth = 0;
+  private quoted = false;
+  private escaped = false;
+
+  add(text: string): void {
+    for (let index = 0; index < text.length && !this.complete; index++) {
+      const char = text[index] as string;
+      if (this.json === undefined) {
+        if (/\s/.test(char)) {
+          continue;
+        }
+        this.json = char === '{' || char === '[';
       }
-    } else if (char === '"') {
-      quoted = true;
-    } else if (char === '{' || char === '[') {
-      depth++;
-    } else if (char === '}' || char === ']') {
-      depth--;
-      if (depth === 0) {
-        return true;
+      if (!this.json) {
+        return;
+      }
+      if (this.quoted) {
+        if (this.escaped) {
+          this.escaped = false;
+        } else if (char === '\\') {
+          this.escaped = true;
+        } else if (char === '"') {
+          this.quoted = false;
+        }
+      } else if (char === '"') {
+        this.quoted = true;
+      } else if (char === '{' || char === '[') {
+        this.depth++;
+      } else if (char === '}' || char === ']') {
+        this.depth--;
+        this.complete = this.depth === 0;
       }
     }
   }
-  return false;
 }
 
 /**

@@ -345,8 +345,16 @@ function processProgressLine(
  * Global options before the subcommand are skipped (`-c k=v`, `-C dir` and the like).
  */
 /**
- * Whether `args` run `git config` with a word that names an `extraHeader`, a credential helper or
- * an SMTP password (a key, a name pattern), or `git config get` by a pattern or URL without
+ * A word of a `git config` call that names a key whose value can hold a secret: an
+ * `extraHeader`, an SMTP or IMAP password, a credential helper, `imap.tunnel`, `core.sshCommand`,
+ * `core.gitProxy` or a proxy (`http[.<url>].proxy`, `remote.<name>.proxy`).
+ */
+const SECRET_CONFIG_WORD =
+  /extraheader|smtppass|credential\.|imap\.(?:pass|tunnel)|sshcommand|gitproxy|\.proxy\b/i;
+
+/**
+ * Whether `args` run `git config` with a word that names a key whose value can hold a secret
+ * (SECRET_CONFIG_WORD: a key, a name pattern), or `git config get` by a pattern or URL without
  * `--show-names` (`--regexp`, `--url`): its standard output is then a value, with no key beside it
  * to show whether it is a secret one.
  */
@@ -357,7 +365,7 @@ export function readsExtraHeader(args: readonly string[]): boolean {
   }
   const words = args.slice(command + 1);
   return (
-    words.some((word) => /extraheader|smtppass|credential\./i.test(word)) ||
+    words.some((word) => SECRET_CONFIG_WORD.test(word)) ||
     (words.some((word) => word === '--regexp' || word === '--url' || word.startsWith('--url=')) &&
       !lastFlag(words, ['--show-names'], ['--no-show-names']))
   );
