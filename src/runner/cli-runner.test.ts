@@ -2420,6 +2420,8 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     const error = await errorOf([...args], stderr);
     expect(error.category).toBe('lfs');
     expect(error.lfsLockFailure()).toBeUndefined();
+    // No locks API or a wrong URL: a retry gets the same answer.
+    expect(error.isRetryable()).toBe(false);
   });
 
   it.each([

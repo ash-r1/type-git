@@ -37,9 +37,11 @@ export type LfsLocksFailure = {
 /**
  * The failure the trace and the other standard error lines (`rest`) of a `git lfs locks --json`
  * that exited 0 show: the last request to the lock server got no answer (a broken connection) or
- * an answer of 400 or more, or git-lfs printed a `fatal:` or `error:` line (as when it could not
- * get credentials). `undefined` otherwise, also when no request shows (a remote without an HTTP
- * lock server, where the trace tells nothing).
+ * an answer of 400 or more, or, when no request shows, git-lfs printed a `fatal:` or `error:` line
+ * (as when it could not get credentials before asking). `undefined` otherwise: after an answer
+ * below 400 to the last request (a `fatal:` of a credential helper that another helper followed
+ * did not stop the listing), and when nothing shows (a remote without an HTTP lock server, where
+ * the trace tells nothing). A TLS failure shows as a request without an answer (`network`).
  */
 export function lfsLocksFailure(
   trace: readonly string[],
@@ -66,6 +68,11 @@ export function lfsLocksFailure(
   if (requested && status >= 400) {
     return { reason: `the lock server answered HTTP ${status}`, category: statusCategory(status) };
   }
+  // An answer to the last request: a `fatal:` line before it (a credential helper that failed
+  // before another one answered) did not stop the listing.
+  if (requested) {
+    return undefined;
+  }
   if (FAILURE_LINE.test(rest)) {
     return { reason: rest.trim(), category: detectErrorCategory(rest) };
   }
@@ -74,7 +81,7 @@ export function lfsLocksFailure(
 
 /** The category of a lock server's answer: as git-lfs's own messages for it are classified. */
 function statusCategory(status: number): GitErrorCategory {
-  if (status === 401 || status === 403) {
+  if (status === 401 || status === 403 || status === 407) {
     return 'auth';
   }
   if (status === 404 || status === 429 || status >= 500) {

@@ -43,6 +43,7 @@ describe('lfsLocksFailure', () => {
     [404, 'lfs'],
     [429, 'lfs'],
     [503, 'lfs'],
+    [407, 'auth'],
     [409, 'unknown'],
   ] as const)('takes a last answer %i as a failure of category %s', (status, category) => {
     expect(
@@ -55,6 +56,16 @@ describe('lfsLocksFailure', () => {
       reason: 'the lock server did not answer',
       category: 'network',
     });
+  });
+
+  it('is undefined when a credential helper failed before another one let the request through', () => {
+    expect(
+      failureOf(
+        `${T}HTTP: GET http://h/locks\n${T}HTTP: 401\n` +
+          'fatal: No credential store has been selected.\n' +
+          `${T}HTTP: GET http://h/locks\n${T}HTTP: 200\n`,
+      ),
+    ).toBe(undefined);
   });
 
   it('takes a fatal line without a request as a failure', () => {
