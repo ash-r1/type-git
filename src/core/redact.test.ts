@@ -832,3 +832,50 @@ describe('leaks found by a second check of the redaction', () => {
     expect(redactText("'https://h/?t=1' 'ssh://h/r?' x")).toBe("'https://h/?***' 'ssh://h/r?' x");
   });
 });
+
+describe('libcurl verbose request headers (older Git under GIT_CURL_VERBOSE)', () => {
+  it('hides the values of the bare header lines after a request line, and cookies it adds', () => {
+    // As Git 2.25 prints them: only the request line is marked.
+    const trace = [
+      '* Connected to 127.0.0.1 (127.0.0.1) port 8801',
+      '> GET /r/info/refs?service=git-upload-pack HTTP/1.1\r',
+      'Host: 127.0.0.1:8801\r',
+      'Cookie: sid=tok\r',
+      'Authorization: Bearer tok\r',
+      'Proxy-Authorization: Basic dG9r\r',
+      '\r',
+      '< HTTP/1.0 404 Not Found\r',
+      '* Added cookie sid="tok" for domain 127.0.0.1, path /r/info/, expire 0',
+      "fatal: repository 'http://127.0.0.1:8801/r/' not found",
+      '',
+    ].join('\n');
+    expect(redactText(trace)).toBe(
+      [
+        '* Connected to 127.0.0.1 (127.0.0.1) port 8801',
+        '> GET /r/info/refs?*** HTTP/1.1\r',
+        'Host: ***\r',
+        'Cookie: ***\r',
+        'Authorization: ***\r',
+        'Proxy-Authorization: ***\r',
+        '\r',
+        '< HTTP/1.0 404 Not Found\r',
+        '* Added cookie ***',
+        "fatal: repository 'http://127.0.0.1:8801/r/' not found",
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('hides the query of a request target, a path or a whole URL through a proxy', () => {
+    expect(redactText('> GET /r?token=tok/info/refs&service=x HTTP/1.1\r\n')).toBe(
+      '> GET /r?*** HTTP/1.1\r\n',
+    );
+    expect(redactText('> GET http://h.test/r?token=tok/info/refs HTTP/1.0\r\n')).toBe(
+      '> GET http://h.test/r?*** HTTP/1.0\r\n',
+    );
+  });
+
+  it('leaves a header-like line alone outside a request', () => {
+    expect(redactText('Note: see the docs\n')).toBe('Note: see the docs\n');
+  });
+});
