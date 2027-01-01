@@ -4644,11 +4644,10 @@
       ]
     },
     "total": "98415",
-    "accepted": "77760",
-    "nodes": 17,
+    "accepted": "87480",
+    "nodes": 7,
     "isolatedRuleWitnesses": {
-      "lfsPrune.verifyRemote-noVerifyRemote": "{\"noVerifyRemote\":true,\"verifyRemote\":true}",
-      "lfsPrune.dryRun-verbose": "{\"dryRun\":true,\"verbose\":true}"
+      "lfsPrune.verifyRemote-noVerifyRemote": "{\"noVerifyRemote\":true,\"verifyRemote\":true}"
     }
   },
   {

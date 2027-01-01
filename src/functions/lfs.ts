@@ -339,26 +339,33 @@ const PRUNE_DRY_RUN = /^(?:prune: )?(\d+) files?(?:\(s\))? would be pruned \(([^
 /** The deletion progress, whose last total is the number deleted. */
 const PRUNE_DELETED = /Deleting objects: +\d+% \(\d+\/(\d+)\)/g;
 
-/** Read the summary `git lfs prune` prints on stdout. */
-function parseLfsPrune(
-  stdout: string,
-  dryRun: boolean,
-  context: { argv: string[]; stderr: string; exitCode: number },
-): LfsPruneResult {
+/**
+ * Read the summary `git lfs prune` prints on stdout. A count Git LFS did not print is `undefined`,
+ * not guessed: with `--dry-run --verbose` the object list overwrites the `would be pruned` line.
+ * Git LFS prints nothing after the summary only when nothing is prunable, which reads as 0.
+ */
+function parseLfsPrune(stdout: string, dryRun: boolean): LfsPruneResult {
   const text = stdout.replace(/\r/g, '\n');
   const summary = PRUNE_SUMMARY.exec(text);
-  if (!summary) {
-    throw new GitError('ParseError', 'lfsPrune: git-lfs printed no prune summary', {
-      ...context,
-      stdout,
-    });
-  }
-  const [, local, retained, verified, missing] = summary;
   const result: LfsPruneResult = {
-    localObjects: Number(local),
-    retained: Number(retained),
-    pruned: 0,
+    localObjects: undefined,
+    retained: undefined,
+    pruned: undefined,
   };
+  if (summary) {
+    const [, local, retained, verified, missing] = summary;
+    result.localObjects = Number(local);
+    result.retained = Number(retained);
+    if (verified !== undefined) {
+      result.verifiedWithRemote = Number(verified);
+    }
+    if (missing !== undefined) {
+      result.notOnRemote = Number(missing);
+    }
+    if (text.slice(summary.index + summary[0].length).trim() === '') {
+      result.pruned = 0;
+    }
+  }
   if (dryRun) {
     const wouldPrune = PRUNE_DRY_RUN.exec(text);
     if (wouldPrune) {
@@ -370,12 +377,6 @@ function parseLfsPrune(
     if (deleted) {
       result.pruned = Number(deleted[1]);
     }
-  }
-  if (verified !== undefined) {
-    result.verifiedWithRemote = Number(verified);
-  }
-  if (missing !== undefined) {
-    result.notOnRemote = Number(missing);
   }
   return result;
 }
@@ -391,15 +392,16 @@ function parseLfsPrune(
  *
  * ```ts
  * const plan = await lfsPrune(repo, { dryRun: true, verifyRemote: true });
- * if (plan.pruned > 0) await lfsPrune(repo, { verifyRemote: true });
+ * if (plan.pruned !== 0) await lfsPrune(repo, { verifyRemote: true });
  * ```
  *
  * With `verifyRemote`, an object the remote lacks makes Git LFS stop without deleting anything
  * (a `GitError` with exit code 2 whose stderr lists the objects) unless `whenUnverified` is
  * `continue`. `force` and `recent` need Git LFS 3.0.0, and `verifyUnreachable`,
  * `noVerifyUnreachable` and `whenUnverified` need Git LFS 3.5.0; older releases refuse them as
- * unknown flags. Where the repository handle has LFS disabled, nothing runs and the result counts
- * nothing.
+ * unknown flags. A count Git LFS does not print is `undefined` (with `dryRun` and `verbose`,
+ * `pruned` and `prunedSize`; all of them when no summary is printed). Where the repository handle
+ * has LFS disabled, nothing runs: `pruned` is 0 and the other counts are `undefined`.
  */
 export async function lfsPrune(
   repo: WorktreeRepo,
@@ -457,18 +459,14 @@ export async function lfsPrune(
   }
 
   if (state.lfsMode === 'disabled') {
-    return { localObjects: 0, retained: 0, pruned: 0 };
+    return { localObjects: undefined, retained: undefined, pruned: 0 };
   }
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     onProgress: opts?.onProgress,
   });
-  return parseLfsPrune(result.stdout, opts?.dryRun === true, {
-    argv: args,
-    stderr: result.stderr,
-    exitCode: result.exitCode,
-  });
+  return parseLfsPrune(result.stdout, opts?.dryRun === true);
 }
 
 /**

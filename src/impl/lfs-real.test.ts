@@ -481,8 +481,14 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
 
     const plan = await tg.lfsPrune(clone, { dryRun: true });
     expect(plan.pruned).toBe(2);
-    expect(plan.localObjects - plan.retained).toBe(2);
+    expect(plan.localObjects).toBe((plan.retained ?? Number.NaN) + 2);
     expect(plan.prunedSize).toMatch(/^\d+(?:\.\d+)? [KMG]?B$/);
+    // With --verbose, the object list replaces the count line, so the count is left undefined.
+    expect(await tg.lfsPrune(clone, { dryRun: true, verbose: true })).toEqual({
+      localObjects: plan.localObjects,
+      retained: plan.retained,
+      pruned: undefined,
+    });
 
     const kept = server.objects.get(first);
     if (!kept) {

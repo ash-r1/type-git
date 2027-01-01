@@ -51,7 +51,7 @@ await lfs.lfsPush(repo, { remote: 'upstream', ref: 'main' });
 // 消える件数を数え、リモートに各オブジェクトがあることを確かめさせる
 const plan = await lfs.lfsPrune(repo, { dryRun: true, verifyRemote: true });
 console.log(`${plan.localObjects} 件中 ${plan.pruned} 件（${plan.prunedSize}）`);
-if (plan.pruned > 0) {
+if (plan.pruned !== 0) {
   await lfs.lfsPrune(repo, { verifyRemote: true });
 }
 ```

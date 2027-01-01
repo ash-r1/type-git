@@ -3754,8 +3754,9 @@ export type LfsPruneOpts = CheckedOptions<
      */
     recent?: boolean | undefined;
     /**
-     * Have Git LFS list each object it deletes (`--verbose`). The list is not returned. Refused
-     * with `dryRun`, since Git LFS then prints no count of the objects it would prune.
+     * Have Git LFS list each object it deletes (`--verbose`). The list is not returned. With
+     * `dryRun`, Git LFS prints no count of the objects it would prune, so `pruned` and
+     * `prunedSize` are `undefined`.
      */
     verbose?: boolean | undefined;
     /**
@@ -3772,13 +3773,22 @@ export type LfsPruneOpts = CheckedOptions<
 /**
  * What `lfsPrune()` found and deleted, from the summary Git LFS prints.
  */
+/**
+ * What `git lfs prune` printed. A count Git LFS did not print is `undefined`, never guessed.
+ */
 export type LfsPruneResult = {
-  /** Objects in the local LFS store (`N local objects`) */
-  localObjects: number;
-  /** Objects kept because a ref, the checkout, the index, a stash or an unpushed commit needs them */
-  retained: number;
-  /** Objects deleted, or with `dryRun` the objects that would be */
-  pruned: number;
+  /** Objects in the local LFS store (`N local objects`); `undefined` without a summary line */
+  localObjects: number | undefined;
+  /**
+   * Objects kept because a ref, the checkout, the index, a stash or an unpushed commit needs them;
+   * `undefined` without a summary line
+   */
+  retained: number | undefined;
+  /**
+   * Objects deleted, or with `dryRun` the objects that would be. `undefined` when Git LFS printed
+   * no count: with `dryRun` and `verbose` the object list replaces the `would be pruned` line.
+   */
+  pruned: number | undefined;
   /** With `dryRun`: their total size as Git LFS prints it, such as `9 B` or `3.0 KB` */
   prunedSize?: string;
   /** With `verifyRemote`: objects the remote confirmed (`N verified with remote`) */

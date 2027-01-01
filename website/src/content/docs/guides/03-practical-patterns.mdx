@@ -52,7 +52,7 @@ index, a stash, another worktree, an unpushed commit, or a recent branch or comm
 // Count what would go, and make the remote confirm that it has each object
 const plan = await lfs.lfsPrune(repo, { dryRun: true, verifyRemote: true });
 console.log(`${plan.pruned} of ${plan.localObjects} objects (${plan.prunedSize})`);
-if (plan.pruned > 0) {
+if (plan.pruned !== 0) {
   await lfs.lfsPrune(repo, { verifyRemote: true });
 }
 ```

@@ -1137,6 +1137,31 @@ describe('lfsPrune', () => {
       { localObjects: 6, retained: 3, pruned: 3, prunedSize: '9 B' },
     ],
     [
+      'Git LFS 3.8.0 verbose dry run, whose object list replaces the count',
+      { dryRun: true, verbose: true },
+      '6 local objects, 3 retained, done.\n\n * 2d27fbdf (3 B), done.\n',
+      { localObjects: 6, retained: 3, pruned: undefined },
+    ],
+    [
+      'Git LFS 2.13.3 verbose dry run',
+      { dryRun: true, verbose: true },
+      'prune: 6 local object(s), 3 retained, done.\n\n * 2d27fbdf (3 B), done.\n',
+      { localObjects: 6, retained: 3, pruned: undefined },
+    ],
+    [
+      'Git LFS 3.8.0 verbose run',
+      { verbose: true },
+      '6 local objects, 3 retained, done.\n\n2d27fbdf (3 B), done.\n' +
+        'Deleting objects: 100% (3/3), done.\n',
+      { localObjects: 6, retained: 3, pruned: 3 },
+    ],
+    [
+      'Git LFS 3.8.0 dry run with nothing to prune',
+      { dryRun: true },
+      '1 local object, 1 retained, done.\n',
+      { localObjects: 1, retained: 1, pruned: 0 },
+    ],
+    [
       'Git LFS 3.8.0 remote check that kept objects the remote lacks',
       { verifyRemote: true, whenUnverified: 'continue' as const },
       '4 local objects, 1 retained, 2 verified with remote, 1 not on remote, done.\n' +
@@ -1168,10 +1193,18 @@ describe('lfsPrune', () => {
     expect(await tg.lfsPrune(repo, opts)).toEqual(expected);
   });
 
-  it('throws ParseError when git-lfs prints no summary', async () => {
-    const adapters = createMockAdapters([{ stdout: 'something else\n' }]);
+  it.each([
+    ['no output', {}, ''],
+    ['no summary', {}, 'something else\n'],
+    ['no summary in a dry run', { dryRun: true }, 'something else\n'],
+  ])('leaves every count undefined for %s', async (_name, opts, stdout) => {
+    const adapters = createMockAdapters([{ stdout }]);
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
-    await expect(tg.lfsPrune(repo)).rejects.toMatchObject({ kind: 'ParseError' });
+    expect(await tg.lfsPrune(repo, opts)).toEqual({
+      localObjects: undefined,
+      retained: undefined,
+      pruned: undefined,
+    });
   });
 
   it('sends the config overrides and refuses verifyRemote with noVerifyRemote', async () => {
@@ -1195,10 +1228,6 @@ describe('lfsPrune', () => {
     await expect(
       // @ts-expect-error -- git lfs prune refuses --verify-remote with --no-verify-remote
       tg.lfsPrune(repo, { verifyRemote: true, noVerifyRemote: true }),
-    ).rejects.toThrow(GitArgumentError);
-    await expect(
-      // @ts-expect-error -- with --verbose, --dry-run prints no count to return
-      tg.lfsPrune(repo, { dryRun: true, verbose: true }),
     ).rejects.toThrow(GitArgumentError);
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
   });
