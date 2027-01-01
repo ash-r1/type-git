@@ -13,7 +13,8 @@
  * (`?access_token=...`, a presigned `X-Amz-Signature`) is replaced too, in all of these, and so is
  * the line a credential helper printed that Git quotes in `warning: invalid credential line: `
  * (a helper that prints a bare token), and the script of an inline `credential.helper` (`!...`)
- * in argv. The `stdout` of an audit `end` event has URL user information, queries and
+ * and a `sendemail.smtpPass` value in argv. A GIT_TRACE2_PERF row and a GIT_TRACE2_EVENT `argv`
+ * keep only the program and command of the command line they echo. The `stdout` of an audit `end` event has URL user information, queries and
  * `extraHeader` values replaced (all of it for a `git config` call that names an `extraHeader`).
  * The `stdout` of a `GitError`, the results of `raw()` and other commands, and the streams passed
  * to progress callbacks are reported as they are, and so are proxy credentials written without a
@@ -97,7 +98,8 @@ function redactUrlUserinfo(word: string): string {
 }
 
 /**
- * Replace the query of every `<scheme>://...?<query>` in `word`, up to white space or a quote: a
+ * Replace the query of every `<scheme>://...?<query>` in `word`, up to white space or the quote that
+ * closes a quoted URL: a
  * token in a query string (`?access_token=`, the signature of a presigned URL) is a credential as
  * much as user information is. A fragment after the query is hidden with it.
  */
@@ -133,9 +135,19 @@ function redactUrlQuery(word: string): string {
     if (word[at] !== '?' || queryStart >= word.length || URL_END.test(word[queryStart] as string)) {
       continue;
     }
+    // The query runs to white space; in a quoted URL (`'https://...'`, as Git quotes one in
+    // `unable to access '...'`), to the last closing quote before it, so a quote inside an
+    // unencoded value does not end it.
     let end = queryStart;
-    while (end < word.length && !URL_END.test(word[end] as string)) {
+    while (end < word.length && !WHITE_SPACE.test(word[end] as string)) {
       end++;
+    }
+    const quote = word[scheme - 1];
+    if (quote === "'" || quote === '"') {
+      const closing = word.lastIndexOf(quote, end - 1);
+      if (closing >= queryStart) {
+        end = closing;
+      }
     }
     result += `${word.slice(done, queryStart)}${REDACTED}`;
     done = end;
@@ -193,6 +205,9 @@ export function redactMessageUrls(message: string): string {
 export function redactText(text: string): string {
   return classifyLines(text)
     .map(({ line, kind, prefix }) => {
+      if (TRACE2_EVENT.test(line)) {
+        return redactTraceEvent(line);
+      }
       if (kind === 'echo') {
         const end = LINE_END.exec(line)?.[0] ?? '';
         const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
@@ -385,16 +400,41 @@ function redactLine(line: string, stderrHeaders = true): string {
   return `${redacted}${header ? REDACTED : ''}${end}`;
 }
 
+/** A GIT_TRACE2_EVENT line (a JSON object per line) with a command line in `argv`. */
+const TRACE2_EVENT = /^\s*\{"event":"[^"]*".*"argv":/;
+
 /**
- * The part of a trace line after its label, with every word after the program and its command
- * replaced by one `***`. A word with white space, a quote or `=` in it (a shell command Git quotes
- * as one word, an assignment) is not kept either. Undefined when a quote does not close.
+ * A GIT_TRACE2_EVENT line with its `argv` cut to the program and its command by the rule of a
+ * trace echo (see redactTraceEcho), the rest one `***`; the other fields (ids, times, the
+ * source file) are kept.
+ * A line that does not parse as JSON is one `***`.
  */
-function redactTraceEcho(echo: string): string | undefined {
-  const words = splitQuoted(echo);
-  if (words === undefined) {
-    return undefined;
+function redactTraceEvent(line: string): string {
+  const end = LINE_END.exec(line)?.[0] ?? '';
+  let event: unknown;
+  try {
+    event = JSON.parse(line.slice(0, line.length - end.length));
+  } catch {
+    return `${REDACTED}${end}`;
   }
+  if (
+    typeof event !== 'object' ||
+    event === null ||
+    !Array.isArray((event as { argv?: unknown }).argv)
+  ) {
+    return `${REDACTED}${end}`;
+  }
+  const { argv, ...rest } = event as { argv: unknown[] };
+  const words = argv.map(String);
+  const kept = keptEchoWords(words).map(redactUrlUserinfo);
+  return `${JSON.stringify({ ...rest, argv: words.length > kept.length ? [...kept, REDACTED] : kept })}${end}`;
+}
+
+/**
+ * The words of an echoed command line that a trace keeps: the program and, after `git` itself, its
+ * command, up to the first word with white space, a quote or `=`, or an option after the program.
+ */
+function keptEchoWords(words: readonly string[]): string[] {
   const kept: string[] = [];
   // The command word follows only `git` itself: after `git-<name>` (an alias or an external
   // command) or another program, the second word is already an argument.
@@ -405,6 +445,20 @@ function redactTraceEcho(echo: string): string | undefined {
     }
     kept.push(word);
   }
+  return kept;
+}
+
+/**
+ * The part of a trace line after its label, with every word after the program and its command
+ * replaced by one `***`. A word with white space, a quote or `=` in it (a shell command Git quotes
+ * as one word, an assignment) is not kept either. Undefined when a quote does not close.
+ */
+function redactTraceEcho(echo: string): string | undefined {
+  const words = splitQuoted(echo);
+  if (words === undefined) {
+    return undefined;
+  }
+  const kept = keptEchoWords(words);
   const shown = kept.map((word) => quoteWord(redactUrlUserinfo(word)));
   return words.length > kept.length ? [...shown, REDACTED].join(' ') : shown.join(' ');
 }
@@ -419,10 +473,12 @@ const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
  * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label
  * (`trace: built-in: `, `exec: `, `run_command: `, `alias expansion: <name> => `), a GIT_TRACE_PERFORMANCE `git command: `, or a
  * GIT_TRACE2 `start` / `child_start[N]` / `exec[N]` / alias event, with or without the time
- * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program.
+ * (`GIT_TRACE2_BRIEF`); an untimed `start` only of a Git program. A GIT_TRACE2_PERF `start`,
+ * `child_start`, `exec` or `alias` row echoes its command line in the last column, after eight
+ * `|`-separated columns (the time and file are left out with GIT_TRACE2_PERF_BRIEF).
  */
 const TRACE_ECHO =
-  /^\s*(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)[gG][iI][tT](?:\.[eE][xX][eE])?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
+  /^\s*(?:(?:\d{2}:\d{2}:\d{2}\.\d+\s+)?(?:[\w./-]+\.c:\d*\s+)?(?:\|\s*)?d\d+\s*\|[^|\n]*\|\s*(?:start|child_start|exec|alias)\s*\|(?:[^|\n]*\|){4} ?|\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*\s+)?(?:trace: (?:(?:built-in|exec|run_command|start_command): |alias expansion: \S+ => )|performance: [\d.]+ s: git command: |(?:start|(?:child_start|exec)\[\d+\]|alias \S+ ->) )|start (?=(?:'[^']*|\S*)[gG][iI][tT](?:\.[eE][xX][eE])?'? )|(?:child_start|exec)\[\d+\] |alias \S+ -> )/;
 
 /** A line that starts with a trace time. */
 const TIMED = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
@@ -520,8 +576,12 @@ export function redactArgvWord(word: string): string {
     const inlineHelper = INLINE_HELPER.exec(redacted);
     return inlineHelper === null ? redacted : `${inlineHelper[0]}${REDACTED}`;
   }
-  return redactUrlUserinfo(redacted);
+  const smtpPass = SMTP_PASS.exec(redacted);
+  return smtpPass === null ? redactUrlUserinfo(redacted) : `${smtpPass[0]}${REDACTED}`;
 }
+
+/** A `sendemail.smtpPass` or `sendemail.<identity>.smtpPass` assignment, up to `=`. */
+const SMTP_PASS = /^(?:-c|--config=)?sendemail\.(?:\S*\.)?smtppass=/i;
 
 /** A `credential.helper` or `credential.<url>.helper` assignment of a shell script, up to `!`. */
 const INLINE_HELPER = /^(?:-c|--config=)?credential\.(?:\S*\.)?helper=!/i;

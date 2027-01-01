@@ -762,3 +762,58 @@ describe('URL queries, credential helper lines and inline helpers', () => {
     );
   });
 });
+
+describe('leaks found by a second check of the redaction', () => {
+  it('hides an SMTP password given with -c', () => {
+    expect(
+      redactArgv(['-c', 'sendemail.smtppass=tok', '-c', 'sendemail.work.smtpPass=tok', 'version']),
+    ).toEqual(['-c', 'sendemail.smtppass=***', '-c', 'sendemail.work.smtpPass=***', 'version']);
+    expect(redactArgvWord('--config=sendemail.smtpPass=tok')).toBe(
+      '--config=sendemail.smtpPass=***',
+    );
+    expect(redactArgvWord('sendemail.smtpServer=smtp.test')).toBe('sendemail.smtpServer=smtp.test');
+  });
+
+  it('keeps only the program and command of a GIT_TRACE2_PERF row that echoes a command line', () => {
+    const row = (event: string, value: string) =>
+      `01:12:06.032151 common-init.c:78             | d0 | main                     | ${event} |     |  0.006039 |           |              | ${value}\n`;
+    expect(
+      redactText(row('start       ', "/usr/bin/git -c 'credential.helper='\\!'echo tok' version")),
+    ).toBe(row('start       ', '/usr/bin/git ***'));
+    expect(
+      redactText(row('alias       ', "alias:zz argv:['git ls-remote https://u:tok@h/r']")),
+    ).toBe(row('alias       ', 'alias:zz ***'));
+    const brief =
+      "d0 | main                     | start        |     |  0.007535 |           |              | git -c 'credential.helper='\\!'echo tok' version\n";
+    expect(redactText(brief)).toBe(
+      'd0 | main                     | start        |     |  0.007535 |           |              | git ***\n',
+    );
+    // Other rows are kept.
+    const exit =
+      '01:12:06.032332 git.c:789                    | d0 | main                     | exit         |     |  0.006225 |           |              | code:0\n';
+    expect(redactText(exit)).toBe(exit);
+  });
+
+  it('cuts the argv of a GIT_TRACE2_EVENT line to the program and command', () => {
+    const line = (argv: string[]) =>
+      `${JSON.stringify({ event: 'start', sid: 's', thread: 'main', argv })}\n`;
+    expect(
+      redactText(line(['/usr/bin/git', '-c', 'credential.helper=!echo password=tok', 'version'])),
+    ).toBe(line(['/usr/bin/git', '***']));
+    expect(redactText(line(['git', 'fetch', 'https://u:tok@h/r']))).toBe(
+      line(['git', 'fetch', '***']),
+    );
+    expect(redactText(line(['git', 'status']))).toBe(line(['git', 'status']));
+    expect(redactText('{"event":"start","argv":["git","-c","x=tok"\n')).toBe('***\n');
+    const other = '{"event":"exit","sid":"s","code":0}\n';
+    expect(redactText(other)).toBe(other);
+  });
+
+  it('hides a query up to the quote that closes a quoted URL', () => {
+    expect(redactText("fatal: unable to access 'https://h.test/r?t=ab'tok/': URL rejected\n")).toBe(
+      "fatal: unable to access 'https://h.test/r?***': URL rejected\n",
+    );
+    expect(redactArgvWord("https://h.test/r?access_token=ab'tok")).toBe('https://h.test/r?***');
+    expect(redactText("'https://h/?t=1' 'ssh://h/r?' x")).toBe("'https://h/?***' 'ssh://h/r?' x");
+  });
+});

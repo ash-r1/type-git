@@ -2115,6 +2115,22 @@ describe('CliRunner audit end event: credentials in stdout', () => {
     expect(
       await endStdout(['config', '--list'], 'credential.foo bar.helper=!echo\npassword=tok\n'),
     ).toBe('***');
+    // `config get` by a pattern or URL prints bare values unless `--show-names` is given.
+    expect(await endStdout(['config', 'get', '--all', '--regexp', 'cred'], 'store\n')).toBe('***');
+    expect(await endStdout(['config', 'get', '--url=https://h.test', 'http'], 'x\n')).toBe('***');
+    expect(
+      await endStdout(['config', 'get', '--show-names', '--regexp', 'user'], 'user.name Me\n'),
+    ).toBe('user.name Me\n');
+    // `git var -l` lists the config as `config --list` does.
+    expect(
+      await endStdout(
+        ['var', '-l'],
+        'http.https://h.test/.extraheader=line1\nAuthorization: tok\nGIT_EDITOR=vi\n',
+      ),
+    ).toBe('***');
+    expect(await endStdout(['var', '-l'], 'user.name=Me\nGIT_EDITOR=vi\n')).toBe(
+      'user.name=Me\nGIT_EDITOR=vi\n',
+    );
     expect(await endStdout(['config', '--list'], 'core.bare=false\n')).toBe('core.bare=false\n');
     expect(await endStdout(['config', '--get', 'credential.helper'], 'store\n')).toBe('***');
     // A header-like line on stdout is content: only its URL changes.

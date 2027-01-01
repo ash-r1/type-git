@@ -315,29 +315,37 @@ function processProgressLine(
  */
 /**
  * Whether `args` run `git config` with a word that names an `extraHeader`, a credential helper or
- * an SMTP password (a key, a name pattern): its standard output is then a secret value, with no
- * key beside it to show what it is.
+ * an SMTP password (a key, a name pattern), or `git config get` by a pattern or URL without
+ * `--show-names` (`--regexp`, `--url`): its standard output is then a value, with no key beside it
+ * to show whether it is a secret one.
  */
 export function readsExtraHeader(args: readonly string[]): boolean {
   const command = commandWordIndex(args);
+  if (command === -1 || args[command] !== 'config') {
+    return false;
+  }
+  const words = args.slice(command + 1);
   return (
-    command !== -1 &&
-    args[command] === 'config' &&
-    args.slice(command + 1).some((word) => /extraheader|smtppass|credential\./i.test(word))
+    words.some((word) => /extraheader|smtppass|credential\./i.test(word)) ||
+    (words.some((word) => word === '--regexp' || word === '--url' || word.startsWith('--url=')) &&
+      !words.includes('--show-names'))
   );
 }
 
 /**
- * Whether `args` runs `git config` without `-z`, whose output gives a value's line feeds as they
- * are: a secret value in it cannot be told apart from the entries after it.
+ * Whether `args` runs `git config` without `-z`, or `git var -l` (which lists the config too and
+ * has no `-z`), whose output gives a value's line feeds as they are: a secret value in it cannot be
+ * told apart from the entries after it.
  */
 function listsConfigByLine(args: readonly string[]): boolean {
   const command = commandWordIndex(args);
-  return (
-    command !== -1 &&
-    args[command] === 'config' &&
-    !args.slice(command + 1).some((word) => word === '-z' || word === '--null')
-  );
+  if (command === -1) {
+    return false;
+  }
+  const words = args.slice(command + 1);
+  return args[command] === 'var'
+    ? words.includes('-l')
+    : args[command] === 'config' && !words.some((word) => word === '-z' || word === '--null');
 }
 
 /** The index of the first word of `args` that is not a Git global option (or its value). */
