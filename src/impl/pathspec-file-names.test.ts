@@ -247,7 +247,8 @@ describe('stdin for pathspecFromFile', () => {
 
 describe('stdin from another realm', () => {
   it('takes a Uint8Array made in another JavaScript context', async () => {
-    const repo = await repository(false);
+    // Only OTHER: the non-UTF-8 names cannot be written on every platform.
+    const repo = await repository(false, []);
     const input = runInNewContext('new Uint8Array([111, 116, 104, 101, 114, 46, 116, 120, 116])');
     expect(input instanceof Uint8Array).toBe(false);
     await tg.add(repo, [], { pathspecFromFile: '-', stdin: input });
