@@ -99,7 +99,9 @@ const STASH_NOTHING = 'No local changes to save';
  * if (saved) await stashPop(repo);
  * ```
  *
- * `saved` is read from Git's untranslated message, and is `undefined` with `quiet`.
+ * `saved` is read from Git's untranslated message, and is `undefined` with `quiet`. Git saves
+ * the entry before it cleans the work tree with other commands; when one of those fails, the call
+ * throws although the entry exists, and `GitError.stashSaved()` on the error says so.
  */
 export async function stashPush(
   repo: WorktreeRepo,

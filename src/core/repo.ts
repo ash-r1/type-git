@@ -3673,7 +3673,8 @@ export type LfsPullOpts = CheckedOptions<
 export type LfsPushObject = {
   oid: string;
   /**
-   * The path of the file in the pushed commits, as Git LFS prints it; with `objectId`, the
+   * One path that points at the object in the pushed commits, the first Git LFS saw (Git LFS
+   * lists each object once, so files with the same content give one entry); with `objectId`, the
    * object's file in the local LFS store
    */
   path: string;

@@ -12,6 +12,7 @@ import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
+import { createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
 
 // Regex patterns for test assertions
@@ -887,6 +888,41 @@ describe('High-level API', () => {
       await tg.restore(repo, 'README.md');
       expect(await tg.stashPop(repo, { index: 0 })).toEqual({ dropped: first?.commit });
       expect(await tg.stashList(repo)).toEqual([]);
+    });
+
+    it('tells from a failed stashPush whether Git saved the entry first', async () => {
+      const saved = 'Saved working directory and index state WIP on main: 1234567 Initial\n';
+      const node = createNodeAdapters();
+      const spawn = vi
+        .fn()
+        .mockResolvedValueOnce({
+          stdout: saved,
+          stderr: 'fatal: could not remove x\n',
+          exitCode: 128,
+          aborted: false,
+        })
+        .mockResolvedValueOnce({
+          stdout: '',
+          stderr: 'fatal: bad\n',
+          exitCode: 128,
+          aborted: false,
+        });
+      const repo = createWorktreeRepo(
+        new CliRunner({ ...node, exec: { ...node.exec, spawn } }),
+        tempDir,
+      );
+      // Git saves the entry, then its own clean fails: the call throws with the entry stored.
+      const failed = await tg.stashPush(repo, { includeUntracked: true }).catch((e: unknown) => e);
+      expect(failed).toBeInstanceOf(GitError);
+      expect((failed as GitError).stashSaved()).toBe(true);
+      const early = await tg.stashPush(repo).catch((e: unknown) => e);
+      expect((early as GitError).stashSaved()).toBe(false);
+      // Only the output of `git stash push` counts.
+      const other = new GitError('NonZeroExit', 'failed', {
+        argv: ['git', '-C', '/repo', 'commit', '-m', 'stash push'],
+        stdout: saved,
+      });
+      expect(other.stashSaved()).toBe(false);
     });
 
     it('selects stash entries by number and refuses indexes Git would not read as one', async () => {

@@ -775,6 +775,33 @@ export class GitError extends Error {
     }
     return parsePushPorcelain(this.context.stdout ?? '');
   }
+
+  /**
+   * Whether a failed `stashPush()` saved its entry before it failed, read from the error's output
+   * without running Git. Git saves the entry first and then runs other commands to clean the work
+   * tree (`clean`, `reset`, `checkout`, ...); when one of them fails, the call throws although
+   * `stash@{0}` is the new entry. `false` for any other error, and when Git printed no
+   * `Saved working directory and index state` line (as with `quiet`).
+   *
+   * @example
+   * ```typescript
+   * let saved: boolean | undefined;
+   * try {
+   *   ({ saved } = await stashPush(repo, { includeUntracked: true }));
+   * } catch (e) {
+   *   if (!(e instanceof GitError && e.stashSaved())) throw e;
+   *   saved = true; // the entry exists; the work tree may be half cleaned
+   * }
+   * ```
+   */
+  public stashSaved(): boolean {
+    const argv = this.context.argv;
+    const index = argv ? commandIndex(argv, 1) : -1;
+    if (index === -1 || argv?.[index] !== 'stash' || argv[index + 1] !== 'push') {
+      return false;
+    }
+    return (this.context.stdout ?? '').startsWith('Saved working directory and index state ');
+  }
 }
 
 /**

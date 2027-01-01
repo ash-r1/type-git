@@ -118,7 +118,9 @@ if (saved) {
 With no local changes, `stashPush()` resolves without creating an entry, like `git stash push`,
 and returns `saved: false`: check it before you pop, or `stashPop()` fails or pops an older entry.
 With `quiet`, Git does not say, and `saved` is `undefined`. `stashPop()` and `stashDrop()` return
-the object ID of the entry Git dropped, which `stashStore()` can store again.
+the object ID of the entry Git dropped, which `stashStore()` can store again. Git saves the entry
+before it cleans the work tree; if that step fails, `stashPush()` throws with the entry stored, and
+`error.stashSaved()` is `true`.
 
 If the stashed changes conflict, `stashPop()` rejects with a `GitError`, leaves the conflicted
 files in the work tree and keeps the stash entry. Git prints the conflict report on standard
