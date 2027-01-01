@@ -419,6 +419,8 @@ function redactLine(line: string, stderrHeaders = true): string {
   const header = [
     EXTRA_HEADER_VALUE.exec(body),
     stderrHeaders ? CURL_HEADER.exec(body) : null,
+    stderrHeaders ? AUTH_CHALLENGE.exec(body) : null,
+    stderrHeaders ? CURL_FOLDED_HEADER.exec(body) : null,
     stderrHeaders ? INVALID_CREDENTIAL_LINE.exec(body) : null,
   ]
     .filter((match) => match !== null)
@@ -542,7 +544,26 @@ const LOCATION_QUERY = /^(\s*(?:<|(?:.*\s)?<= Recv header:) location:\s*[^\s?]*)
  * `* ` in place of `== Info: `; a pseudo-header such as `:path` counts too).
  */
 const CURL_HEADER =
-  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|^\s*\*\s+(?:Added|Replaced) cookie |^\s*< (?:WWW|Proxy)-Authenticate:\s*(?:NTLM|Negotiate) |(?:== Info: |^\s*\* )(?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[:?[\w-]+:|(?:Added|Replaced) cookie )/i;
+  /Send header:|Recv header: Set-Cookie:|^\s*> [\w-]+:|^\s*< Set-Cookie:|^\s*\*\s+(?:Added|Replaced) cookie |(?:== Info: |^\s*\* )(?:(?:\[HTTP\/[23]\] \[\d+\]|h2(?:h3)?) \[:?[\w-]+:|(?:Added|Replaced) cookie )/i;
+
+/**
+ * A challenge that can carry a token, in a `WWW-Authenticate:` or `Proxy-Authenticate:` header
+ * that curl tracing prints (`< ` under GIT_CURL_VERBOSE of older Git, `<= Recv header: ` in the
+ * trace format of newer Git): the rest of the line after the first scheme other than Basic, Digest
+ * and Bearer (NTLM, Negotiate, Kerberos, Mutual, SCRAM-SHA-256, ...) that something follows,
+ * wherever it stands in the header (RFC 9110 lets one header list several challenges). A scheme is
+ * a token after the colon, a comma or a space that `=` does not follow (that is an
+ * auth-param); a quoted string is skipped. Basic, Digest and Bearer carry no secret: their
+ * parameters (realm, nonce, error) are given to anyone before authentication.
+ */
+const AUTH_CHALLENGE =
+  /(?:^\s*<|Recv header:) (?:WWW|Proxy)-Authenticate(?:[^"]|"(?:[^"\\]|\\.)*")*?[\s,:](?!(?:Basic|Digest|Bearer)(?![\w!#$%&'*+.^`|~-]))[\w!#$%&'*+.^`|~-]+[ \t]+(?=[^\s=])/i;
+
+/**
+ * The continuation of a folded header line (obs-fold), which curl prints as its own line: `< `
+ * or `<= Recv header: ` followed by more white space. It may continue a challenge, so it is hidden.
+ */
+const CURL_FOLDED_HEADER = /(?:^\s*< |Recv header: )[ \t]+(?=\S)/;
 
 /**
  * Split a command line that Git quoted for a trace (words separated by spaces, single-quoted

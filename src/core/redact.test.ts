@@ -899,8 +899,63 @@ describe('libcurl verbose request headers (older Git under GIT_CURL_VERBOSE)', (
     expect(redactText('< Location: /r2/info/refs\n')).toBe('< Location: /r2/info/refs\n');
   });
 
+  it('hides the token of any challenge but Basic, Digest and Bearer, wherever it stands', () => {
+    const recv = '12:00:00.000000 http.c:804 <= Recv header: ';
+    expect(redactText(`${recv}WWW-Authenticate: Basic realm="x", Negotiate tok\n`)).toBe(
+      `${recv}WWW-Authenticate: Basic realm="x", Negotiate ***\n`,
+    );
+    expect(redactText('< WWW-Authenticate: Basic realm="x", NTLM tok\r\n')).toBe(
+      '< WWW-Authenticate: Basic realm="x", NTLM ***\r\n',
+    );
+    expect(redactText(`${recv}www-authenticate:\tnegotiate tok\n`)).toBe(
+      `${recv}www-authenticate:\tnegotiate ***\n`,
+    );
+    expect(redactText(`${recv}WWW-Authenticate:Negotiate tok\n`)).toBe(
+      `${recv}WWW-Authenticate:Negotiate ***\n`,
+    );
+    expect(redactText(`${recv}WWW-Authenticate: Kerberos tok\n`)).toBe(
+      `${recv}WWW-Authenticate: Kerberos ***\n`,
+    );
+    expect(redactText(`${recv}WWW-Authenticate: Mutual tok\n`)).toBe(
+      `${recv}WWW-Authenticate: Mutual ***\n`,
+    );
+    expect(redactText(`${recv}WWW-Authenticate: SCRAM-SHA-256 realm="x", data=tok\n`)).toBe(
+      `${recv}WWW-Authenticate: SCRAM-SHA-256 ***\n`,
+    );
+    // a quoted comma and scheme-like words inside a quoted string are skipped
+    expect(redactText(`${recv}WWW-Authenticate: Basic realm="a, Negotiate b"\n`)).toBe(
+      `${recv}WWW-Authenticate: Basic realm="a, Negotiate b"\n`,
+    );
+    for (const kept of [
+      'WWW-Authenticate: Digest realm="x", nonce="n", opaque="o", algorithm=MD5',
+      'WWW-Authenticate: Bearer realm="y", error="invalid_token", error_description="expired"',
+      'WWW-Authenticate: Negotiate',
+      'WWW-Authenticate: Negotiate, NTLM',
+      'Proxy-Authenticate: Basic realm="proxy"',
+    ]) {
+      expect(redactText(`${recv}${kept}\n`)).toBe(`${recv}${kept}\n`);
+    }
+  });
+
+  it('hides the continuation of a folded header line', () => {
+    expect(redactText('12:00:00.000000 http.c:804 <= Recv header:  Negotiate tok\n')).toBe(
+      '12:00:00.000000 http.c:804 <= Recv header:  ***\n',
+    );
+    expect(redactText('<   NTLM tok\r\n')).toBe('<   ***\r\n');
+    expect(redactText('<= Recv header: \n')).toBe('<= Recv header: \n');
+  });
+
   it('hides an NTLM challenge, a cookie after two spaces, and headers after a padded request line', () => {
     expect(redactText('< WWW-Authenticate: NTLM tok\r\n')).toBe('< WWW-Authenticate: NTLM ***\r\n');
+    expect(
+      redactText('15:46:37.561032 http.c:804 <= Recv header: WWW-Authenticate: Negotiate tok\n'),
+    ).toBe('15:46:37.561032 http.c:804 <= Recv header: WWW-Authenticate: Negotiate ***\n');
+    expect(redactText('<= Recv header: Proxy-Authenticate: NTLM tok\n')).toBe(
+      '<= Recv header: Proxy-Authenticate: NTLM ***\n',
+    );
+    expect(redactText('<= Recv header: WWW-Authenticate: Basic realm="x"\n')).toBe(
+      '<= Recv header: WWW-Authenticate: Basic realm="x"\n',
+    );
     expect(redactText('< WWW-Authenticate: Basic realm="x"\r\n')).toBe(
       '< WWW-Authenticate: Basic realm="x"\r\n',
     );
