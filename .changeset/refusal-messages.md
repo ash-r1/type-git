@@ -1,7 +1,0 @@
----
-'type-git': patch
----
-
-A refusal to overwrite local changes now keeps the paths Git lists in `GitError.message`, as Git prints them (`Your local changes to the following files would be overwritten by merge:` followed by the paths, a tab before each; merge's own check of staged changes lists them on one line after two spaces, and the per-entry forms such as `Entry 'f' not uptodate. Cannot merge.` name their path), for `switch`, `checkout`, `merge`, `pull`, `cherryPick`, `revert`, `rebase`, `stashPop`/`stashApply` and `reset` with `merge`. Before, the message held only the first line, and for `cherryPick` and `rebase` on some Git releases not even that (`cherry-pick failed`, `Could not detach HEAD`). Up to 20 paths are listed; past that, a last line counts the rest (`... and 30 more lines`), as for every list a message carries.
-
-A step refused because the index still holds unmerged paths, such as `continue` before every conflict is resolved, now has `category` `'conflict'` instead of `'unknown'`, and its message names the refused step (`Committing is not possible because you have unmerged files.`) instead of `Exiting because of an unresolved conflict.`. `rebase()` with `continue`, which Git refuses on standard output, now reports (when paths are unmerged) `You must edit all merge conflicts and then mark them as resolved using git add` (before: `Git exited with code 1`), and `isUnresolvedConflict()` recognizes it. `mergeEx()` still throws when Git refuses to start the merge over unmerged paths left from earlier.
