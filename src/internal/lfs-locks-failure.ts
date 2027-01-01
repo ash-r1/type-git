@@ -44,16 +44,19 @@ export type LfsLocksFailure = {
   /** What went wrong, for the error message. */
   reason: string;
   category: GitErrorCategory;
+  /** The trace lines of the requests and their answers, without the traced body chunks. */
+  exchange: string[];
 };
 
 /**
  * The failure the trace and the other standard error lines (`rest`) of a `git lfs locks --json`
  * that exited 0 show: the last request to the lock server got no answer (a broken connection), or
- * the last answer was 400 or more, or, when no request shows, git-lfs printed a `fatal:` or `error:` line
- * (as when it could not get credentials before asking). `undefined` otherwise: after an answer
- * below 400 (a `fatal:` of a credential helper that another helper followed
- * did not stop the listing), and when nothing shows (a remote without an HTTP lock server, where
- * the trace tells nothing). A TLS failure shows as a request without an answer (`network`).
+ * the last answer was 400 or more, or, when no request shows, git-lfs printed a `fatal:` or
+ * `error:` line (as when it could not get credentials before asking). `undefined` otherwise: after
+ * an answer below 400 (a `fatal:` of a credential helper that another helper followed did not stop
+ * the listing), and when nothing shows (a remote without an HTTP lock server, where the trace tells
+ * nothing). A TLS failure shows as a request without an answer (`network`). A later page is seen
+ * only after a first page whose body git-lfs traced on one line (see above).
  */
 export function lfsLocksFailure(
   trace: readonly string[],
@@ -65,6 +68,7 @@ export function lfsLocksFailure(
   let status = 0;
   // the body traced since the last status, chunk after chunk
   let body = '';
+  const exchange: string[] = [];
   for (const line of trace) {
     const asked = HTTP_REQUEST.exec(line)?.[1];
     const again =
@@ -73,6 +77,7 @@ export function lfsLocksFailure(
       request = asked;
       requested = true;
       answered = false;
+      exchange.push(line);
       continue;
     }
     const match = HTTP_STATUS.exec(line);
@@ -80,6 +85,7 @@ export function lfsLocksFailure(
       answered = true;
       status = Number(match[1]);
       body = '';
+      exchange.push(line);
       continue;
     }
     if (answered) {
@@ -87,10 +93,14 @@ export function lfsLocksFailure(
     }
   }
   if (requested && !answered) {
-    return { reason: 'the lock server did not answer', category: 'network' };
+    return { reason: 'the lock server did not answer', category: 'network', exchange };
   }
   if (requested && status >= 400) {
-    return { reason: `the lock server answered HTTP ${status}`, category: statusCategory(status) };
+    return {
+      reason: `the lock server answered HTTP ${status}`,
+      category: statusCategory(status),
+      exchange,
+    };
   }
   // An answer to the last request: a `fatal:` line before it (a credential helper that failed
   // before another one answered) did not stop the listing.
@@ -98,7 +108,7 @@ export function lfsLocksFailure(
     return undefined;
   }
   if (FAILURE_LINE.test(rest)) {
-    return { reason: rest.trim(), category: detectErrorCategory(rest) };
+    return { reason: rest.trim(), category: detectErrorCategory(rest), exchange };
   }
   return undefined;
 }

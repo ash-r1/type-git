@@ -6,7 +6,12 @@ const exec = '10:33:26.092262 git.c:749               trace: exec: git-lfs locks
 
 function failureOf(stderr: string) {
   const { trace, rest } = splitTrace(stderr);
-  return lfsLocksFailure(trace, rest);
+  const failure = lfsLocksFailure(trace, rest);
+  if (failure === undefined) {
+    return undefined;
+  }
+  const { exchange: _exchange, ...rest2 } = failure;
+  return rest2;
 }
 
 describe('lfsLocksFailure', () => {
@@ -81,6 +86,17 @@ describe('lfsLocksFailure', () => {
           `${T}HTTP: GET http://h/locks\n${T}HTTP: 403\n${T}HTTP: 200`,
       ),
     ).toEqual({ reason: 'the lock server answered HTTP 403', category: 'auth' });
+  });
+
+  it('keeps the requests and answers, without the body chunks, for the error', () => {
+    const { trace, rest } = splitTrace(
+      `${T}HTTP: GET http://h/locks\n${T}HTTP: 503\n${T}HTTP: {"message":"\n${T}HTTP: 404\n` +
+        `${T}HTTP: "}`,
+    );
+    expect(lfsLocksFailure(trace, rest)?.exchange).toEqual([
+      `${T}HTTP: GET http://h/locks`,
+      `${T}HTTP: 503`,
+    ]);
   });
 
   it('is undefined when no request shows and nothing failed', () => {

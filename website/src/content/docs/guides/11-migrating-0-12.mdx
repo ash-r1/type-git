@@ -224,17 +224,19 @@ await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
 ## `lfsLocks()` throws when the lock server request fails
 
 `git lfs locks --json` prints `[]` and exits 0 whatever happens to its request to the lock server
-(refused credentials, a 404, a 5xx, a broken connection), and `lfsLocks()` used to return that
-`[]`, which a repository without locks also returns. Unless `local` or `cached` is set, it now
-runs the command with `GIT_TRACE=1` and throws a `GitError` (kind `NonZeroExit`, exit code 0) when
-the trace shows that the last answer was 400 or more or the last request got none, or, with no request
-shown, git-lfs printed a `fatal:` or `error:` line. The category is `auth` for 401, 403 and 407,
-`lfs` for 404 (not retryable), 429 and 5xx, and `network` for no answer (a TLS failure too). Git
-is still started once. A remote without an HTTP lock server (none, `file://`, SSH only) shows no
+(refused credentials, a 404, a 5xx, a broken connection), and `lfsLocks()` used to return that `[]`,
+which a repository without locks also returns. Unless `local` or `cached` is set, it now runs the
+command with `GIT_TRACE=1` and throws a `GitError` (kind `NonZeroExit`, exit code 0) when the trace
+shows that the last answer was 400 or more or the last request got none, or, with no request shown,
+git-lfs printed a `fatal:` or `error:` line. The category is `auth` for 401, 403 and 407, `lfs` for
+404 (not retryable), 429 and 5xx, and `network` for no answer (a TLS failure too). Git is still
+started once. A later page of a long listing is checked only when git-lfs traced the body of the
+page before it on one line: after a pretty-printed (multi-line) body, a failed later page still
+gives what came before. A remote without an HTTP lock server (none, `file://`, SSH only) shows no
 request, so `[]` still comes back there. A server that stores LFS objects but has no locks API
-answers the search with 404, so `lfsLocks()` throws there too: a `GitError` of category `lfs`
-whose `isRetryable()` is `false` (a 429 or 5xx is retryable). Catch the error where an
-unreachable lock server, or one without the locks API, should count as "no locks":
+answers the search with 404, so `lfsLocks()` throws there too: a `GitError` of category `lfs` whose
+`isRetryable()` is `false` (a 429 or 5xx is retryable). Catch the error where an unreachable lock
+server, or one without the locks API, should count as "no locks":
 
 ```ts
 import * as git from 'type-git';

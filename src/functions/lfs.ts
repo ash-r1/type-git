@@ -837,7 +837,9 @@ export async function lfsUnlock(
  * request got none, or, with no request shown, git-lfs printed a `fatal:` or `error:` line. Its category is
  * `auth` for 401, 403 and 407, `lfs` for 404 (not retryable), 429 and 5xx, and `network` for no
  * answer, which a TLS failure also is here. When no request shows (no remote, a `file://` or
- * SSH-only remote) and nothing failed, `[]` still does not prove that no file is locked.
+ * SSH-only remote) and nothing failed, `[]` still does not prove that no file is locked. A later
+ * page of a long listing is checked only after a page body that git-lfs traced on one line (not
+ * after pretty-printed JSON).
  */
 export async function lfsLocks(
   repo: WorktreeRepo,
@@ -917,9 +919,8 @@ export async function lfsLocks(
         argv: ['git', ...args],
         exitCode: result.exitCode,
         stdout: result.stdout,
-        stderr: [...trace.filter((line) => line.includes('trace git-lfs: HTTP: ')), rest]
-          .join('\n')
-          .trim(),
+        // the requests and answers only: a traced body chunk such as `404` would read as one
+        stderr: [...failure.exchange, rest].join('\n').trim(),
       },
       failure.category,
     );

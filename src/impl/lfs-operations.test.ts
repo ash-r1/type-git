@@ -897,6 +897,30 @@ describe('lfs lock commands', () => {
     expect([missing.category, missing.isRetryable()]).toEqual(['lfs', false]);
   });
 
+  it('decides retrying by the answer, not by a traced body chunk that reads as a status', async () => {
+    const trace = '10:34:11.831976 trace git-lfs: HTTP: ';
+    const answer = (status: number, chunk: number) => ({
+      stdout: '[]',
+      stderr:
+        `${trace}GET http://h/r.git/info/lfs/locks\n${trace}${status}\n` +
+        `${trace}{"message":"\n${trace}${chunk}\n${trace}"}\n`,
+    });
+    const repo = createWorktreeRepo(
+      new CliRunner(createMockAdapters([answer(503, 404), answer(404, 503)])),
+      '/repo',
+    );
+    const unavailable = (await tg.lfsLocks(repo).catch((e: unknown) => e)) as GitError;
+    expect([unavailable.message, unavailable.isRetryable()]).toEqual([
+      'git lfs locks reported no error, but the lock server answered HTTP 503',
+      true,
+    ]);
+    const missing = (await tg.lfsLocks(repo).catch((e: unknown) => e)) as GitError;
+    expect([missing.message, missing.isRetryable()]).toEqual([
+      'git lfs locks reported no error, but the lock server answered HTTP 404',
+      false,
+    ]);
+  });
+
   it('refuses a negative locks limit unless the search is local or cached', async () => {
     const adapters = createMockAdapters([{ stdout: '[]' }, { stdout: '[]' }]);
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
