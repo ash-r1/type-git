@@ -300,14 +300,15 @@ describe.runIf(process.platform === 'win32')('the PowerShell script on Windows',
 
   it('takes both windows after the clock was set forward, and nothing between them', () => {
     // Set forward by 5 s during a 1 s run: stamps before the change lie in [0, 1 s], after it in
-    // [5 s, 6 s] (ms after the spawn); the stop is stamped at 6 s.
+    // [5 s, 6 s] (ms after the spawn); the stop is stamped at 6 s. No pid is a multiple of 4, as
+    // every Windows pid is: the script skips its own pid, which could be one of them.
     const processes: [number, string, number][] = [
       [1001, 'helper.exe', 500],
       [1002, 'helper.exe', 3000],
       [1003, 'helper.exe', 5500],
-      [1004, 'git.exe', -10],
-      [1005, 'helper.exe', -10],
-      [1006, 'git.exe', 7000],
+      [1005, 'git.exe', -10],
+      [1006, 'helper.exe', -10],
+      [1007, 'git.exe', 7000],
     ];
     const objects = processes.map(
       ([pid, name, created]) =>
@@ -326,7 +327,7 @@ describe.runIf(process.platform === 'win32')('the PowerShell script on Windows',
         "$found -join ','",
       ].join('\n'),
     );
-    expect(output.trim()).toBe('1001,1003,1004');
+    expect(output.trim()).toBe('1001,1003,1005');
   });
 
   it('retries a listing that fails, and fails only when every attempt does', () => {
