@@ -13,12 +13,18 @@
  * (`?access_token=...`, a presigned `X-Amz-Signature`) is replaced too, in all of these, and so is
  * the line a credential helper printed that Git quotes in `warning: invalid credential line: `
  * (a helper that prints a bare token), and the script of an inline `credential.helper` (`!...`)
- * and a `sendemail.smtpPass` value in argv. A GIT_TRACE2_PERF row and a GIT_TRACE2_EVENT `argv`
+ * and a `sendemail.smtpPass` value in argv, as are the values of `core.sshCommand`,
+ * `core.gitProxy`, `imap.pass`, `imap.tunnel` and proxies (`http[.<url>].proxy`,
+ * `remote.<name>.proxy`) set with `-c`. Every piece of an HTTP answer's body that git-lfs traces
+ * (`trace git-lfs: HTTP: <piece>`, with the lines it goes on in and the copy GIT_CURL_VERBOSE
+ * writes) is replaced, since a batch answer carries the tokens of its actions. A GIT_TRACE2_PERF row and a GIT_TRACE2_EVENT `argv`
  * keep only the program and command of the command line they echo. The `stdout` of an audit `end` event has URL user information, queries and
- * `extraHeader` values replaced (all of it for a `git config` call that names an `extraHeader`).
+ * the values of the config keys above, `extraHeader` and credential helpers replaced (all of it
+ * for a `git config` listing without `-z` that names one of them).
  * The `stdout` of a `GitError`, the results of `raw()` and other commands, and the streams passed
  * to progress callbacks are reported as they are, and so are proxy credentials written without a
- * scheme (`user:pass@proxy`) and a password given to `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
+ * scheme (`user:pass@proxy`) outside those config values and a password given to
+ * `send-email --smtp-pass`. In a `git config` call every word after the name is hidden, and so is
  * every word of the command that `submodule foreach`, `bisect run` or `for-each-repo` runs.
  */
 
@@ -207,45 +213,282 @@ export function redactText(text: string): string {
   // GIT_CURL_VERBOSE): only the request line has the `> ` mark, and the header lines after it,
   // up to the empty line, are bare (`Authorization: Bearer ...`, `Cookie: ...`).
   let requestHeaders = false;
-  return classifyLines(text)
-    .map(({ line, kind, prefix }) => {
-      // A line inside an echo whose quote has not closed is part of that echo, whatever it looks
-      // like (a Trace2 event line included).
-      if (kind === 'continuation') {
-        return `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`;
+  const redactOne = ({ line, kind, prefix }: ClassifiedLine): string => {
+    // A line inside an echo whose quote has not closed is part of that echo, whatever it looks
+    // like (a Trace2 event line included).
+    if (kind === 'continuation') {
+      return `${REDACTED}${LINE_END.exec(line)?.[0] ?? ''}`;
+    }
+    const end = LINE_END.exec(line)?.[0] ?? '';
+    const body = line.slice(0, line.length - end.length);
+    if (requestHeaders) {
+      const header = BARE_HEADER.exec(body);
+      if (header !== null) {
+        return `${header[0]}${REDACTED}${end}`;
       }
-      const end = LINE_END.exec(line)?.[0] ?? '';
-      const body = line.slice(0, line.length - end.length);
-      if (requestHeaders) {
-        const header = BARE_HEADER.exec(body);
-        if (header !== null) {
-          return `${header[0]}${REDACTED}${end}`;
-        }
-        if (FOLDED_HEADER.test(body)) {
-          return `${REDACTED}${end}`;
-        }
-        requestHeaders = false;
+      if (FOLDED_HEADER.test(body)) {
+        return `${REDACTED}${end}`;
       }
-      if (LOCATION_QUERY.test(body)) {
-        return redactLine(`${body.replace(LOCATION_QUERY, '$1?***')}${end}`);
+      requestHeaders = false;
+    }
+    if (LOCATION_QUERY.test(body)) {
+      return redactLine(`${body.replace(LOCATION_QUERY, '$1?***')}${end}`);
+    }
+    if (CURL_REQUEST_LINE.test(body)) {
+      requestHeaders = true;
+      // The target is the path of the URL (the whole URL through a proxy), and its query can
+      // carry a token as the URL's query does.
+      const target = body.replace(REQUEST_TARGET_QUERY, '$1?***$2');
+      return redactLine(`${target}${end}`);
+    }
+    if (TRACE2_EVENT.test(line)) {
+      return redactTraceEvent(line);
+    }
+    if (kind === 'echo') {
+      const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
+      return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
+    }
+    return redactLine(line);
+  };
+  const classified = classifyLines(text);
+  const mask = lfsBodyMask(classified);
+  return classified
+    .map((line, index) => {
+      const { parts, end } = mask[index] as MaskedLine;
+      if (parts === undefined) {
+        return redactOne(line);
       }
-      if (CURL_REQUEST_LINE.test(body)) {
-        requestHeaders = true;
-        // The target is the path of the URL (the whole URL through a proxy), and its query can
-        // carry a token as the URL's query does.
-        const target = body.replace(REQUEST_TARGET_QUERY, '$1?***$2');
-        return redactLine(`${target}${end}`);
-      }
-      if (TRACE2_EVENT.test(line)) {
-        return redactTraceEvent(line);
-      }
-      if (kind === 'echo') {
-        const echo = redactTraceEcho(line.slice(prefix, line.length - end.length));
-        return `${line.slice(0, prefix)}${echo ?? REDACTED}${end}`;
-      }
-      return redactLine(line);
+      return parts
+        .map((part, at) => {
+          const partEnd = at === parts.length - 1 ? end : '';
+          if (part.chunkStart !== undefined) {
+            return `${part.text.slice(0, part.chunkStart)}${REDACTED}${partEnd}`;
+          }
+          if (part.hidden === part.text.length) {
+            return part.text === '' ? partEnd : `${REDACTED}${partEnd}`;
+          }
+          const [own] = classifyLines(`${part.text.slice(part.hidden)}${partEnd}`);
+          const redacted = own === undefined ? partEnd : redactOne(own);
+          return part.hidden > 0 ? `${REDACTED}${redacted}` : redacted;
+        })
+        .join('');
     })
     .join('');
+}
+
+/** A git-lfs trace line (`<time> trace git-lfs: ...`), also where it does not start a line. */
+const LFS_TRACE_PART = /\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: /g;
+
+/** A timed line: a Git or git-lfs trace line. */
+const TIMED_PART = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s/;
+
+/** git-lfs's trace of HTTP (lfshttp/verbose.go): a request, the status of its answer or a body. */
+const LFS_HTTP_TRACE = /^(\s*\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: HTTP: )(.*)$/;
+const LFS_HTTP_REQUEST = /^[A-Z]+ [a-z][\w+.-]*:\/\/\S+\s*$/;
+const LFS_HTTP_STATUS = /^\d{3}\s*$/;
+/** The status line of an answer in curl-style verbose output (git-lfs under GIT_CURL_VERBOSE). */
+const CURL_RESPONSE_STATUS = /^\s*< HTTP\/[\d.]+ \d{3}/;
+
+/** `line` cut before each git-lfs trace line that follows other text on it. */
+function lfsTraceParts(line: string): string[] {
+  const parts: string[] = [];
+  let start = 0;
+  LFS_TRACE_PART.lastIndex = 0;
+  for (let match = LFS_TRACE_PART.exec(line); match !== null; match = LFS_TRACE_PART.exec(line)) {
+    if (match.index > start && line.slice(start, match.index).trim() !== '') {
+      parts.push(line.slice(start, match.index));
+      start = match.index;
+    }
+  }
+  parts.push(line.slice(start));
+  return parts;
+}
+
+interface MaskedPart {
+  readonly text: string;
+  /** How many characters from the start of `text` are a body. */
+  hidden: number;
+  /** For a traced body piece, where the piece starts: all of `text` after it is a body. */
+  chunkStart?: number;
+}
+
+interface MaskedLine {
+  /** The parts of the line, or `undefined` for a line that has no body and no git-lfs trace. */
+  readonly parts: MaskedPart[] | undefined;
+  readonly end: string;
+}
+
+/**
+ * Where the bodies of the HTTP answers that git-lfs traces (GIT_TRACE, GIT_CURL_VERBOSE,
+ * GIT_TRANSFER_TRACE) are. git-lfs writes each piece of a JSON, text, XML or HTML body it reads as
+ * `trace git-lfs: HTTP: <piece>` (lfshttp/verbose.go), and a piece can hold line breaks, after
+ * which its lines carry no trace prefix; under GIT_CURL_VERBOSE (curl-style `< HTTP/1.1 200` lines)
+ * it then writes the piece again as it is, with no line end, so the next trace line can follow it
+ * on the same line. A body can carry secrets (the `header` and signed `href` of a batch answer's
+ * actions), so every piece is hidden, with the lines it goes on in and the copy. Without that copy,
+ * a JSON body goes on while its brackets are open and any other body up to the next trace line;
+ * with it, the lines up to the next trace line are the rest of the piece and its copy, and when
+ * they cannot be told from text that follows them, all of them are taken for the body.
+ */
+function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
+  const masked: MaskedLine[] = lines.map(({ line, kind }) => {
+    const end = LINE_END.exec(line)?.[0] ?? '';
+    if (kind === 'continuation' || kind === 'echo' || !line.includes(' trace git-lfs: ')) {
+      // An untimed line can still be a body: it gets its parts below when it is one.
+      return { parts: undefined, end };
+    }
+    const parts = lfsTraceParts(line.slice(0, line.length - end.length));
+    return { parts: parts.map((text) => ({ text, hidden: 0 })), end };
+  });
+  // Every part in order, with the line it is in (a line without git-lfs trace is one part).
+  const flat: { line: number; part: MaskedPart; timed: boolean }[] = [];
+  masked.forEach((entry, index) => {
+    const classified = lines[index] as ClassifiedLine;
+    const parts =
+      entry.parts ??
+      (classified.kind === 'continuation' || classified.kind === 'echo'
+        ? undefined
+        : [
+            {
+              text: classified.line.slice(0, classified.line.length - entry.end.length),
+              hidden: 0,
+            },
+          ]);
+    if (parts === undefined) {
+      flat.push({ line: index, part: { text: '', hidden: 0 }, timed: true });
+      return;
+    }
+    for (const part of parts) {
+      flat.push({ line: index, part, timed: TIMED_PART.test(part.text) });
+    }
+  });
+  let verbose = false;
+  let body: string | undefined;
+  const touched = new Set<number>();
+  for (let index = 0; index < flat.length; index++) {
+    const { part, timed } = flat[index] as (typeof flat)[number];
+    if (!timed) {
+      if (CURL_RESPONSE_STATUS.test(part.text)) {
+        verbose = true;
+      }
+      continue;
+    }
+    const http = LFS_HTTP_TRACE.exec(part.text);
+    if (http === null) {
+      continue;
+    }
+    const content = http[2] ?? '';
+    if (LFS_HTTP_REQUEST.test(content)) {
+      verbose = false;
+      body = undefined;
+      continue;
+    }
+    if (LFS_HTTP_STATUS.test(content)) {
+      body = '';
+      continue;
+    }
+    part.chunkStart = (http[1] ?? '').length;
+    body = `${body ?? ''}${content}`;
+    // The untimed parts up to the next timed one.
+    let last = index;
+    while (last + 1 < flat.length && !(flat[last + 1] as (typeof flat)[number]).timed) {
+      last++;
+    }
+    const following = flat.slice(index + 1, last + 1);
+    if (verbose) {
+      const hidden = copiedPiece(
+        content,
+        following.map(({ part: p }) => p.text),
+      );
+      let left = hidden;
+      for (const entry of following) {
+        const length = Math.min(entry.part.text.length, left);
+        entry.part.hidden = length;
+        touched.add(entry.line);
+        left -= entry.part.text.length + 1;
+        if (left < 0) {
+          break;
+        }
+      }
+    } else {
+      for (const entry of following) {
+        if (bodyComplete(body)) {
+          break;
+        }
+        body += `\n${entry.part.text}`;
+        entry.part.hidden = entry.part.text.length;
+        touched.add(entry.line);
+      }
+    }
+    index = last;
+  }
+  // A line without git-lfs trace whose text is a body gets its one part.
+  for (const index of touched) {
+    const entry = masked[index] as MaskedLine;
+    if (entry.parts === undefined) {
+      const part = flat.find((candidate) => candidate.line === index)?.part;
+      masked[index] = { parts: part === undefined ? undefined : [part], end: entry.end };
+    }
+  }
+  return masked;
+}
+
+/**
+ * How many characters of `lines` (joined with line breaks) git-lfs wrote for a piece whose first
+ * line is `first`, under GIT_CURL_VERBOSE: the rest of the piece, a line break, and the whole
+ * piece again (`<rest>\n<first>\n<rest>`), or only `first` again for a piece without line
+ * breaks. All of them when neither fits.
+ */
+function copiedPiece(first: string, lines: readonly string[]): number {
+  const text = lines.join('\n');
+  if (text.startsWith(first) && !text.slice(first.length).startsWith('\n')) {
+    return first.length;
+  }
+  for (
+    let at = text.indexOf(`\n${first}\n`);
+    at !== -1;
+    at = text.indexOf(`\n${first}\n`, at + 1)
+  ) {
+    const rest = text.slice(0, at);
+    const copyStart = at + first.length + 2;
+    if (text.startsWith(rest, copyStart)) {
+      return copyStart + rest.length;
+    }
+  }
+  return text.length;
+}
+
+/**
+ * Whether a traced body is whole: a JSON object or array whose brackets are all closed. Any other
+ * body is taken to go on (up to the next trace line).
+ */
+function bodyComplete(body: string): boolean {
+  const start = body.search(/\S/);
+  if (start === -1 || (body[start] !== '{' && body[start] !== '[')) {
+    return false;
+  }
+  let depth = 0;
+  let quoted = false;
+  for (let index = start; index < body.length; index++) {
+    const char = body[index];
+    if (quoted) {
+      if (char === '\\') {
+        index++;
+      } else if (char === '"') {
+        quoted = false;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === '{' || char === '[') {
+      depth++;
+    } else if (char === '}' || char === ']') {
+      depth--;
+      if (depth === 0) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 /**
@@ -286,7 +529,7 @@ export function redactStdout(text: string): string {
 const STDOUT_MARKER = /:\/\/|extraheader/gi;
 
 /** A config key whose value is a secret: an `extraHeader`, a credential helper, an SMTP password. */
-const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
+const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\.|imap\.|sshcommand|gitproxy|proxy/i;
 
 /**
  * A config entry as `git config` prints it: `<key>=<value>` (`--list`) or `<key> <value>`
@@ -314,7 +557,7 @@ export function listsSecretConfig(text: string): boolean {
   // hold spaces and `=`, so the key cannot always be told from its value, and hiding a listing
   // that only mentions such a word costs less than leaking one.
   for (const line of text.toLowerCase().split('\n')) {
-    if (line.includes('extraheader') || line.includes('.smtppass')) {
+    if (line.includes('extraheader') || line.includes('.smtppass') || SECRET_KEY_WORDS.test(line)) {
       return true;
     }
     const credential = line.indexOf('credential.');
@@ -332,13 +575,26 @@ export function listsSecretConfig(text: string): boolean {
  */
 const CONFIG_ENTRY_NUL = /(^|\0)([^\n\0]+)(\n)[^\0]*/g;
 
+/** The keys of SECRET_ASSIGNMENT where they stand in a line of `git config` output. */
+const SECRET_KEY_WORDS =
+  /(?:^|[\s\t])(?:imap\.(?:pass|tunnel)|core\.(?:sshcommand|gitproxy)|(?:http|remote)\.(?:[^=\n]*\.)?proxy)[= ]/;
+
 /**
- * Whether a config key holds a secret: an `extraHeader` (`http.<url>.extraHeader`), an SMTP
- * password, or a credential helper (`credential.helper`, `credential.<url>.helper`).
+ * Whether a config key holds a secret: an `extraHeader` (`http.<url>.extraHeader`), an SMTP or
+ * IMAP password, a credential helper (`credential.helper`, `credential.<url>.helper`), or a
+ * command or address that can carry one: `core.sshCommand` (`sshpass -p <password> ssh`),
+ * `core.gitProxy`, `imap.tunnel`, and a proxy (`http[.<url>].proxy`, `remote.<name>.proxy`),
+ * whose user information Git takes without a scheme too (`user:password@proxy`).
  */
 function isSecretConfigKey(key: string): boolean {
   const lower = key.toLowerCase();
-  if (lower.endsWith('extraheader') || lower.endsWith('.smtppass')) {
+  if (
+    lower.endsWith('extraheader') ||
+    lower.endsWith('.smtppass') ||
+    /^(?:imap\.(?:pass|tunnel)|core\.(?:sshcommand|gitproxy)|(?:http|remote)\..*\.proxy|http\.proxy)$/.test(
+      lower,
+    )
+  ) {
     return true;
   }
   const credential = lower.indexOf('credential.');
@@ -647,12 +903,17 @@ export function redactArgvWord(word: string): string {
     const inlineHelper = INLINE_HELPER.exec(redacted);
     return inlineHelper === null ? redacted : `${inlineHelper[0]}${REDACTED}`;
   }
-  const smtpPass = SMTP_PASS.exec(redacted);
-  return redactUrlUserinfo(smtpPass === null ? redacted : `${smtpPass[0]}${REDACTED}`);
+  const secret = SECRET_ASSIGNMENT.exec(redacted);
+  return redactUrlUserinfo(secret === null ? redacted : `${secret[0]}${REDACTED}`);
 }
 
-/** A `sendemail.smtpPass` or `sendemail.<identity>.smtpPass` assignment, up to `=`. */
-const SMTP_PASS = /^(?:-c|--config=)?sendemail\.(?:[^\s=]*\.)?smtppass=/i;
+/**
+ * An assignment, up to `=`, of a key whose value can hold a secret (see isSecretConfigKey):
+ * `sendemail[.<identity>].smtpPass`, `imap.pass`, `imap.tunnel`, `core.sshCommand`,
+ * `core.gitProxy`, and a proxy (`http[.<url>].proxy`, `remote.<name>.proxy`).
+ */
+const SECRET_ASSIGNMENT =
+  /^(?:-c|--config=)?(?:sendemail\.(?:[^\s=]*\.)?smtppass|imap\.(?:pass|tunnel)|core\.(?:sshcommand|gitproxy)|(?:http|remote)\.(?:[^\s=]*\.)?proxy)=/i;
 
 /** A `credential.helper` or `credential.<url>.helper` assignment of a shell script, up to `!`. */
 const INLINE_HELPER = /^(?:-c|--config=)?credential\.(?:\S*\.)?helper=!/i;

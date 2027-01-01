@@ -980,3 +980,124 @@ describe('libcurl verbose request headers (older Git under GIT_CURL_VERBOSE)', (
     expect(redactText('Note: see the docs\n')).toBe('Note: see the docs\n');
   });
 });
+
+describe('config values that can carry a secret besides helpers and headers', () => {
+  it('hides core.sshCommand, core.gitProxy, imap.pass, imap.tunnel and proxies in a listing', () => {
+    const listing = [
+      'core.sshcommand=sshpass -p hunter2 ssh',
+      'core.gitproxy=proxy-cmd --token tok1',
+      'imap.pass=tok2',
+      'imap.tunnel=ssh -q user:tok3@imap.example.com /usr/bin/imapd',
+      'http.proxy=user:tok4@proxy.example.com:3128',
+      'http.https://example.com/.proxy=user:tok5@proxy.example.com',
+      'remote.origin.proxy=user:tok6@proxy.example.com',
+      'http.proxyauthmethod=basic',
+      'core.editor=vi',
+      '',
+    ].join('\n');
+    const out = redactStdout(listing);
+    expect(out).not.toMatch(/hunter2|tok\d/);
+    expect(out).toContain('core.sshcommand=***');
+    expect(out).toContain('remote.origin.proxy=***');
+    expect(out).toContain('http.proxyauthmethod=basic');
+    expect(out).toContain('core.editor=vi');
+    const nul = 'global\0core.sshcommand\nsshpass -p hunter2 ssh\0local\0core.editor\nvi\0';
+    expect(redactStdout(nul)).toBe('global\0core.sshcommand\n***\0local\0core.editor\nvi\0');
+    expect(listsSecretConfig('core.sshcommand=sshpass -p x ssh\n')).toBe(true);
+    expect(listsSecretConfig('local\thttp.proxy=u:p@h\n')).toBe(true);
+    expect(listsSecretConfig('core.editor=vi\nhttp.proxyauthmethod=basic\n')).toBe(false);
+  });
+
+  it('hides the same values in -c assignments', () => {
+    expect(redactArgvWord('core.sshCommand=sshpass -p hunter2 ssh')).toBe('core.sshCommand=***');
+    expect(redactArgvWord('-ccore.gitProxy=cmd tok')).toBe('-ccore.gitProxy=***');
+    expect(redactArgvWord('--config=http.proxy=user:tok@proxy:3128')).toBe(
+      '--config=http.proxy=***',
+    );
+    expect(redactArgvWord('remote.origin.proxy=user:tok@proxy')).toBe('remote.origin.proxy=***');
+    expect(redactArgvWord('imap.pass=tok')).toBe('imap.pass=***');
+    expect(redactArgvWord('http.proxyAuthMethod=basic')).toBe('http.proxyAuthMethod=basic');
+  });
+});
+
+describe('bodies of HTTP answers that git-lfs traces', () => {
+  const t = (n: number) => `20:00:50.8983${String(n).padStart(2, '0')}`;
+  const secret = /tok-sig|tok-auth|tok-lock/;
+
+  it('hides a piece that fits on its line and keeps the reason after it', () => {
+    const stderr = [
+      `${t(1)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/objects/batch`,
+      `${t(2)} trace git-lfs: HTTP: 200`,
+      `${t(3)} trace git-lfs: HTTP: {"objects":[{"actions":{"upload":{"href":"http://127.0.0.1:1/s?X-Sig=tok-sig","header":{"Authorization":"RemoteAuth tok-auth"}}}}]}`,
+      `${t(4)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/locks`,
+      `${t(5)} trace git-lfs: HTTP: 500`,
+      `${t(6)} trace git-lfs: HTTP: {"message":"tok-lock"}`,
+      'Locking a.bin failed: lock server exploded',
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain(`${t(3)} trace git-lfs: HTTP: ***\n`);
+    expect(out).toContain(`${t(5)} trace git-lfs: HTTP: 500\n`);
+    expect(out).toContain('\nLocking a.bin failed: lock server exploded\n');
+    expect(out).toContain('HTTP: POST http://127.0.0.1:1/r/info/lfs/locks\n');
+  });
+
+  it('hides the lines a piece goes on in while its JSON is open', () => {
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: 200`,
+      `${t(3)} trace git-lfs: HTTP: {`,
+      '  "objects": [{"href": "http://127.0.0.1:1/st',
+      `${t(4)} trace git-lfs: HTTP: ore?X-Sig=tok-sig",`,
+      '    "header": {"Authorization": "RemoteAuth tok-auth"}',
+      '  }]',
+      '}',
+      'batch response: Fatal error: Server error',
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out.endsWith('***\n***\nbatch response: Fatal error: Server error\n')).toBe(true);
+  });
+
+  it('hides the copy of each piece that GIT_CURL_VERBOSE writes', () => {
+    const stderr = [
+      '< HTTP/1.1 500 Internal Server Error',
+      '< Content-Type: application/vnd.git-lfs+json',
+      '< ',
+      `${t(6)} trace git-lfs: HTTP: {"message":"tok-lock"}`,
+      '{"message":"tok-lock"}Locking a.bin failed: lock server exploded',
+      '< HTTP/1.1 200 OK',
+      '< ',
+      `${t(7)} trace git-lfs: HTTP: {`,
+      '  "href": "http://127.0.0.1:1/st',
+      '{',
+      `  "href": "http://127.0.0.1:1/st${t(8)} trace git-lfs: HTTP: ore?X-Sig=tok-sig",`,
+      '  "header": {"Authorization": "RemoteAuth tok-auth"}',
+      '}',
+      'ore?X-Sig=tok-sig",',
+      '  "header": {"Authorization": "RemoteAuth tok-auth"}',
+      `}${t(9)} trace git-lfs: tq: starting transfer adapter "basic"`,
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain('\n***Locking a.bin failed: lock server exploded\n');
+    expect(out).toContain(`***${t(8)} trace git-lfs: HTTP: ***\n`);
+    expect(out).toContain(`***${t(9)} trace git-lfs: tq: starting transfer adapter "basic"\n`);
+    expect(out.split('\n')).toHaveLength(stderr.split('\n').length);
+  });
+
+  it('hides a text body up to the next trace line', () => {
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: 401`,
+      `${t(3)} trace git-lfs: HTTP: denied for tok-auth`,
+      'see tok-sig',
+      `${t(4)} trace git-lfs: api error: Authentication required`,
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain(`${t(4)} trace git-lfs: api error: Authentication required\n`);
+  });
+});
