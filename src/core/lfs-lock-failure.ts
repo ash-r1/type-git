@@ -5,6 +5,8 @@
  * `unable to get lock id: lfs: ...` in 2.x); what follows `failed:` is the lock server's message.
  */
 
+import { commandIndex } from './redact.js';
+
 /**
  * Why a lock or unlock failed:
  * - `lock-refused`: the server refused `git lfs lock` (the file is already locked, by anyone, or
@@ -29,14 +31,18 @@ const UNLOCK_BY_ID_REFUSED = /^Unable to unlock .+: /m;
 const UNLOCK_OWN_FAILURE =
   /^(?:unable to get lock (?:ID|id): |Unable to determine path: |Exactly one of --id or a set of paths must be provided|warning: |fatal: |error: )/;
 
-/** The git-lfs subcommand of `argv` (`git [-C <dir>] [-c ...] lfs <subcommand> ...`). */
+/**
+ * The git-lfs subcommand of `argv` (`git [-C <dir>] [-c ...] lfs <subcommand> ...`), found after
+ * Git's global options and their values, so a directory named `lfs` is not taken for the command.
+ */
 function lfsSubcommand(argv: readonly string[]): string | undefined {
-  for (let i = 0; i + 1 < argv.length; i += 1) {
-    if (argv[i] === 'lfs' && (argv[i + 1] === 'lock' || argv[i + 1] === 'unlock')) {
-      return argv[i + 1];
-    }
-  }
-  return undefined;
+  const command = commandIndex(argv);
+  const subcommand = argv[command + 1];
+  return command !== -1 &&
+    argv[command] === 'lfs' &&
+    (subcommand === 'lock' || subcommand === 'unlock')
+    ? subcommand
+    : undefined;
 }
 
 /**

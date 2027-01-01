@@ -3616,8 +3616,8 @@ export type LfsPushOpts = CheckedOptions<
     /**
      * The ref whose objects are pushed. Without `all`, git-lfs skips the objects that a
      * remote-tracking ref of the remote already reaches, as `git lfs push <remote> <ref>` does.
-     * Without `ref`, `all` and `objectId`, git-lfs refuses the call (`At least one ref must be
-     * supplied without --all`).
+     * Without `ref`, `all` and `objectId`, git-lfs 3 refuses the call (`At least one ref must be
+     * supplied without --all`), and git-lfs 2 pushes nothing and succeeds.
      */
     ref?: string;
     /**

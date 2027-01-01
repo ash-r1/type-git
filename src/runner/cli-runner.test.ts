@@ -2311,6 +2311,39 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(auth.lfsLockFailure()).toBeUndefined();
   });
 
+  it.each([
+    [
+      ['lfs', 'lock', 'p.bin'],
+      'Locking p.bin failed: Authorization error: http://h.test/r.git/info/lfs/locks\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Authorization error: http://h.test/r.git/info/lfs/locks/1/unlock\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p.bin'],
+      'unable to get lock ID: Authorization error: http://h.test/r.git/info/lfs/locks?path=p.bin\n',
+    ],
+  ] as const)('an authorization error after the lock prefix is auth, not a refusal: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).toBe('auth');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it('takes the bare error of an unlock request by path as network', async () => {
+    const error = await errorOf(
+      ['lfs', 'unlock', 'p.bin'],
+      'Post "http://h.test/r.git/info/lfs/locks/1/unlock": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    );
+    expect(error.category).toBe('network');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it('does not take a directory named lfs for the command', async () => {
+    const error = await errorOf(['-C', 'lfs', 'unlock'], 'lock is owned by other\n');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
   async function stdoutErrorOf(args: string[], stdout: string, stderr = ''): Promise<GitError> {
     const runner = new CliRunner(createMockAdapters({ exitCode: 1, stdout, stderr }));
     const error = await runner.runOrThrow({ type: 'worktree', workdir: '/r' }, args).then(

@@ -1132,11 +1132,12 @@ const ERROR_PATTERNS: Array<{
   { pattern: /HTTP\s+401/i, category: 'auth' },
   // git-lfs: a 401 or 403 from the LFS server without a message of its own (lfshttp/errors.go
   // defaultErrors, `Authorization error: <url>` before `Check that you have proper access to the
-  // repository`), and a 401 or 403 for one object of a batch response, whose message is the
-  // server's (`[<oid>] <message>: [403] <message>`).
+  // repository`, after the lock commands' own prefix too: `Locking <path> failed: `,
+  // `Unable to unlock <id>: `), and a 401 or 403 for one object of a batch response, whose message
+  // is the server's (`[<oid>] <message>: [403] <message>`).
   {
     pattern: new RegExp(
-      `^(?:${LFS_SMUDGE_PREFIX})?(?:(?:batch (?:request|response): )?(?:LFS: )?Authorization error: |\\[[0-9a-f]{64}\\] .*: \\[40[13]\\] )`,
+      `^(?:${LFS_SMUDGE_PREFIX}|${LFS_LOCK_PREFIX})?(?:(?:batch (?:request|response): )?(?:LFS: )?Authorization error: |\\[[0-9a-f]{64}\\] .*: \\[40[13]\\] )`,
       'm',
     ),
     category: 'auth',
@@ -1267,6 +1268,15 @@ const ERROR_PATTERNS: Array<{
     pattern: new RegExp(
       `^(?:${LFS_SMUDGE_PREFIX})?(?:LFS: |batch (?:request|response): |` +
         `cannot write data to temp(?:orary )?file |${LFS_LOCK_PREFIX}).*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+      'im',
+    ),
+    category: 'network',
+  },
+  // An unlock by path prints the error of its unlock request bare, after the lock search
+  // succeeded (commands/command_unlock.go): `Post "<url>/locks/<id>/unlock": dial tcp ...`.
+  {
+    pattern: new RegExp(
+      `^Post "[^"\\n]*/locks/[^"\\n]*/unlock": .*(?:${LFS_NETWORK_ERRORS.join('|')})`,
       'im',
     ),
     category: 'network',
