@@ -459,18 +459,20 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
  * How many characters of `lines` (joined with line breaks) git-lfs wrote for a piece whose first
  * line is `first`, under GIT_CURL_VERBOSE: the rest of the piece, a line break, and the whole
  * piece again (`<rest>\n<first>\n<rest>`), or only `first` again for a piece without line
- * breaks (followed by more text only when the piece `closes` its JSON body). All of them when
- * neither fits.
+ * breaks (followed by more text only when the piece `closes` its JSON body). The longest such
+ * run, and all of them when neither fits.
  */
 function copiedPiece(first: string, lines: readonly string[], closes: boolean): number {
   const text = lines.join('\n');
   if (text === first) {
     return first.length;
   }
+  // The longest decomposition: the body can repeat its first line inside, and a shorter one would
+  // end the hidden run in the middle of the body.
   for (
-    let at = text.indexOf(`\n${first}\n`);
+    let at = text.lastIndexOf(`\n${first}\n`);
     at !== -1;
-    at = text.indexOf(`\n${first}\n`, at + 1)
+    at = at === 0 ? -1 : text.lastIndexOf(`\n${first}\n`, at - 1)
   ) {
     const rest = text.slice(0, at);
     const copyStart = at + first.length + 2;

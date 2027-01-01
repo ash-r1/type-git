@@ -1133,6 +1133,30 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
     expect(out).toContain(`${t(4)} trace git-lfs: api error: Authentication required\n`);
   });
 
+  it('hides a copied body that repeats its first line inside', () => {
+    const body = [
+      '[',
+      '{"Authorization":"tok-auth"},',
+      '[',
+      '{"Authorization":"tok-auth"},',
+      '{"Authorization":"tok-sig"}',
+      ']',
+      ']',
+    ];
+    const stderr = [
+      '< HTTP/1.1 200 OK',
+      '< ',
+      `${t(3)} trace git-lfs: HTTP: ${body[0]}`,
+      ...body.slice(1),
+      ...body.slice(0, -1),
+      `${body.at(-1)}${t(4)} trace git-lfs: tq: starting transfer adapter "basic"`,
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain(`***${t(4)} trace git-lfs: tq: starting transfer adapter "basic"\n`);
+  });
+
   it('hides a copied body whose next line starts like its first', () => {
     const stderr = [
       '< HTTP/1.1 200 OK',
