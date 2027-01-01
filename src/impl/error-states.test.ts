@@ -216,8 +216,10 @@ describe('GitError refusal checks', () => {
     await tg.stashPush(repo);
     await tg.raw(repo, ['switch', '-q', 'main'], { throwOnNonZero: true });
     await writeFile(join(repo.workdir, 'f'), 'local\n');
+    // Git keeps the entry, and says so on stdout.
     expect((await failure(tg.stashPop(repo))).message).toBe(
-      'Your local changes to the following files would be overwritten by merge:\n\tf',
+      'Your local changes to the following files would be overwritten by merge:\n\tf\n' +
+        'The stash entry is kept in case you need it again.',
     );
   });
 

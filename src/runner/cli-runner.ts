@@ -63,6 +63,7 @@ import {
   parseGitProgress,
   parseLfsStderrProgress,
 } from '../parsers/index.js';
+import { withMessageDetails } from './message-details.js';
 import { sshFailureMessage } from './ssh-failure.js';
 
 /**
@@ -1734,7 +1735,11 @@ export class CliRunner {
 
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
-      const message = this.extractErrorMessage(result, argv);
+      const message = withMessageDetails(
+        this.extractErrorMessage(result, argv),
+        result.stdout,
+        result.stderr,
+      );
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
       // Read from the lines Git and git-lfs wrote as messages: trace output (GIT_TRACE, onTrace,
