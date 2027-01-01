@@ -1,5 +1,47 @@
 # type-git
 
+## 0.12.26
+
+### Patch Changes
+
+- [#667](https://github.com/ash-r1/type-git/pull/667) [`fff8f07`](https://github.com/ash-r1/type-git/commit/fff8f0789e9deed146c5ada170c5ea6a84f1ab5e) Thanks [@ash-r1](https://github.com/ash-r1)! - Hide the request headers that older Git prints under `GIT_CURL_VERBOSE`. Git 2.25, for example,
+  prints libcurl's own verbose output: only the request line is marked (`> GET ...`), and the header
+  lines after it are bare (`Authorization: Bearer ...`, `Cookie: ...`, `Proxy-Authorization: ...`).
+  Their values are now replaced by `***` in the `stderr` and message of a `GitError`, the `stderr` of
+  an audit `end` event, and the lines passed to `onTrace`. So are the query of the request target
+  (`> GET /r?token=... HTTP/1.1`) and a cookie that libcurl reports adding (`* Added cookie ...`).
+  The HTTP/2 info lines libcurl itself prints (`* [HTTP/2] [1] [authorization: ...]`,
+  `* h2h3 [cookie: ...]`, a `:path` with a query), the query of a relative redirect target
+  (`< Location: /r2?access_token=...`, also `<= Recv header: Location:`) and the NTLM or Negotiate
+  token of a server's challenge are hidden too. Newer Git marks each header line
+  (`=> Send header:`), and those lines were already hidden.
+
+  A reason that `git lfs` prints on stdout leaves out the locking-API warning and the
+  `$ git config ...` line it suggests, as on stderr, and hides the value of an `Authorization` or
+  `Cookie` line.
+
+- [#667](https://github.com/ash-r1/type-git/pull/667) [`fff8f07`](https://github.com/ash-r1/type-git/commit/fff8f0789e9deed146c5ada170c5ea6a84f1ab5e) Thanks [@ash-r1](https://github.com/ash-r1)! - Tell more git-lfs failures apart (behavior changes in `category` and `message`), checked against git-lfs 3.8.1 and 2.13.3:
+
+  - New `GitError.lfsLockFailure()`: `'lock-refused'` and `'unlock-refused'` when the lock server refused `lfsLock` or `lfsUnlock` (the path is already locked, the lock is someone else's, the ID names no lock, or the user may not), `'no-matching-lock'` when `lfsUnlock` found no lock for the path, and `'uncommitted-changes'` when git-lfs refused to unlock a modified file. The two refusals now have `category` `'permission'` instead of `'unknown'`. Why the server refused is the server's own wording, which stays in `message`. A request that failed before the server answered (a network or TLS error, printed as `Post "<url>": ...`), a 5xx or 429 answer (`category` `'lfs'`) and a failed local `chmod` of the file are not refusals.
+  - A lock server git-lfs cannot reach (`Locking <path> failed: ... connection refused`, and the same after `unable to get lock ID:` or `Unable to unlock <id>:`) now has `category` `'network'`.
+  - A 401 or 403 from the LFS server, for the batch request or an upload without a message of its own (`Authorization error: <url>`) or for one object of a batch response (`[<oid>] ...: [403] ...`), now has `category` `'auth'`; a 404 without a message (`Repository or object not found: <url>`) and a batch request refused for lack of space (`batch response: Insufficient server storage: <url>`) have `category` `'lfs'` and are not retryable; git-lfs's `Fatal error: ` (a 5xx) and `Rate limit exceeded: ` (a 429) are `'lfs'` and retryable.
+  - `message` no longer cuts git-lfs's `Fatal error: <reason>` and `Authorization error: <url>` lines at their inner `error:`, and skips git-lfs's warning that the server's locking API is not turned on (`Locking support detected on remote ...`).
+
+- [#667](https://github.com/ash-r1/type-git/pull/667) [`fff8f07`](https://github.com/ash-r1/type-git/commit/fff8f0789e9deed146c5ada170c5ea6a84f1ab5e) Thanks [@ash-r1](https://github.com/ash-r1)! - An LFS `include` / `exclude` pattern made only of `/` and `\` (such as `//`) is now refused like `/` alone (behavior change). Git LFS 3 matches nothing with it and Git LFS 2 matches every file, so neither applies it as written; `//` used to be passed on.
+
+- [#667](https://github.com/ash-r1/type-git/pull/667) [`fff8f07`](https://github.com/ash-r1/type-git/commit/fff8f0789e9deed146c5ada170c5ea6a84f1ab5e) Thanks [@ash-r1](https://github.com/ash-r1)! - Behavior change: when a `git lfs` command fails with nothing to say on stderr, the `GitError` message is now the reason git-lfs printed on stdout instead of `Git exited with code <n>`: `lfsPush` without `ref`, `all` or `objectId` (`At least one ref must be supplied without --all`), a push of objects missing locally (`Git LFS upload failed:` and the missing files), and `lfsInstall` refusing to overwrite another `filter.lfs` setting. Credentials in that text are hidden like the rest of the message. The 0.12 migration guide now has a section on `lfsPush` no longer adding `--all`.
+
+- [#667](https://github.com/ash-r1/type-git/pull/667) [`fff8f07`](https://github.com/ash-r1/type-git/commit/fff8f0789e9deed146c5ada170c5ea6a84f1ab5e) Thanks [@ash-r1](https://github.com/ash-r1)! - Make the LFS functions behave like the `git lfs` commands they run (behavior changes):
+
+  - `lfsPush` no longer adds `--all` on its own. Like `git lfs push <remote> <ref>`, a push of a ref now skips the objects that a remote-tracking ref of the remote already reaches; the new `all` option sends `--all` and pushes every object reachable from the ref (or from all local branches and tags without `ref`). With `objectId`, only the given objects are pushed and `all` is not sent. A call with neither `ref`, `all` nor `objectId` is now refused by git-lfs 3 (`At least one ref must be supplied without --all`), and pushes nothing under git-lfs 2, instead of pushing every local ref.
+  - The `GitError` message of a failed `lfsFetch` now starts with the reasons git-lfs prints before its closing `failed to fetch some objects from '<url>'` line (one `[<oid>] ...` line per object, or the batch or transfer error), which it used to drop; `lfsPull` and `lfsPush` get the same shape, with past twenty reasons counted. git-lfs's warning that the server has no locking API is no longer taken as the message of a failed push.
+  - An object the LFS server does not have (`[<oid>] ...: [404] ...` in the batch response) now has `category` `'lfs'` instead of `'unknown'`, and `isRetryable()` is `false` for it.
+  - `lfsLsFiles` entries have a new `downloaded` field: whether the object is in the local LFS store, which tells a fetched but not checked-out file from a pointer with no object.
+
+- [#668](https://github.com/ash-r1/type-git/pull/668) [`8fb4657`](https://github.com/ash-r1/type-git/commit/8fb465718368a9cabadde53d5640b8bac4c7098a) Thanks [@ash-r1](https://github.com/ash-r1)! - The functions that take `pathspecFromFile` (`add`, `checkout` with paths, `commit`, `commitEx`, `commitDryRun`, `reset`, `restore`, `rm`, `stashPush`) take `stdin`, the list Git reads with `pathspecFromFile: '-'`. Behavior change: `pathspecFromFile: '-'` without `stdin`, or with an empty one, is refused with `GitArgumentError` before Git runs (the types accept it), as is `stdin` without `'-'`; before, Git read empty input, so `reset` and `stashPush` acted on every path. The documentation (with a new guide section) explains how a returned file name that is not valid UTF-8, which comes back C-quoted, is passed back: one name per line in `pathspecFromFile`, where Git unquotes a line that starts with `"`.
+
+- [#668](https://github.com/ash-r1/type-git/pull/668) [`8fb4657`](https://github.com/ash-r1/type-git/commit/8fb465718368a9cabadde53d5640b8bac4c7098a) Thanks [@ash-r1](https://github.com/ash-r1)! - Behavior change: `tagDelete()` runs `git tag -d -- <name>...`, so a tag whose name starts with `-` (one fetched, or made by `update-ref` or an older Git) can be deleted, as `git tag -d -- -x` deletes it; before, such a name was refused. A name that cannot name a tag (such as `''` or `'a b'`) is no longer refused before Git runs: Git reports it as not found and still deletes the other names, and the call throws a `GitError` after the deletions, as for a missing tag.
+
 ## 0.12.25
 
 ### Patch Changes
