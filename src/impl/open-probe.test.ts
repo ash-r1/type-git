@@ -496,7 +496,8 @@ describe('removed open options', () => {
       tg.openBareRepo(git, '/srv/repo', { probeBare: true }),
       tg.openAnyRepo(git, '/srv/repo', {
         // @ts-expect-error -- the message names the replacement; it is not a value
-        probeBare: 'probeBare was removed: use openBareRepo, or openAnyRepoEx for the retry',
+        probeBare:
+          'probeBare was removed: delete probeBare: false (now the default); for true, use openBareRepo or openAnyRepoEx',
       }),
     ];
     for (const open of refused) {

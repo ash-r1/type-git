@@ -1041,9 +1041,10 @@ export type GitOpenOptions = {
    * again. `openBareRepo` opens a bare repository also under `safe.bareRepository=explicit`, and
    * `openAnyRepoEx` asks Git again for one it refused. Any value but `undefined` throws `GitArgumentError`.
    *
-   * @deprecated Use `openBareRepo`, or `openAnyRepoEx` for the retry.
+   * @deprecated Delete `probeBare: false`, which is now how the functions behave. Replace
+   * `probeBare: true` with `openBareRepo`, or `openAnyRepoEx` for the retry.
    */
-  probeBare?: RemovedOpenOption<'probeBare was removed: use openBareRepo, or openAnyRepoEx for the retry'>;
+  probeBare?: RemovedOpenOption<'probeBare was removed: delete probeBare: false (now the default); for true, use openBareRepo or openAnyRepoEx'>;
   /**
    * Stop opening the repository: every Git process the open starts (the `rev-parse` probe, and
    * in the untrusted open functions the version, configuration and index checks) gets this signal, and

@@ -1158,7 +1158,8 @@ export async function openRepository(
     throw new GitArgumentError(
       `${fn}: the probeBare option was removed; openRepo, openBareRepo and openAnyRepo run one ` +
         'Git process, and openAnyRepoEx asks Git again for a bare repository refused under ' +
-        'safe.bareRepository=explicit',
+        'safe.bareRepository=explicit. Delete probeBare: false, which is now how they behave; ' +
+        'replace probeBare: true with openBareRepo, or openAnyRepoEx for the retry',
     );
   }
   const lfsMode = opts?.lfs === undefined ? undefined : checkedLfsMode(fn, opts.lfs);

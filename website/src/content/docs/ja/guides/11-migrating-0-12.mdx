@@ -167,7 +167,7 @@ await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
 0.12 の後のリリースで、`openRepo()`・`openBareRepo()`・`openAnyRepo()` が起動する Git は1回になりました。複数の Git を起動していた処理は、別の関数に移りました。
 
 - `{ untrusted: true }` は `openUntrustedRepo()`・`openUntrustedBareRepo()`・`openUntrustedAnyRepo()` に置き換わりました。検査の内容も、ハンドルに付く `-c` の上書きも同じです。`untrusted` オプションは黙って無視されることはなく、拒否されます。型が新しい関数の名前を示し、`undefined` 以外の値を渡すと Git を起動する前に `GitArgumentError` を投げるので、検査が抜けたまま開くことはありません。
-- `probeBare` を削除しました（`undefined` 以外の値を渡すと `GitArgumentError`）。`openBareRepo()` は `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository --is-inside-git-dir --show-cdup --is-bare-repository --git-dir` を1回実行するので、`safe.bareRepository=explicit` の下でも bare リポジトリを開けます。所有者などの Git の他の検査はそのまま効きます。`openAnyRepo()` は、その設定で Git が bare リポジトリを拒否したときに聞き直さず、例外を投げます。従来の聞き直しは `openAnyRepoEx()` に残しました。`openRepo()` も聞き直さず、Git の `cannot use bare repository` の行を付けた `NonZeroExit` を投げます（以前は bare リポジトリとして `NotWorktreeRepo` でした）。`probeBare` の既定は `true` だったので、3つの関数は `probeBare` を書いていなくても聞き直していました。`safe.bareRepository=explicit`（利用者やシステムの設定、または `env` で設定したもの）の下で bare リポジトリを `openAnyRepo()` で開くコードは、知らずにこれに頼っています。そうした呼び出しは型エラーなしで失敗するようになり、エラーの message は `openBareRepo()` と `openAnyRepoEx()` を案内します（`openRepo()` では `openBareRepo()`）。bare と分かっているパスは `openBareRepo()`、そうでなければ `openAnyRepoEx()` で開いてください。
+- `probeBare` を削除しました（`undefined` 以外の値を渡すと `GitArgumentError`）。`openBareRepo()` は `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository --is-inside-git-dir --show-cdup --is-bare-repository --git-dir` を1回実行するので、`safe.bareRepository=explicit` の下でも bare リポジトリを開けます。所有者などの Git の他の検査はそのまま効きます。`openAnyRepo()` は、その設定で Git が bare リポジトリを拒否したときに聞き直さず、例外を投げます。従来の聞き直しは `openAnyRepoEx()` に残しました。`openRepo()` も聞き直さず、Git の `cannot use bare repository` の行を付けた `NonZeroExit` を投げます（以前は bare リポジトリとして `NotWorktreeRepo` でした）。`probeBare` の既定は `true` だったので、3つの関数は `probeBare` を書いていなくても聞き直していました。`safe.bareRepository=explicit`（利用者やシステムの設定、または `env` で設定したもの）の下で bare リポジトリを `openAnyRepo()` で開くコードは、知らずにこれに頼っています。そうした呼び出しは型エラーなしで失敗するようになり、エラーの message は `openBareRepo()` と `openAnyRepoEx()` を案内します（`openRepo()` では `openBareRepo()`）。bare と分かっているパスは `openBareRepo()`、そうでなければ `openAnyRepoEx()` で開いてください。`probeBare: false` はいまの動きそのものなので、消すだけです。
 - 絶対パスがファイルのときは、2回目の Git を起動せずに、同じ `Not a git repository: <path> (cannot change to '<path>': Not a directory)` で失敗します。エラーにはその Git の `exitCode` と `stderr` が付かなくなりました。
 - worktree の Git ディレクトリ（`<worktree>/.git` やその中のディレクトリ）は、`openRepo()`・`openAnyRepo()` では `NonZeroExit`（`Open a worktree by its top-level directory, not its .git directory`）で拒否します。以前はそこで worktree のハンドルを返し、`status()` などのコマンドが失敗していました。worktree のディレクトリを開いてください。`openBareRepo()` はこれまでどおり `NotBareRepo` で、message も同じ案内をします。サブモジュールの `<super>/.git/modules/<name>` のように `core.worktree` を持つ Git ディレクトリは、これまでどおり開けます。
 - bare リポジトリの中のディレクトリ（`<repo>.git/refs` など）は Git がそこからリポジトリを見つけるので、ハンドルの `gitDir` は Git が見つけたリポジトリ（絶対パス）になり、コマンドが動きます。以前はハンドルが渡したパスを指し、コマンドが失敗していました。
@@ -176,9 +176,11 @@ await lfs.lfsPush(repo, { remote: 'origin', ref: 'main' });
 // 以前
 const repo = await git.openRepo(ctx, path, { untrusted: true });
 const any = await git.openAnyRepo(ctx, path, { probeBare: true });
+const once = await git.openAnyRepo(ctx, path, { probeBare: false });
 // 今
 const repo = await git.openUntrustedRepo(ctx, path);
 const any = await git.openAnyRepoEx(ctx, path);
+const once = await git.openAnyRepo(ctx, path);
 ```
 
 ## `lfsLocks()` はロックサーバーへの問い合わせに失敗すると例外を投げる
