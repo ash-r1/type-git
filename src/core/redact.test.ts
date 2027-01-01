@@ -11,6 +11,7 @@ import type { ExecAdapter, SpawnOptions } from './adapters.js';
 import { cloneConfigArgs } from './clone-config.js';
 import { checkedConfigKey } from './operands.js';
 import {
+  listsSecretConfig,
   messageLines,
   redactArgv,
   redactArgvWord,
@@ -638,6 +639,22 @@ describe('URL queries, credential helper lines and inline helpers', () => {
     ).toBe('warning: url has no scheme: ***\nfatal: credential url cannot be parsed: ***\n');
   });
 
+  it('tells whether a listing without -z holds a secret entry', () => {
+    expect(listsSecretConfig('credential.foo bar.helper=!echo\npassword=tok\n')).toBe(true);
+    expect(listsSecretConfig('credential.https://h/?a=b.helper=x\n')).toBe(true);
+    expect(listsSecretConfig('local\tfile:.git/config\thttp.extraHeader=x\n')).toBe(true);
+    expect(listsSecretConfig('sendemail.smtpPass=x\n')).toBe(true);
+    expect(listsSecretConfig('credential.useHttpPath=true\nuser.name=Me\n')).toBe(false);
+    expect(listsSecretConfig('core.bare=false\n')).toBe(false);
+    const long = `${'credential.'.repeat(100_000)}x\n`;
+    const started = Date.now();
+    expect(listsSecretConfig(long)).toBe(false);
+    expect(redactStdout(`${'credential.'.repeat(100_000)}helper x\n`)).toBe(
+      `${'credential.'.repeat(100_000)}helper ***\n`,
+    );
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
   it('takes time in proportion to the length of a long line', () => {
     // Each `://` and each `credential.` of a long word is read once, not from every later start.
     const urls = `${'https://'.repeat(100_000)}?`;
@@ -702,6 +719,13 @@ describe('URL queries, credential helper lines and inline helpers', () => {
     ).toBe(
       'file:/tmp/config\tcredential.helper=***\n' +
         'local\tfile:.git/config\tsendemail.smtppass ***\nfile:x\tuser.name=Me\n',
+    );
+    // A subsection may hold spaces; with -z it may also hold `=`, and the key runs to the LF.
+    expect(redactStdout('credential.foo bar.helper=!echo x\nuser.name=Me\n')).toBe(
+      'credential.foo bar.helper=***\nuser.name=Me\n',
+    );
+    expect(redactStdout('credential.https://h/?a=b c.helper\n!echo\npassword=tok\0')).toBe(
+      'credential.https://h/?*** c.helper\n***\0',
     );
     // A tab inside a value is not an origin or scope.
     expect(redactStdout('credential.helper=!echo\tpassword=tok\nuser.name=Me\n')).toBe(

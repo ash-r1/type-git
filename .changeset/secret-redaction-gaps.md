@@ -18,7 +18,8 @@ Hide more credentials in what type-git reports.
   `--show-origin` or `--show-scope`); it is `***` for a `git config` call that
   names an `extraHeader`, a credential helper or an SMTP password, and for a `git config` listing
   without `-z` that holds such an entry (Git prints a line feed inside a value as it is, so the
-  value's end cannot be told), and empty for `credential-store get` and `credential-cache get` (as for
+  value's end cannot be told; a key whose subsection holds spaces, such as
+  `credential.foo bar.helper`, counts too), and empty for `credential-store get` and `credential-cache get` (as for
   `credential fill`). So `remoteGetUrl()`, `remoteList()` and `configList()` no longer put a remote
   URL's credentials or a header value in the audit log. Other secrets Git prints on stdout are
   still reported, and so is binary stdout (`stdoutBytes`). Only the lines with a URL or an

@@ -251,11 +251,13 @@ const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
  * `--show-origin` print before it with a tab each (`local`, `file:<path>`; Git quotes a path with
  * a tab), so a tab inside a value is not taken for one. Group 1 is what precedes the key, group 2 the
  * key, group 3 the separator; the value runs to the line end and keeps the CR of a CRLF line end,
- * while a CR inside the value is part of it. The key is taken whole and checked by
- * isSecretConfigKey, so a long word is read once.
+ * while a CR inside the value is part of it. A subsection may hold spaces
+ * (`credential.foo bar.helper`), so the key is a section, an optional subsection without `=`, and a
+ * variable name before the separator. A subsection with `=` in it cannot be told from a value;
+ * listsSecretConfig hides such a listing whole.
  */
 const CONFIG_ENTRY =
-  /^((?:(?:system|global|local|worktree|command|unknown)\t)?(?:(?:file|blob|standard input|command line):[^\t\n\0]*\t)?)([^\s=\0]+)([= ])(?:[^\r\n\0]|\r(?!\n))*/gm;
+  /^((?:(?:system|global|local|worktree|command|unknown)\t)?(?:(?:file|blob|standard input|command line):[^\t\n\0]*\t)?)([A-Za-z0-9-]+(?:\.[^\n\0=]*)?\.[A-Za-z0-9-]+)([= ])(?:[^\r\n\0]|\r(?!\n))*/gm;
 
 /**
  * Whether `text`, the output of `git config` without `-z`, lists a secret config entry. Git prints
@@ -265,9 +267,15 @@ export function listsSecretConfig(text: string): boolean {
   if (!SECRET_CONFIG_KEYS.test(text)) {
     return false;
   }
-  CONFIG_ENTRY.lastIndex = 0;
-  for (let match = CONFIG_ENTRY.exec(text); match !== null; match = CONFIG_ENTRY.exec(text)) {
-    if (isSecretConfigKey(match[2] as string)) {
+  // Each line is checked for a secret key's words, wherever they stand: a key's subsection may
+  // hold spaces and `=`, so the key cannot always be told from its value, and hiding a listing
+  // that only mentions such a word costs less than leaking one.
+  for (const line of text.toLowerCase().split('\n')) {
+    if (line.includes('extraheader') || line.includes('.smtppass')) {
+      return true;
+    }
+    const credential = line.indexOf('credential.');
+    if (credential !== -1 && line.indexOf('.helper', credential) !== -1) {
       return true;
     }
   }
@@ -276,9 +284,10 @@ export function listsSecretConfig(text: string): boolean {
 
 /**
  * The same entry in `-z` output (`<key><LF><value><NUL>`, with `--show-origin` and `--show-scope`
- * as entries of their own before it), whose value may hold line feeds: it runs to the NUL.
+ * as entries of their own before it), whose value may hold line feeds: it runs to the NUL. The key
+ * runs to the line feed, spaces and `=` of a subsection included.
  */
-const CONFIG_ENTRY_NUL = /(^|\0)([^\s=\0]+)(\n)[^\0]*/g;
+const CONFIG_ENTRY_NUL = /(^|\0)([^\n\0]+)(\n)[^\0]*/g;
 
 /**
  * Whether a config key holds a secret: an `extraHeader` (`http.<url>.extraHeader`), an SMTP

@@ -2112,6 +2112,9 @@ describe('CliRunner audit end event: credentials in stdout', () => {
         'credential.helper\n!f() {\necho password=tok\n}; f\0user.name\nMe\0',
       ),
     ).toBe('credential.helper\n***\0user.name\nMe\0');
+    expect(
+      await endStdout(['config', '--list'], 'credential.foo bar.helper=!echo\npassword=tok\n'),
+    ).toBe('***');
     expect(await endStdout(['config', '--list'], 'core.bare=false\n')).toBe('core.bare=false\n');
     expect(await endStdout(['config', '--get', 'credential.helper'], 'store\n')).toBe('***');
     // A header-like line on stdout is content: only its URL changes.
