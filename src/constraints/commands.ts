@@ -19,6 +19,7 @@ import { lfsLsFilesConstraints } from './commands/lfs-ls-files.js';
 import { lfsMigrateExportConstraints } from './commands/lfs-migrate-export.js';
 import { lfsMigrateImportConstraints } from './commands/lfs-migrate-import.js';
 import { lfsMigrateInfoConstraints } from './commands/lfs-migrate-info.js';
+import { lfsPruneConstraints } from './commands/lfs-prune.js';
 import { lfsPullConstraints } from './commands/lfs-pull.js';
 import { lfsPushConstraints } from './commands/lfs-push.js';
 import { lfsStatusConstraints } from './commands/lfs-status.js';
@@ -91,6 +92,7 @@ export const COMMAND_CONSTRAINTS = {
   lfsPull: lfsPullConstraints,
   lfsPush: lfsPushConstraints,
   lfsFetch: lfsFetchConstraints,
+  lfsPrune: lfsPruneConstraints,
   lfsStatus: lfsStatusConstraints,
   lfsLsFiles: lfsLsFilesConstraints,
   grep: grepConstraints,

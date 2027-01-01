@@ -4587,6 +4587,71 @@
     }
   },
   {
+    "command": "lfsPrune",
+    "type": "LfsPruneOpts",
+    "domains": {
+      "force": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "dryRun": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "verifyRemote": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "noVerifyRemote": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "verifyUnreachable": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "noVerifyUnreachable": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "verifyUnreferenced": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "recent": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "verbose": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "whenUnverified": [
+        "undefined",
+        "\"halt\"",
+        "\"continue\"",
+        "\"panic\"",
+        "\"ignore\""
+      ]
+    },
+    "total": "98415",
+    "accepted": "77760",
+    "nodes": 17,
+    "isolatedRuleWitnesses": {
+      "lfsPrune.verifyRemote-noVerifyRemote": "{\"noVerifyRemote\":true,\"verifyRemote\":true}",
+      "lfsPrune.dryRun-verbose": "{\"dryRun\":true,\"verbose\":true}"
+    }
+  },
+  {
     "command": "lfsFetch",
     "type": "LfsFetchOpts",
     "domains": {
