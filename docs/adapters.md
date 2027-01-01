@@ -554,7 +554,10 @@ same repository succeeded (`git fsck` reported no errors afterwards).
 - On macOS and Windows, only what `src/impl/ssh-real.test.ts` checks in CI with the Node adapter
   (it also runs on Linux): `clone`, `fetch`, `push`, an aborted `clone` (waiting and while data
   flows) and the error categories, plus, on macOS, a shared connection that survives an aborted
-  `fetch`; not the processes left or the other adapters. On Windows the client is Git for
+  `fetch`. The Bun and Deno adapters run the same checks (`test/bun/ssh-real.test.ts`,
+  `test/deno/ssh-real.test.ts`) in CI on Linux and macOS, with aborted `fetch` and `push` too,
+  and after each abort they check that no process the test started is left, other than `sshd`
+  and what it runs; not on Windows. On Windows the client is Git for
   Windows' `ssh` and the server is Windows' own OpenSSH `sshd.exe` (Git for Windows ships none),
   run as the CI user with Git for Windows' `sh` as its `DefaultShell`. Connection sharing
   (`ControlMaster`) is not checked there.
