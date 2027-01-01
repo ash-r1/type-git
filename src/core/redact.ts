@@ -232,7 +232,7 @@ export function redactStdout(text: string): string {
     const start = keyed.lastIndexOf('\n', match.index) + 1;
     const newline = keyed.indexOf('\n', match.index);
     const end = newline === -1 ? keyed.length : newline + 1;
-    result += keyed.slice(done, start) + redactLine(keyed.slice(start, end));
+    result += keyed.slice(done, start) + redactLine(keyed.slice(start, end), false);
     done = end;
     STDOUT_MARKER.lastIndex = end;
   }
@@ -247,13 +247,32 @@ const SECRET_CONFIG_KEYS = /extraheader|\.smtppass|credential\./i;
 
 /**
  * A config entry as `git config` prints it: `<key>=<value>` (`--list`) or `<key> <value>`
- * (`--get-regexp`), at the start of a line, after the origin and scope that `--show-origin` and
- * `--show-scope` print before it with a tab each. Group 1 is what precedes the key, group 2 the
+ * (`--get-regexp`), at the start of a line, after the scope and origin that `--show-scope` and
+ * `--show-origin` print before it with a tab each (`local`, `file:<path>`; Git quotes a path with
+ * a tab), so a tab inside a value is not taken for one. Group 1 is what precedes the key, group 2 the
  * key, group 3 the separator; the value runs to the line end and keeps the CR of a CRLF line end,
  * while a CR inside the value is part of it. The key is taken whole and checked by
  * isSecretConfigKey, so a long word is read once.
  */
-const CONFIG_ENTRY = /^((?:[^\t\n\0]*\t){0,2})([^\s=\0]+)([= ])(?:[^\r\n\0]|\r(?!\n))*/gm;
+const CONFIG_ENTRY =
+  /^((?:(?:system|global|local|worktree|command|unknown)\t)?(?:(?:file|blob|standard input|command line):[^\t\n\0]*\t)?)([^\s=\0]+)([= ])(?:[^\r\n\0]|\r(?!\n))*/gm;
+
+/**
+ * Whether `text`, the output of `git config` without `-z`, lists a secret config entry. Git prints
+ * a line feed inside a value as it is there, so where such a value ends cannot be told.
+ */
+export function listsSecretConfig(text: string): boolean {
+  if (!SECRET_CONFIG_KEYS.test(text)) {
+    return false;
+  }
+  CONFIG_ENTRY.lastIndex = 0;
+  for (let match = CONFIG_ENTRY.exec(text); match !== null; match = CONFIG_ENTRY.exec(text)) {
+    if (isSecretConfigKey(match[2] as string)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /**
  * The same entry in `-z` output (`<key><LF><value><NUL>`, with `--show-origin` and `--show-scope`
@@ -340,13 +359,15 @@ function endsQuoted(text: string, quoted: boolean): boolean {
 }
 
 /** A line with URL user information and header values replaced by `***`. */
-function redactLine(line: string): string {
+function redactLine(line: string, stderrHeaders = true): string {
   const end = LINE_END.exec(line)?.[0] ?? '';
   const body = line.slice(0, line.length - end.length);
+  // curl's header lines and Git's credential warnings are stderr's; on stdout such a line is
+  // content, where only an `extraHeader` mention hides the rest.
   const header = [
     EXTRA_HEADER_VALUE.exec(body),
-    CURL_HEADER.exec(body),
-    INVALID_CREDENTIAL_LINE.exec(body),
+    stderrHeaders ? CURL_HEADER.exec(body) : null,
+    stderrHeaders ? INVALID_CREDENTIAL_LINE.exec(body) : null,
   ]
     .filter((match) => match !== null)
     .sort((a, b) => a.index - b.index)[0];

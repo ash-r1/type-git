@@ -29,6 +29,7 @@ import {
   unresolvedConflictReason,
 } from '../core/error-states.js';
 import {
+  listsSecretConfig,
   messageLines,
   REDACTED,
   redactArgv,
@@ -313,15 +314,29 @@ function processProgressLine(
  * Global options before the subcommand are skipped (`-c k=v`, `-C dir` and the like).
  */
 /**
- * Whether `args` run `git config` with a word that names an `extraHeader` (a key, a name pattern):
- * its standard output is then a header value, with no key beside it to show what it is.
+ * Whether `args` run `git config` with a word that names an `extraHeader`, a credential helper or
+ * an SMTP password (a key, a name pattern): its standard output is then a secret value, with no
+ * key beside it to show what it is.
  */
 export function readsExtraHeader(args: readonly string[]): boolean {
   const command = commandWordIndex(args);
   return (
     command !== -1 &&
     args[command] === 'config' &&
-    args.slice(command + 1).some((word) => /extraheader/i.test(word))
+    args.slice(command + 1).some((word) => /extraheader|smtppass|credential\./i.test(word))
+  );
+}
+
+/**
+ * Whether `args` runs `git config` without `-z`, whose output gives a value's line feeds as they
+ * are: a secret value in it cannot be told apart from the entries after it.
+ */
+function listsConfigByLine(args: readonly string[]): boolean {
+  const command = commandWordIndex(args);
+  return (
+    command !== -1 &&
+    args[command] === 'config' &&
+    !args.slice(command + 1).some((word) => word === '-z' || word === '--null')
   );
 }
 
@@ -1600,7 +1615,8 @@ export class CliRunner {
               stdout:
                 typeof result.stdout !== 'string'
                   ? ''
-                  : hidesStdout && result.stdout !== ''
+                  : result.stdout !== '' &&
+                      (hidesStdout || (listsConfigByLine(args) && listsSecretConfig(result.stdout)))
                     ? REDACTED
                     : redactStdout(result.stdout),
               ...(typeof result.stdout === 'string'

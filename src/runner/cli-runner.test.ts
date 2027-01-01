@@ -2095,9 +2095,29 @@ describe('CliRunner audit end event: credentials in stdout', () => {
         'origin\thttps://user:tok@h.test/r.git (fetch)\nlfs\thttps://h.test/o?sig=abc (push)\n',
       ),
     ).toBe('origin\thttps://***@h.test/r.git (fetch)\nlfs\thttps://h.test/o?*** (push)\n');
+    // Without -z a value's line feeds are printed as they are, so a listing with a secret entry
+    // is hidden whole; with -z each value ends at its NUL.
     expect(
       await endStdout(['config', '--list'], 'core.bare=false\nhttp.extraheader=Authorization: x\n'),
-    ).toBe('core.bare=false\nhttp.extraheader***\n');
+    ).toBe('***');
+    expect(
+      await endStdout(
+        ['config', '--list'],
+        'credential.helper=!f() {\necho password=tok\n}; f\nuser.name=Me\n',
+      ),
+    ).toBe('***');
+    expect(
+      await endStdout(
+        ['config', '--list', '-z'],
+        'credential.helper\n!f() {\necho password=tok\n}; f\0user.name\nMe\0',
+      ),
+    ).toBe('credential.helper\n***\0user.name\nMe\0');
+    expect(await endStdout(['config', '--list'], 'core.bare=false\n')).toBe('core.bare=false\n');
+    expect(await endStdout(['config', '--get', 'credential.helper'], 'store\n')).toBe('***');
+    // A header-like line on stdout is content: only its URL changes.
+    expect(await endStdout(['log'], '> Note: see https://u:p@h.test/x\n')).toBe(
+      '> Note: see https://***@h.test/x\n',
+    );
     // `git config --get http.extraHeader` prints the bare value.
     expect(await endStdout(['config', '--get', 'http.extraHeader'], 'Authorization: x\n')).toBe(
       '***',

@@ -703,6 +703,13 @@ describe('URL queries, credential helper lines and inline helpers', () => {
       'file:/tmp/config\tcredential.helper=***\n' +
         'local\tfile:.git/config\tsendemail.smtppass ***\nfile:x\tuser.name=Me\n',
     );
+    // A tab inside a value is not an origin or scope.
+    expect(redactStdout('credential.helper=!echo\tpassword=tok\nuser.name=Me\n')).toBe(
+      'credential.helper=***\nuser.name=Me\n',
+    );
+    expect(redactStdout('command line:\tcredential.helper=x\tpassword=tok\n')).toBe(
+      'command line:\tcredential.helper=***\n',
+    );
     // With -z a value may hold line feeds: it is hidden up to its NUL, and the entries after stay.
     expect(
       redactStdout(
