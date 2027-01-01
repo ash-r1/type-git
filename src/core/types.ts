@@ -574,6 +574,16 @@ export class GitError extends Error {
    * `already created lock` for a path that is already locked), is the server's own wording and
    * stays in `message`. The two refusals have `category` `'permission'`; the other two keep
    * `'unknown'`.
+   *
+   * Two failures look like a refusal and cannot be told from one by what git-lfs prints:
+   * - a 5xx or 429 answer that carries the server's own message: git-lfs prints that message
+   *   after its prefix (without the `Fatal error:` it adds elsewhere), as it prints a refusal's;
+   * - with git-lfs 2, a 429 answer with `Retry-After`, printed as `Lock failed: Error` or
+   *   `Unable to unlock <id>: Error`.
+   *
+   * Both give `'lock-refused'` or `'unlock-refused'`. A 404 answer with git-lfs's default message
+   * (`Repository or object not found:`, a server without the locks API) has `category` `'lfs'`
+   * and gives `undefined`.
    */
   public lfsLockFailure(): LfsLockFailure | undefined {
     if (this.category !== 'unknown' && this.category !== 'permission') {

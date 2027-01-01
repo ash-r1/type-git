@@ -860,6 +860,26 @@ describe('lfs lock commands', () => {
     await expect(tg.lfsLocks(repo, { limit: -1 })).rejects.toThrow(GitArgumentError);
   });
 
+  it('throws when git-lfs printed [] after its request to the lock server failed', async () => {
+    const trace = '10:34:11.831976 trace git-lfs: HTTP: ';
+    const adapters = createMockAdapters([
+      { stdout: '[]', stderr: `${trace}GET http://h/r.git/info/lfs/locks\n${trace}403\n` },
+      { stdout: '[]', stderr: `${trace}GET http://h/r.git/info/lfs/locks\n${trace}200\n` },
+      { stdout: '[]', stderr: 'fatal: not read by --local\n' },
+    ]);
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    const error = await tg.lfsLocks(repo).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).category).toBe('auth');
+    expect((error as GitError).message).toContain('HTTP 403');
+    expect(await tg.lfsLocks(repo)).toEqual([]);
+    // --local asks no server: no trace, and its standard error is not read.
+    expect(await tg.lfsLocks(repo, { local: true })).toEqual([]);
+    const spawn = adapters.exec.spawn as ReturnType<typeof vi.fn>;
+    const envs = spawn.mock.calls.map((call) => (call[0] as { env?: Record<string, string> }).env);
+    expect(envs.map((env) => env?.GIT_TRACE)).toEqual(['1', '1', undefined]);
+  });
+
   it('refuses a negative locks limit unless the search is local or cached', async () => {
     const adapters = createMockAdapters([{ stdout: '[]' }, { stdout: '[]' }]);
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');

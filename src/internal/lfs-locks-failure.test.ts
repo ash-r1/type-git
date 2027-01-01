@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import { lfsLocksFailure, splitTrace } from './lfs-locks-failure.js';
+
+const T = '10:34:18.153089 trace git-lfs: ';
+const exec = '10:33:26.092262 git.c:749               trace: exec: git-lfs locks --json';
+
+function failureOf(stderr: string) {
+  const { trace, rest } = splitTrace(stderr);
+  return lfsLocksFailure(trace, rest);
+}
+
+describe('lfsLocksFailure', () => {
+  it('splits the trace lines of Git and git-lfs from the rest', () => {
+    const { trace, rest } = splitTrace(
+      `${exec}\n${T}HTTP: GET http://h/r.git/info/lfs/locks\nfatal: could not read Username\n`,
+    );
+    expect(trace).toHaveLength(2);
+    expect(rest).toBe('fatal: could not read Username\n');
+  });
+
+  it('is undefined for a request the server answered with 200, also after a 401', () => {
+    expect(failureOf(`${T}HTTP: GET http://h/locks\n${T}HTTP: 200\n${T}HTTP: {"locks":[]}`)).toBe(
+      undefined,
+    );
+    expect(
+      failureOf(
+        `${T}HTTP: GET http://h/locks\n${T}HTTP: 401\n${T}creds: git credential fill\n` +
+          `${T}HTTP: GET http://h/locks\n${T}HTTP: 200`,
+      ),
+    ).toBe(undefined);
+  });
+
+  it('is undefined when no request shows and nothing failed', () => {
+    expect(failureOf(`${exec}\n${T}Error loading current ref: Git can't resolve ref: "HEAD"`)).toBe(
+      undefined,
+    );
+    expect(failureOf('')).toBe(undefined);
+  });
+
+  it.each([
+    [401, 'auth'],
+    [403, 'auth'],
+    [404, 'lfs'],
+    [429, 'lfs'],
+    [503, 'lfs'],
+    [409, 'unknown'],
+  ] as const)('takes a last answer %i as a failure of category %s', (status, category) => {
+    expect(
+      failureOf(`${T}HTTP: GET http://h/locks\n${T}HTTP: ${status}\n${T}HTTP: {"message":"x"}`),
+    ).toEqual({ reason: `the lock server answered HTTP ${status}`, category });
+  });
+
+  it('takes a request without an answer as a network failure', () => {
+    expect(failureOf(`${T}HTTP: GET http://127.0.0.1:1/r.git/info/lfs/locks`)).toEqual({
+      reason: 'the lock server did not answer',
+      category: 'network',
+    });
+  });
+
+  it('takes a fatal line without a request as a failure', () => {
+    const failure = failureOf(
+      `${T}creds: git credential fill ("http", "h", "")\n` +
+        "fatal: could not read Username for 'http://h': terminal prompts disabled\n",
+    );
+    expect(failure?.reason).toBe(
+      "fatal: could not read Username for 'http://h': terminal prompts disabled",
+    );
+    expect(failure?.category).toBe('auth');
+  });
+});

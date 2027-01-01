@@ -34,6 +34,7 @@ import type {
 import type { ExecOpts, LfsMode } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
+import { lfsLocksFailure, splitTrace } from '../internal/lfs-locks-failure.js';
 import {
   lfsRejectedJsonFlag,
   parseLfsFilesDebug,
@@ -819,9 +820,13 @@ export async function lfsUnlock(
  *
  * Runs with any {@link LfsMode}, `'disabled'` included (see {@link lfsLock}).
  *
- * Git LFS answers `git lfs locks --json` with an empty list and exit code 0 when it cannot reach
- * the lock server (an unknown or missing remote URL, among others), so `[]` does not prove that no
- * file is locked.
+ * Git LFS answers `git lfs locks --json` with an empty list and exit code 0 whenever its request
+ * to the lock server fails. Unless `local` or `cached` is set, the command therefore runs with
+ * `GIT_TRACE=1` (in place of any `GIT_TRACE` of the context or `env`), and a request whose last
+ * answer is HTTP 400 or more, a request that got no answer, or a `fatal:` or `error:` line throws
+ * a `GitError` (kind `NonZeroExit` with exit code 0; category `auth` for 401 and 403, `lfs` for
+ * 404, 429 and 5xx, `network` for no answer). When no request shows (no remote, a `file://` or
+ * SSH-only remote), nothing tells a failure, and `[]` still does not prove that no file is locked.
  */
 export async function lfsLocks(
   repo: WorktreeRepo,
@@ -880,9 +885,34 @@ export async function lfsLocks(
     args.push('--limit', String(limit));
   }
 
-  const result = await runner.runOrThrow(context, args, {
+  // git-lfs exits 0 with `[]` when its request to the lock server fails: its trace tells (see
+  // internal/lfs-locks-failure.ts). `--local` and `--cached` ask no server.
+  const asksServer = !local && !cached;
+  const traced = await runner.run(context, args, {
     signal: opts?.signal,
+    ...(asksServer ? { env: { GIT_TRACE: '1' } } : {}),
   });
+  const { trace, rest } = asksServer
+    ? splitTrace(traced.stderr)
+    : { trace: [], rest: traced.stderr };
+  const result = { ...traced, stderr: rest };
+  runner.checkResult(context, args, result);
+  const failure = asksServer ? lfsLocksFailure(trace, rest) : undefined;
+  if (failure) {
+    throw new GitError(
+      'NonZeroExit',
+      `git lfs locks reported no error, but ${failure.reason}`,
+      {
+        argv: ['git', ...args],
+        exitCode: result.exitCode,
+        stdout: result.stdout,
+        stderr: [...trace.filter((line) => line.includes('trace git-lfs: HTTP: ')), rest]
+          .join('\n')
+          .trim(),
+      },
+      failure.category,
+    );
+  }
 
   type Lock = {
     id: string;

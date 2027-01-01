@@ -2399,6 +2399,51 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(error.lfsLockFailure()).toBeUndefined();
   });
 
+  it.each([
+    [
+      ['lfs', 'lock', 'p.bin'],
+      'Locking p.bin failed: Repository or object not found: https://h.test/r.git/info/lfs/locks\nCheck that it exists and that you have proper access to it\n',
+    ],
+    [
+      ['lfs', 'unlock', '--id=1'],
+      'Unable to unlock 1: Repository or object not found: https://h.test/r.git/info/lfs/locks/1/unlock\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p.bin'],
+      'unable to get lock ID: Repository or object not found: https://h.test/r.git/info/lfs/locks?path=p.bin\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p.bin'],
+      'unable to get lock id: LFS: Repository or object not found: https://h.test/r.git/info/lfs/locks?path=p.bin\n',
+    ],
+  ] as const)('takes the default 404 message of every lock command as lfs: %j', async (args, stderr) => {
+    const error = await errorOf([...args], stderr);
+    expect(error.category).toBe('lfs');
+    expect(error.lfsLockFailure()).toBeUndefined();
+  });
+
+  it.each([
+    'error: Authentication error: Authentication required: Authorization error: https://h.test/r.git/info/lfs/locks/verify\n',
+    'ERROR: Authentication error: Authentication required: verify refused 403\n',
+  ])('takes a refused lock verification before a push as auth: %j', async (stderr) => {
+    const error = await errorOf(['lfs', 'push', 'origin', 'main'], stderr);
+    expect(error.category).toBe('auth');
+    expect(error.needsAuthentication()).toBe(true);
+  });
+
+  it.each([
+    '500',
+    '503',
+    '429',
+  ])('takes a %s answer for one object of a batch as lfs', async (status) => {
+    const error = await errorOf(
+      ['lfs', 'push', 'origin', 'main'],
+      `[${'a'.repeat(64)}] object refused ${status}: [${status}] object refused ${status}\n`,
+    );
+    expect(error.category).toBe('lfs');
+    expect(error.isRetryable()).toBe(true);
+  });
+
   it('finds the lfs command after a Git binary named like a command', async () => {
     const runner = new CliRunner(
       createMockAdapters({ exitCode: 1, stderr: 'lock is owned by other\n' }),
