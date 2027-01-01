@@ -271,6 +271,22 @@ ssh が接続・ログイン・サーバーの確認に失敗したとき、ま�
 
 ssh が確かめられないホスト鍵（変わった鍵、または ssh が尋ねられない状態での未登録の鍵）は、`auth` でも `network` でもなく `unknown` です。誰かがサーバーの鍵を確かめて `known_hosts` に登録する必要があり、認証情報を変えても再試行しても直らないためです。見分けるには、`message`（または `context.stderr`）の `Host key verification failed.` を見てください。PuTTY の `plink` では代わりに `FATAL ERROR: Cannot confirm a host key in batch mode` と出ます。ssh の警告、ほかの `remote:` の行、サーバーのバナーは理由として扱いません。ssh 自身の行は ssh が書く形（行頭から始まり CRLF で終わる）のときだけ数えますが、CRLF の改行で書かれたバナーはこれを真似られます。
 
+#### 履歴が分岐したときの pull
+
+Git 2.33.1 以降は、履歴が分岐していて `pull.rebase` も `pull.ff` も設定されていないと pull を拒否します。このとき `message` は `Need to specify how to reconcile divergent branches.` で、その後に Git が勧める設定が続きます。どの設定にも、その呼び出しだけで同じことを選ぶ `pull()` のオプションがあります。
+
+| Git の設定 | `pull()` のオプション |
+|-----------|----------------------|
+| `git config pull.rebase false`（merge） | `rebase: 'no'` |
+| `git config pull.rebase true`（rebase） | `rebase: true` |
+| `git config pull.ff only`（fast-forward のみ） | `ff: 'only'` |
+
+`rebase: false` は何も渡さず設定に任せるので、この拒否は避けられません。
+
+#### commit の hook
+
+`pre-commit` や `commit-msg` の hook が commit を拒否したとき（merge では `pre-merge-commit` も）、Git 自身はそれ以上何も出しません。そのため `message` は hook が出した行すべて（20行まで、それを超えると `... and N more lines`）になり、merge ではその後に Git の `Not committing merge; ...` が続きます。これを見分ける判定はありません。hook が拒否したことを Git は言わず、hook は何でも出せるからです（`error:` や `fatal:` で始まる行を出すと、Git の行と同じようにそこから `message` を読みます）。
+
 ## 高度なLFSパターン
 
 大きなリポジトリでは、LFSオブジェクトを転送するタイミングを細かく制御したい場合があります。

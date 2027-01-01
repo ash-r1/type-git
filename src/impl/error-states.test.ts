@@ -343,6 +343,37 @@ describe('GitError refusal checks', () => {
     expect(untracked.message).toMatch(/^nothing added to commit but untracked files present/);
   });
 
+  it("keeps every line a commit hook printed, which Git's own silence leaves as the message", async () => {
+    const hooks = join(repo.workdir, '.git', 'hooks');
+    const report = 'printf "lint: 2 problems\\n  f:1 trailing space\\n  f:2 tab\\n" >&2';
+    await writeFile(join(hooks, 'pre-commit'), `#!/bin/sh\n${report}\nexit 1\n`, { mode: 0o755 });
+    await writeFile(join(repo.workdir, 'f'), 'changed\n');
+    await tg.add(repo, 'f');
+    const refused = await failure(tg.commit(repo, { message: 'x' }));
+    expect(refused.message).toBe('lint: 2 problems\n  f:1 trailing space\n  f:2 tab');
+    expect(refused.category).toBe('unknown');
+
+    // A merge adds its own line after the pre-merge-commit hook's.
+    await rm(join(hooks, 'pre-commit'));
+    await tg.commit(repo, { message: 'changed' });
+    await tg.raw(repo, ['switch', '-q', '-c', 'extra', 'main~2'], { throwOnNonZero: true });
+    await writeFile(join(repo.workdir, 'h'), 'extra\n');
+    await tg.add(repo, 'h');
+    await tg.commit(repo, { message: 'extra' });
+    await tg.raw(repo, ['switch', '-q', 'main'], { throwOnNonZero: true });
+    await writeFile(
+      join(hooks, 'pre-merge-commit'),
+      '#!/bin/sh\necho "no merges on main" >&2\nexit 1\n',
+      {
+        mode: 0o755,
+      },
+    );
+    const merge = await failure(tg.merge(repo, 'extra'));
+    expect(merge.message).toBe(
+      "no merges on main\nNot committing merge; use 'git commit' to complete the merge.",
+    );
+  });
+
   it('keeps the paths after a refusal that lists them, and a sentence Git wraps', async () => {
     await writeFile(join(repo.workdir, '.gitignore'), 'build\n');
     await writeFile(join(repo.workdir, 'build'), 'b\n');

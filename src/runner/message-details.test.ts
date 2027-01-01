@@ -93,4 +93,73 @@ describe('GitError message details', () => {
         .message,
     ).toBe("bad revision 'x'");
   });
+  it('keeps the settings a pull of divergent branches asks for', () => {
+    const stderr = [
+      'From /srv/origin',
+      '   7d1a759..eac641f  main       -> origin/main',
+      'hint: You have divergent branches and need to specify how to reconcile them.',
+      'hint: You can do so by running one of the following commands sometime before',
+      'hint: your next pull:',
+      'hint: ',
+      'hint:   git config pull.rebase false  # merge',
+      'hint:   git config pull.rebase true   # rebase',
+      'hint:   git config pull.ff only       # fast-forward only',
+      'hint: ',
+      'hint: You can replace "git config" with "git config --global" to set a default',
+      'fatal: Need to specify how to reconcile divergent branches.',
+      '',
+    ].join('\n');
+    expect(failure(['pull'], stderr)).toEqual({
+      message: [
+        'Need to specify how to reconcile divergent branches.',
+        'git config pull.rebase false  # merge',
+        'git config pull.rebase true   # rebase',
+        'git config pull.ff only       # fast-forward only',
+      ].join('\n'),
+      category: 'unknown',
+    });
+  });
+  it('names the conflicted paths of a commit a revert could not revert', () => {
+    const stderr =
+      'error: could not revert 70f2fc3... b\nhint: After resolving the conflicts, mark them with\n';
+    expect(
+      failure(
+        ['revert', '--no-edit', 'HEAD~1'],
+        stderr,
+        'Auto-merging f\nCONFLICT (content): Merge conflict in f\n',
+      ),
+    ).toEqual({
+      message: 'could not revert 70f2fc3... b\nCONFLICT (content): Merge conflict in f',
+      category: 'conflict',
+    });
+  });
+
+  it("names the conflicted paths behind Git 2.25's am-based rebase", () => {
+    const stdout = [
+      'First, rewinding head to replay your work on top of it...',
+      'Applying: m',
+      'Auto-merging f',
+      'CONFLICT (content): Merge conflict in f',
+      'Patch failed at 0001 m',
+      '',
+    ].join('\n');
+    const stderr =
+      "error: Failed to merge in the changes.\nhint: Use 'git am --show-current-patch' to see the failed patch\n";
+    expect(failure(['rebase', 'side'], stderr, stdout).message).toBe(
+      'Failed to merge in the changes.\nCONFLICT (content): Merge conflict in f',
+    );
+  });
+
+  it("names a submodule's conflict, not the hint ort prints beside it", () => {
+    const stdout =
+      'Failed to merge submodule sub\nCONFLICT (submodule): Merge conflict in sub\n' +
+      'Automatic merge failed; fix conflicts and then commit the result.\n';
+    const stderr =
+      'hint: Recursive merging with submodules currently only supports trivial cases.\n' +
+      'hint: Please manually handle the merging of each conflicted submodule.\n';
+    expect(failure(['merge', 'side'], stderr, stdout)).toEqual({
+      message: 'CONFLICT (submodule): Merge conflict in sub',
+      category: 'conflict',
+    });
+  });
 });

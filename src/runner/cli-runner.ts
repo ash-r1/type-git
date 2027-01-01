@@ -1900,6 +1900,17 @@ export class CliRunner {
     const firstLine = lines.find(
       (line) => !(FETCH_REPORT_LINE.test(line) || LFS_NOT_A_REASON.test(line)),
     );
+    if (
+      firstLine &&
+      (runsCommand(argv, 'commit') ||
+        (runsCommand(argv, 'merge') && NOT_COMMITTING_MERGE.test(lines.at(-1) ?? '')))
+    ) {
+      // A commit hook that refused (pre-commit, commit-msg, and pre-merge-commit for a merge)
+      // leaves Git silent: builtin/commit.c returns 1 without a message, and builtin/merge.c's
+      // abort_commit() adds only `Not committing merge; ...` after the hook's lines. So every line
+      // is the hook's report (a linter's list of problems), kept as it was printed.
+      return limitedList(lines.map((line) => line.trimEnd())).join('\n');
+    }
     if (firstLine) {
       return continuedMessage(
         ownLines,
@@ -2035,6 +2046,9 @@ export class CliRunner {
  * others lose their trailing spaces (a remote pads its lines; a listed path keeps its indent); the
  * lines are joined by line feeds.
  */
+/** builtin/merge.c abort_commit()'s last line, after a pre-merge-commit or commit-msg hook refused. */
+const NOT_COMMITTING_MERGE = /^Not committing merge; use 'git commit' to complete the merge\.\s*$/;
+
 function continuedMessage(
   lines: readonly string[],
   starts: (line: string) => boolean,
