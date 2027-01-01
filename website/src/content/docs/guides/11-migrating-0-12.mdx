@@ -20,6 +20,8 @@ them first:
   `[]`.
 - `lfsPush()`, which no longer adds `--all`: it pushes the objects of the ref you name, or fails
   when you name none (see below).
+- `lfsLocks()`, which now throws when its request to the lock server fails instead of returning
+  `[]` (see below).
 
 ## New functions
 
@@ -215,4 +217,24 @@ await git.lfsPush(repo, { remote: 'origin', ref: 'main' });
 await git.lfsPush(repo, { remote: 'origin', ref: 'main', all: true });
 // now, only what `git lfs push origin main` pushes
 await git.lfsPush(repo, { remote: 'origin', ref: 'main' });
+```
+
+## `lfsLocks()` throws when the lock server request fails
+
+`git lfs locks --json` prints `[]` and exits 0 whatever happens to its request to the lock server
+(refused credentials, a 404, a 5xx, a broken connection), and `lfsLocks()` used to return that
+`[]`, which a repository without locks also returns. Unless `local` or `cached` is set, it now
+runs the command with `GIT_TRACE=1` and throws a `GitError` (kind `NonZeroExit`, exit code 0) when
+the trace shows that the last request got an answer of 400 or more or none, or, with no request
+shown, git-lfs printed a `fatal:` or `error:` line. The category is `auth` for 401, 403 and 407,
+`lfs` for 404 (not retryable), 429 and 5xx, and `network` for no answer (a TLS failure too). Git
+is still started once. A remote without an HTTP lock server (none, `file://`, SSH only) shows no
+request, so `[]` still comes back there. Catch the error where an unreachable lock server should
+count as "no locks":
+
+```ts
+const locks = await git.lfsLocks(repo).catch((error: unknown) => {
+  if (error instanceof git.GitError && error.category === 'network') return [];
+  throw error;
+});
 ```

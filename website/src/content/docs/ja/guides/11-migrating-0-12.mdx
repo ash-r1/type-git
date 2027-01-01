@@ -12,6 +12,7 @@ description: Gitが出力するとおりの結果、…Ex() 関数、GitError �
 - マージが競合で止まったときに category が `conflict` の `GitError` を投げるようになった `merge()`（`mergeEx()` は従来どおり `{ success: false, conflicts }` を返します）
 - `git submodule status` が失敗したときに `[]` を返さず例外を投げるようになった `submoduleList()`
 - `--all` を付けなくなった `lfsPush()`（指定した ref の分だけを送り、ref を指定しないと失敗します。下記参照）
+- ロックサーバーへの問い合わせに失敗すると `[]` を返さずに例外を投げるようになった `lfsLocks()`（下記参照）
 
 ## 新しい関数
 
@@ -158,4 +159,15 @@ await git.lfsPush(repo, { remote: 'origin', ref: 'main' });
 await git.lfsPush(repo, { remote: 'origin', ref: 'main', all: true });
 // 今：`git lfs push origin main` が送る分だけを送る
 await git.lfsPush(repo, { remote: 'origin', ref: 'main' });
+```
+
+## `lfsLocks()` はロックサーバーへの問い合わせに失敗すると例外を投げる
+
+`git lfs locks --json` は、ロックサーバーへの問い合わせがどう失敗しても（資格情報の拒否、404、5xx、接続の切断）`[]` を出力して終了コード0で終わります。`lfsLocks()` はその `[]` を返していたため、ロックのないリポジトリと見分けがつきませんでした。今は `local` も `cached` も指定しないとき、コマンドを `GIT_TRACE=1` 付きで実行します。trace から、最後の問い合わせの答えが400以上だった、または答えがなかったと分かったとき、あるいは問い合わせが見えないまま git-lfs が `fatal:` か `error:` の行を出したときに、`GitError`（kind は `NonZeroExit`、終了コードは0）を投げます。category は、401・403・407 が `auth`、404（再試行できない）・429・5xx が `lfs`、答えがないとき（TLS の失敗も含む）が `network` です。Git の起動は1回のままです。HTTP のロックサーバーがないリモート（リモートなし、`file://`、SSH のみ）では問い合わせが見えないので、これまでどおり `[]` が返ります。ロックサーバーに届かないことを「ロックなし」と扱いたい箇所では、例外を捕まえてください。
+
+```ts
+const locks = await git.lfsLocks(repo).catch((error: unknown) => {
+  if (error instanceof git.GitError && error.category === 'network') return [];
+  throw error;
+});
 ```
