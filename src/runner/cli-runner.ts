@@ -1736,17 +1736,19 @@ export class CliRunner {
       const message = this.extractErrorMessage(result, argv);
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
-      const detected = detectErrorCategory(result.stderr);
+      // Read from the lines Git and git-lfs wrote as messages: trace output (GIT_TRACE, onTrace,
+      // GIT_CURL_VERBOSE, ...) quotes requests, answers and bodies that would change the category.
+      const messages = messageLines(result.stderr).join('\n');
+      const detected = detectErrorCategory(messages);
       const fromStderr =
         detected === 'unknown' &&
         lfsSubcommand(argv) === 'unlock' &&
-        LFS_UNLOCK_REQUEST_NETWORK.test(result.stderr)
+        LFS_UNLOCK_REQUEST_NETWORK.test(messages)
           ? 'network'
           : detected;
       // A lock server's refusal of `git lfs lock` or `unlock` is worded by the server, so only the
       // command tells it apart (see GitError.lfsLockFailure).
-      const lockFailure =
-        fromStderr === 'unknown' ? lfsLockFailure(argv, result.stderr) : undefined;
+      const lockFailure = fromStderr === 'unknown' ? lfsLockFailure(argv, messages) : undefined;
       const category =
         fromStderr === 'unknown' &&
         // `rebase --continue` with unmerged paths prints its refusal on stdout.

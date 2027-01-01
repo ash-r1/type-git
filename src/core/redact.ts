@@ -660,10 +660,125 @@ function isSecretConfigKey(key: string): boolean {
  * line echoes, without their line ends: the lines Git wrote as messages.
  */
 export function messageLines(text: string): string[] {
-  return classifyLines(text)
-    .filter(({ kind }) => kind === 'message')
-    .map(({ line }) => line.replace(LINE_END, ''));
+  const classified = classifyLines(text);
+  const mask = lfsBodyMask(classified);
+  // What is left of each line once bodies are cut out: its messages and trace parts, in order.
+  // `glued` marks a part that a git-lfs trace line follows on the same line.
+  const entries: { text: string; trace: boolean; glued: boolean; afterLfsTrace: boolean }[] = [];
+  let afterLfsTrace = false;
+  const add = (part: string, trace: boolean, glued: boolean): void => {
+    entries.push({ text: part, trace, glued, afterLfsTrace: !trace && afterLfsTrace });
+    if (trace) {
+      afterLfsTrace = LFS_TRACE_START.test(part) && !LFS_HTTP_TRACE.test(part);
+    }
+  };
+  classified.forEach(({ line, kind }, index) => {
+    const { parts } = mask[index] as MaskedLine;
+    if (parts === undefined) {
+      if (kind !== 'continuation') {
+        add(line.replace(LINE_END, ''), kind !== 'message', false);
+      }
+      return;
+    }
+    parts.forEach((part, at) => {
+      if (part.chunkStart !== undefined) {
+        add(part.text.slice(0, part.chunkStart), true, false);
+        return;
+      }
+      if (part.hidden === part.text.length) {
+        return;
+      }
+      const rest = part.text.slice(part.hidden);
+      add(rest, TRACE_LINE.test(rest) || TRACE_ECHO.test(rest), at < parts.length - 1);
+    });
+  });
+  const kept: (typeof entries)[number][] = [];
+  for (let index = 0; index < entries.length; index++) {
+    const entry = entries[index] as (typeof entries)[number];
+    if (entry.trace || CURL_VERBOSE_LINE.test(entry.text)) {
+      continue;
+    }
+    if (CURL_VERBOSE_END_OF_REQUEST.test(entry.text)) {
+      // The body of the request, which libcurl-style verbose output writes after the empty `> `
+      // line with no line end of its own (git-lfs under GIT_CURL_VERBOSE): the trace line of the
+      // answer follows it on its line, or the answer's status line comes next.
+      let body = index + 1;
+      while (
+        body < entries.length &&
+        (entries[body] as (typeof entries)[number]).text.trim() === ''
+      ) {
+        body++;
+      }
+      const candidate = entries[body];
+      if (candidate !== undefined && !candidate.trace) {
+        let next = body + 1;
+        while (
+          next < entries.length &&
+          (entries[next] as (typeof entries)[number]).text.trim() === ''
+        ) {
+          next++;
+        }
+        if (candidate.glued || CURL_RESPONSE_STATUS.test(entries[next]?.text ?? '')) {
+          index = body;
+        }
+      }
+      continue;
+    }
+    kept.push(entry);
+  }
+  // git-lfs traces some errors before it prints them, and a traced error with line breaks goes on
+  // in lines without the trace prefix (`trace git-lfs: api error: ...` then `credential fill
+  // errors:`): such lines are left out when the same lines follow later.
+  const lines = kept.map(({ text: line }) => line);
+  const result: string[] = [];
+  for (let index = 0; index < kept.length; index++) {
+    if ((kept[index] as (typeof kept)[number]).afterLfsTrace) {
+      let end = index;
+      while (end + 1 < kept.length && (kept[end + 1] as (typeof kept)[number]).afterLfsTrace) {
+        end++;
+      }
+      // The longest first lines of the run that follow again later.
+      let length = end + 1 - index;
+      while (
+        length > 0 &&
+        !repeatsLater(lines, lines.slice(index, index + length), index + length)
+      ) {
+        length--;
+      }
+      if (lines.slice(index, index + length).some((line) => line.trim() !== '')) {
+        index += length - 1;
+        continue;
+      }
+    }
+    result.push(lines[index] as string);
+  }
+  return result;
 }
+
+/** Whether `run` appears as consecutive entries of `lines` at or after `from`. */
+function repeatsLater(lines: readonly string[], run: readonly string[], from: number): boolean {
+  for (let start = from; start + run.length <= lines.length; start++) {
+    if (run.every((line, offset) => lines[start + offset] === line)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The start of a git-lfs trace line. */
+const LFS_TRACE_START = /^\s*\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: /;
+
+/**
+ * A header or status line of libcurl-style verbose output (`> POST /x HTTP/1.1`, `> Host: ...`,
+ * `< HTTP/1.1 500 ...`, `< Content-Type: ...`, and the empty `< ` after the answer's headers), which
+ * git-lfs writes under GIT_CURL_VERBOSE and older Git under GIT_CURL_VERBOSE: trace output, not a
+ * message.
+ */
+const CURL_VERBOSE_LINE =
+  /^\s*(?:> (?:[A-Z]+ \S+ HTTP\/[\d.]+|[!#$%&'*+.^`|~\w-]+:.*)|< (?:HTTP\/[\d.]+ \d{3}.*|[!#$%&'*+.^`|~\w-]+:.*)?|<)\s*$/;
+
+/** The empty `> ` line that ends the request headers of libcurl-style verbose output. */
+const CURL_VERBOSE_END_OF_REQUEST = /^\s*>\s*$/;
 
 /** The line end of a line: `\n`, `\r\n`, or a lone `\r` as progress output uses. */
 const LINE_END = /\r?\n$|\r$/;
@@ -801,9 +916,11 @@ function redactTraceEcho(echo: string): string | undefined {
 
 /**
  * The start of a trace line: a time (GIT_TRACE, GIT_TRACE2 and its relatives) and the source file
- * that wrote it, or `trace:`.
+ * that wrote it, or `trace:`; or git-lfs's trace (`trace git-lfs: `) and its GIT_TRACE_PERFORMANCE
+ * timings (`performance <step>: <seconds> s`).
  */
-const TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
+const TRACE_LINE =
+  /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:|trace git-lfs: |performance [^:\n]+: [\d.]+ s\s*$)/;
 
 /**
  * The start of a trace line that echoes a command line, up to the command line: a GIT_TRACE label

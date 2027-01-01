@@ -2653,4 +2653,109 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(error.needsAuthentication()).toBe(category === 'auth');
     expect(error.message).toBe(message);
   });
+
+  describe('under tracing (GIT_TRACE, onTrace, GIT_CURL_VERBOSE)', () => {
+    // stderr of git-lfs 3.8.1 with Git 2.98.0 against a local LFS server; the same failures without
+    // tracing give the messages and categories expected here.
+    const at = (n: number) => `20:08:39.8${String(n).padStart(5, '0')}`;
+    const exec = (n: number, args: string) =>
+      `${at(n)} trace git-lfs: exec: git -c 'filter.lfs.smudge=' -c 'filter.lfs.clean=' ${args}`;
+
+    it('takes the message and category from git-lfs lines, not its trace', async () => {
+      const stderr = [
+        `${at(1)} git.c:815               trace: exec: git-lfs lock a.bin`,
+        exec(2, 'rev-parse --git-dir --show-toplevel'),
+        `${at(3)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/locks`,
+        `${at(4)} trace git-lfs: HTTP: 500`,
+        `${at(5)} trace git-lfs: HTTP: {"message":"lock server exploded"}`,
+        'Locking a.bin failed: lock server exploded',
+        '',
+      ].join('\n');
+      const error = await errorOf(['lfs', 'lock', 'a.bin'], stderr);
+      expect(error.message).toBe('Locking a.bin failed: lock server exploded');
+      expect(error.category).toBe('permission');
+      expect(error.lfsLockFailure()).toBe('lock-refused');
+    });
+
+    it('leaves out the request and answer that GIT_CURL_VERBOSE writes, and their bodies', async () => {
+      const refused = [
+        `${at(3)} trace git-lfs: HTTP: POST http://127.0.0.1:1/x.git/info/lfs/locks`,
+        '> POST /x.git/info/lfs/locks HTTP/1.1',
+        '> Host: 127.0.0.1:1',
+        '> Content-Type: application/vnd.git-lfs+json; charset=utf-8',
+        '> ',
+        'Locking a.bin failed: Post "http://127.0.0.1:1/x.git/info/lfs/locks": dial tcp 127.0.0.1:1: connect: connection refused',
+        '',
+      ].join('\n');
+      const error = await errorOf(['lfs', 'lock', 'a.bin'], refused);
+      expect(error.message).toMatch(/^Locking a\.bin failed: Post .*connection refused$/);
+      expect(error.category).toBe('network');
+
+      const answered = [
+        `${at(3)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/locks`,
+        '> POST /r/info/lfs/locks HTTP/1.1',
+        '> Host: 127.0.0.1:1',
+        '> ',
+        `{"path":"a.bin","ref":{"name":"refs/heads/main"}}${at(4)} trace git-lfs: HTTP: 500`,
+        '',
+        '',
+        '< HTTP/1.1 500 Internal Server Error',
+        '< Content-Type: application/vnd.git-lfs+json',
+        '< ',
+        `${at(5)} trace git-lfs: HTTP: {"message":"lock server exploded"}`,
+        '{"message":"lock server exploded"}Locking a.bin failed: lock server exploded',
+        '',
+      ].join('\n');
+      const lock = await errorOf(['lfs', 'lock', 'a.bin'], answered);
+      expect(lock.message).toBe('Locking a.bin failed: lock server exploded');
+      expect(lock.category).toBe('permission');
+      expect(lock.lfsLockFailure()).toBe('lock-refused');
+    });
+
+    it('keeps the reason of a transfer when git-lfs traced it first', async () => {
+      const stderr = [
+        `${at(1)} trace git-lfs: HTTP: POST http://127.0.0.1:1/a401/r.git/info/lfs/objects/batch`,
+        `${at(2)} trace git-lfs: HTTP: 401`,
+        `${at(3)} trace git-lfs: HTTP: {"message":"Credentials needed"}`,
+        `${at(4)} trace git-lfs: credential fill error: exit status 1`,
+        "fatal: could not read Username for 'http://127.0.0.1:1': terminal prompts disabled",
+        `${at(5)} trace git-lfs: api error: Git credentials for http://127.0.0.1:1/a401/r not found:`,
+        'credential fill errors:',
+        'exit status 1',
+        'batch response: Git credentials for http://127.0.0.1:1/a401/r not found:',
+        'credential fill errors:',
+        'exit status 1',
+        '',
+      ].join('\n');
+      const untraced = [
+        "fatal: could not read Username for 'http://127.0.0.1:1': terminal prompts disabled",
+        'batch response: Git credentials for http://127.0.0.1:1/a401/r not found:',
+        'credential fill errors:',
+        'exit status 1',
+        '',
+      ].join('\n');
+      const traced = await errorOf(['lfs', 'push', 'origin', 'HEAD'], stderr);
+      const plain = await errorOf(['lfs', 'push', 'origin', 'HEAD'], untraced);
+      expect(traced.message).toBe(plain.message);
+      expect(traced.category).toBe(plain.category);
+    });
+
+    it('leaves out git-lfs performance timings and the batch body copy', async () => {
+      const stderr = [
+        `${at(1)} performance ScanMultiRangeToRemote: 0.004270119 s`,
+        '< HTTP/1.1 500 Internal Server Error',
+        '< ',
+        `${at(2)} trace git-lfs: HTTP: {"message":"lfs server exploded"}`,
+        `{"message":"lfs server exploded"}${at(3)} trace git-lfs: api error: Fatal error: lfs server exploded`,
+        'batch response: Fatal error: lfs server exploded',
+        '',
+        "Errors logged to '/tmp/w/.git/lfs/logs/20270101T195319.86073119.log'.",
+        'Use `git lfs logs last` to view the log.',
+        '',
+      ].join('\n');
+      const error = await errorOf(['lfs', 'push', 'origin', 'HEAD'], stderr);
+      expect(error.message).toBe('batch response: Fatal error: lfs server exploded');
+      expect(error.category).toBe('lfs');
+    });
+  });
 });
