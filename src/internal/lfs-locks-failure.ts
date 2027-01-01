@@ -15,14 +15,17 @@ const TRACE_LINE = /^\d{2}:\d{2}:\d{2}\.\d+ +(?:trace |[\w./-]+\.c:\d+ +trace: )
 /**
  * git-lfs traces a request as `HTTP: <METHOD> <url without the query>` and the status of its
  * answer as `HTTP: <status>`; it also traces each chunk of a JSON or text answer's body as
- * `HTTP: <chunk>` (lfshttp/verbose.go). A body chunk can read like either, so a status counts
- * only while a request waits for its answer (a `403` chunk after it does not), and once the first
- * request is answered, only a request for the same method and URL counts as a new one: git-lfs
- * asks the locks endpoint again for the next page or after a 401, and a chunk such as
- * `GET https://h/x` is not that request. A chunk that repeats the request line exactly cannot be
- * told from that request, so a repeated request that gets no status leaves the earlier answer.
+ * `HTTP: <chunk>` (lfshttp/verbose.go), and a chunk can read like either. So a status counts only
+ * while a request waits for its answer (a `403` chunk after it does not), and once the first
+ * request is answered, a line counts as a new request only when git-lfs would send one: the same
+ * method and URL (the locks endpoint) after a 401 or 407 (the retry with credentials) or after a
+ * body that names a next page (`"next_cursor":"<cursor>"`, which a JSON string value cannot hold
+ * unescaped). A chunk such as `GET https://h/x` or a repeat of the request line in the middle of
+ * a listing is body.
  */
 const HTTP_REQUEST = /trace git-lfs: HTTP: ([A-Z]+ https?:\/\/\S+)\s*$/;
+const HTTP_CHUNK = /trace git-lfs: HTTP: (.*)$/;
+const NEXT_PAGE = /"next_cursor"\s*:\s*"[^"]/;
 const HTTP_STATUS = /trace git-lfs: HTTP: (\d{3})\s*$/;
 /** A line only a failure prints, such as a credential helper that could not ask for a name. */
 const FAILURE_LINE = /^(?:fatal|error): /m;
@@ -46,8 +49,8 @@ export type LfsLocksFailure = {
 
 /**
  * The failure the trace and the other standard error lines (`rest`) of a `git lfs locks --json`
- * that exited 0 show: no request to the lock server got an answer (a broken connection), or the
- * last answer was 400 or more, or, when no request shows, git-lfs printed a `fatal:` or `error:` line
+ * that exited 0 show: the last request to the lock server got no answer (a broken connection), or
+ * the last answer was 400 or more, or, when no request shows, git-lfs printed a `fatal:` or `error:` line
  * (as when it could not get credentials before asking). `undefined` otherwise: after an answer
  * below 400 (a `fatal:` of a credential helper that another helper followed
  * did not stop the listing), and when nothing shows (a remote without an HTTP lock server, where
@@ -61,9 +64,13 @@ export function lfsLocksFailure(
   let requested = false;
   let answered = false;
   let status = 0;
+  // the body traced since the last status, chunk after chunk
+  let body = '';
   for (const line of trace) {
     const asked = HTTP_REQUEST.exec(line)?.[1];
-    if (asked !== undefined && (request === undefined || (answered && asked === request))) {
+    const again =
+      answered && asked === request && (status === 401 || status === 407 || NEXT_PAGE.test(body));
+    if (asked !== undefined && (request === undefined || again)) {
       request = asked;
       requested = true;
       answered = false;
@@ -73,12 +80,14 @@ export function lfsLocksFailure(
     if (match && requested && !answered) {
       answered = true;
       status = Number(match[1]);
+      body = '';
+      continue;
+    }
+    if (answered) {
+      body += HTTP_CHUNK.exec(line)?.[1] ?? '';
     }
   }
-  // No answer at all: a broken connection. A request after an answer that no status follows is
-  // either a body chunk that repeats the request line or a later page whose connection broke;
-  // the answer before it decides.
-  if (requested && status === 0) {
+  if (requested && !answered) {
     return { reason: 'the lock server did not answer', category: 'network' };
   }
   if (requested && status >= 400) {

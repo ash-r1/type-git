@@ -833,8 +833,8 @@ export async function lfsUnlock(
  * Git LFS answers `git lfs locks --json` with an empty list and exit code 0 whenever its request
  * to the lock server fails. Unless `local` or `cached` is set, the command therefore runs with
  * `GIT_TRACE=1` (in place of any `GIT_TRACE` of the context or `env`), and throws a `GitError`
- * (kind `NonZeroExit` with exit code 0) when the last answer was HTTP 400 or more or no request
- * got one, or, with no request shown, git-lfs printed a `fatal:` or `error:` line. Its category is
+ * (kind `NonZeroExit` with exit code 0) when the last answer was HTTP 400 or more or the last
+ * request got none, or, with no request shown, git-lfs printed a `fatal:` or `error:` line. Its category is
  * `auth` for 401, 403 and 407, `lfs` for 404 (not retryable), 429 and 5xx, and `network` for no
  * answer, which a TLS failure also is here. When no request shows (no remote, a `file://` or
  * SSH-only remote) and nothing failed, `[]` still does not prove that no file is locked.

@@ -44,6 +44,25 @@ describe('lfsLocksFailure', () => {
       undefined,
     );
     expect(failureOf(`${ok}1","path":"\n${T}HTTP: GET http://h/locks`)).toBe(undefined);
+    // a chunk that repeats the request line, then a status-like chunk: still body
+    expect(
+      failureOf(`${ok}1","path":"\n${T}HTTP: GET http://h/locks\n${T}HTTP: 503\n${T}HTTP: "}]}`),
+    ).toBe(undefined);
+    // the next page, not answered
+    expect(failureOf(`${ok}1"}],"next_cursor":"2"}\n${T}HTTP: GET http://h/locks`)).toEqual({
+      reason: 'the lock server did not answer',
+      category: 'network',
+    });
+    // a cursor split over two chunks still names the next page
+    expect(
+      failureOf(
+        `${ok}1"}],"next_cur\n${T}HTTP: sor":"2"}\n${T}HTTP: GET http://h/locks\n${T}HTTP: 503`,
+      ),
+    ).toEqual({ reason: 'the lock server answered HTTP 503', category: 'lfs' });
+    // the last page names no next one
+    expect(
+      failureOf(`${ok}1"}],"next_cursor":""}\n${T}HTTP: GET http://h/locks\n${T}HTTP: 503`),
+    ).toBe(undefined);
     // the next page, answered
     expect(
       failureOf(`${ok}1"}],"next_cursor":"2"}\n${T}HTTP: GET http://h/locks\n${T}HTTP: 503`),
