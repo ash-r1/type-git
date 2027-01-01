@@ -259,15 +259,17 @@ try {
 
 #### ssh の失敗
 
-ssh が接続・ログイン・サーバーの確認に失敗すると、Git は最後に `Could not read from remote repository.` とだけ出し、理由はそこからはわかりません。このとき `message` は、ssh が理由として出した行で始まり、その後にこの行が続きます。
+ssh が接続・ログイン・サーバーの確認に失敗したとき、またはホスティングサービスがリポジトリを拒否したとき、Git は最後に `Could not read from remote repository.` とだけ出し、理由はそこからはわかりません。このとき `message` は、ssh やサーバーが理由として出した行で始まり、その後にこの行が続きます。
 
 | ssh の理由 | `category` | `isRetryable()` |
 |------------|------------|-----------------|
 | `<user>@<host>: Permission denied (publickey).` | `auth` | `false` |
 | `ssh: connect to host <host> port <port>: Connection refused`、`ssh: Could not resolve hostname <host>: ...` | `network` | `true` |
 | `Host key for <host> has changed and you have requested strict checking.` または `No <type> host key is known for <host> and you have requested strict checking.`、続けて `Host key verification failed.` | `unknown` | `false` |
+| サーバーの拒否：`ERROR: Repository not found.`（GitHub）、`ERROR: The project you were looking for could not be found or you don't have permission to view it.`（GitLab）、`The requested repository either does not exist or you do not have access.`（Bitbucket）、`TF401019: ...`（Azure DevOps） | `unknown` | `false` |
+| サーバーによる鍵や利用者の拒否：`ERROR: Permission to <repo> denied to <user>.`（GitHub）、`You are not allowed to push code to this project.`（GitLab） | `auth` | `false` |
 
-ssh が確かめられないホスト鍵（変わった鍵、または ssh が尋ねられない状態での未登録の鍵）は、`auth` でも `network` でもなく `unknown` です。誰かがサーバーの鍵を確かめて `known_hosts` に登録する必要があり、認証情報を変えても再試行しても直らないためです。見分けるには、`message`（または `context.stderr`）の `Host key verification failed.` を見てください。PuTTY の `plink` では代わりに `FATAL ERROR: Cannot confirm a host key in batch mode` と出ます。サーバーのバナー、`remote:` の行、ssh の警告は理由として扱いません。
+ssh が確かめられないホスト鍵（変わった鍵、または ssh が尋ねられない状態での未登録の鍵）は、`auth` でも `network` でもなく `unknown` です。誰かがサーバーの鍵を確かめて `known_hosts` に登録する必要があり、認証情報を変えても再試行しても直らないためです。見分けるには、`message`（または `context.stderr`）の `Host key verification failed.` を見てください。PuTTY の `plink` では代わりに `FATAL ERROR: Cannot confirm a host key in batch mode` と出ます。ssh の警告、ほかの `remote:` の行、サーバーのバナーは理由として扱いません。ssh 自身の行は ssh が書く形（行頭から始まり CRLF で終わる）のときだけ数えますが、CRLF の改行で書かれたバナーはこれを真似られます。
 
 ## 高度なLFSパターン
 

@@ -275,22 +275,26 @@ Categories are detected from Git's English messages. If Git runs in another lang
 
 #### ssh failures
 
-When ssh cannot connect, log in or verify the server, Git ends with `Could not read from remote
-repository.`, which alone does not say why. The `message` then starts with the lines ssh printed
-for the reason, followed by that line:
+When ssh cannot connect, log in or verify the server, or the hosting service refuses the
+repository, Git ends with `Could not read from remote repository.`, which alone does not say why.
+The `message` then starts with the lines ssh or the server printed for the reason, followed by
+that line:
 
 | ssh's reason | `category` | `isRetryable()` |
 |--------------|------------|-----------------|
 | `<user>@<host>: Permission denied (publickey).` | `auth` | `false` |
 | `ssh: connect to host <host> port <port>: Connection refused`, `ssh: Could not resolve hostname <host>: ...` | `network` | `true` |
 | `Host key for <host> has changed and you have requested strict checking.` or `No <type> host key is known for <host> and you have requested strict checking.`, then `Host key verification failed.` | `unknown` | `false` |
+| The server's refusal: `ERROR: Repository not found.` (GitHub), `ERROR: The project you were looking for could not be found or you don't have permission to view it.` (GitLab), `The requested repository either does not exist or you do not have access.` (Bitbucket), `TF401019: ...` (Azure DevOps) | `unknown` | `false` |
+| The server's refusal of the key or user: `ERROR: Permission to <repo> denied to <user>.` (GitHub), `You are not allowed to push code to this project.` (GitLab) | `auth` | `false` |
 
 A host key ssh cannot verify (changed, or not known while ssh may not ask) is `unknown`, not
 `auth` or `network`: someone has to check the server's key and record it in `known_hosts`, and
 neither new credentials nor a retry helps. Tell it apart by `Host key verification failed.` in
 `message` (or `context.stderr`). PuTTY's `plink` says `FATAL ERROR: Cannot confirm a host key in
-batch mode` instead. A server's banner, `remote:` lines and ssh's warnings are not taken for the
-reason.
+batch mode` instead. ssh's warnings, other `remote:` lines and a server's banner are not taken
+for the reason: ssh's own lines count only as ssh writes them (from the start of the line, ending
+with CRLF), which a banner written with CRLF line ends can still imitate.
 
 ## Advanced LFS Patterns
 

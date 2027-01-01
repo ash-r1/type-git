@@ -94,6 +94,10 @@ describe('GitError message of a failed ssh transport', () => {
     const stderr =
       "Warning: Permanently added '[127.0.0.1]:2224' (ED25519) to the list of known hosts.\r\n" +
       'Welcome to the server. ssh: connect to host evil port 1: fake\n' +
+      'Connection closed by 10.0.0.1 port 22\n' +
+      'Host key verification failed.\n' +
+      '  Host key verification failed.\n' +
+      '\tssh: connect to host spoof port 22: Connection refused\n' +
       'Warning: Identity file /nonexistent/key not accessible: No such file or directory.\n' +
       `git@127.0.0.1: Permission denied (publickey).\r\n${HINT}`;
     expect(failure(stderr)).toEqual({
@@ -103,17 +107,80 @@ describe('GitError message of a failed ssh transport', () => {
     });
   });
 
-  it('keeps the message where ssh printed no reason, or Git named the repository', () => {
+  it('keeps the message where neither ssh nor the server printed a reason, or Git named the repository', () => {
     expect(failure(`remote: ssh: connect to host elsewhere port 1: refused\n${HINT}`).message).toBe(
       'Could not read from remote repository.',
     );
-    expect(failure(`ERROR: Repository not found.\n${HINT}`)).toEqual({
-      message: 'Could not read from remote repository.',
-      category: 'unknown',
-    });
+    expect(failure(`Welcome. ERROR: Repository not found.\n${HINT}`).message).toBe(
+      'Could not read from remote repository.',
+    );
     expect(
       failure(`fatal: '/srv/nope.git' does not appear to be a git repository\n${HINT}`).message,
     ).toBe("'/srv/nope.git' does not appear to be a git repository");
+  });
+
+  it("names the hosting service's refusal", () => {
+    const cases: [string, string, GitErrorCategory][] = [
+      // GitHub
+      ['ERROR: Repository not found.\n', 'ERROR: Repository not found.', 'unknown'],
+      [
+        'ERROR: Permission to owner/repo.git denied to someone.\n',
+        'ERROR: Permission to owner/repo.git denied to someone.',
+        'auth',
+      ],
+      // GitLab (gitlab-shell frames it in `remote: ` lines)
+      [
+        'remote: \nremote: ========================================================================\n' +
+          'remote: \nremote: ERROR: The project you were looking for could not be found or ' +
+          "you don't have permission to view it.\nremote: \n" +
+          'remote: ========================================================================\n' +
+          'remote: \n',
+        "ERROR: The project you were looking for could not be found or you don't have permission to view it.",
+        'unknown',
+      ],
+      [
+        'remote: \nremote: You are not allowed to push code to this project.\nremote: \n',
+        'You are not allowed to push code to this project.',
+        'auth',
+      ],
+      // Bitbucket
+      ['conq: repository does not exist.\n', 'conq: repository does not exist.', 'unknown'],
+      [
+        'The requested repository either does not exist or you do not have access.\n',
+        'The requested repository either does not exist or you do not have access.',
+        'unknown',
+      ],
+      // Azure DevOps
+      [
+        'remote: TF401019: The Git repository with name or identifier nope does not exist or you ' +
+          'do not have permissions for the operation you are attempting.\n',
+        'TF401019: The Git repository with name or identifier nope does not exist or you do not ' +
+          'have permissions for the operation you are attempting.',
+        'unknown',
+      ],
+    ];
+    for (const [stderr, reason, category] of cases) {
+      expect(failure(stderr + HINT)).toEqual({
+        message: `${reason}\nCould not read from remote repository.`,
+        category,
+      });
+    }
+  });
+
+  it('names a refusal before authentication', () => {
+    expect(
+      failure(
+        'Received disconnect from 127.0.0.1 port 2222:2: Too many authentication failures\r\n' +
+          'Disconnected from 127.0.0.1 port 2222\r\n' +
+          HINT,
+      ).message,
+    ).toBe(
+      'Received disconnect from 127.0.0.1 port 2222:2: Too many authentication failures\n' +
+        'Could not read from remote repository.',
+    );
+    expect(failure(`Connection timed out during banner exchange\r\n${HINT}`).message).toBe(
+      'Connection timed out during banner exchange\nCould not read from remote repository.',
+    );
   });
 
   it('keeps plink reasons', () => {

@@ -1875,7 +1875,7 @@ export class CliRunner {
     if (fatalMessage) {
       // `fatal: Exiting because of an unresolved conflict.` follows the line naming the step.
       return (
-        sshFailureMessage(ownLines, fatalMessage) ??
+        sshFailureMessage(ownLines, fatalMessage, result.stderr) ??
         unresolvedConflictReason(ownLines) ??
         continuedMessage(ownLines, (line) => FATAL_ERROR_PATTERN.test(line), fatalMessage)
       );
