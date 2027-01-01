@@ -257,6 +257,18 @@ try {
 
 カテゴリはGitの英語メッセージから判定します。Gitを別の言語で動かす場合は、コンテキストの `localizedMessages` オプションを参照してください。
 
+#### ssh の失敗
+
+ssh が接続・ログイン・サーバーの確認に失敗すると、Git は最後に `Could not read from remote repository.` とだけ出し、理由はそこからはわかりません。このとき `message` は、ssh が理由として出した行で始まり、その後にこの行が続きます。
+
+| ssh の理由 | `category` | `isRetryable()` |
+|------------|------------|-----------------|
+| `<user>@<host>: Permission denied (publickey).` | `auth` | `false` |
+| `ssh: connect to host <host> port <port>: Connection refused`、`ssh: Could not resolve hostname <host>: ...` | `network` | `true` |
+| `Host key for <host> has changed and you have requested strict checking.` または `No <type> host key is known for <host> and you have requested strict checking.`、続けて `Host key verification failed.` | `unknown` | `false` |
+
+ssh が確かめられないホスト鍵（変わった鍵、または ssh が尋ねられない状態での未登録の鍵）は、`auth` でも `network` でもなく `unknown` です。誰かがサーバーの鍵を確かめて `known_hosts` に登録する必要があり、認証情報を変えても再試行しても直らないためです。見分けるには、`message`（または `context.stderr`）の `Host key verification failed.` を見てください。PuTTY の `plink` では代わりに `FATAL ERROR: Cannot confirm a host key in batch mode` と出ます。サーバーのバナー、`remote:` の行、ssh の警告は理由として扱いません。
+
 ## 高度なLFSパターン
 
 大きなリポジトリでは、LFSオブジェクトを転送するタイミングを細かく制御したい場合があります。

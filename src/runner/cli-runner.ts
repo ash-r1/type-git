@@ -63,6 +63,7 @@ import {
   parseGitProgress,
   parseLfsStderrProgress,
 } from '../parsers/index.js';
+import { sshFailureMessage } from './ssh-failure.js';
 
 /**
  * Regex patterns for error message extraction
@@ -1874,6 +1875,7 @@ export class CliRunner {
     if (fatalMessage) {
       // `fatal: Exiting because of an unresolved conflict.` follows the line naming the step.
       return (
+        sshFailureMessage(ownLines, fatalMessage) ??
         unresolvedConflictReason(ownLines) ??
         continuedMessage(ownLines, (line) => FATAL_ERROR_PATTERN.test(line), fatalMessage)
       );
