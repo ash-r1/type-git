@@ -77,6 +77,7 @@ import type {
   MergeOpts,
   MvOpts,
   NameRevOpts,
+  PathspecStdinOpts,
   PullOpts,
   PushOpts,
   RawExecOpts,
@@ -242,6 +243,7 @@ expectType<true>(true as NoneRefuse<MergeControlOpts>);
 expectType<true>(true as NoneRefuse<MergeOpts>);
 expectType<true>(true as NoneRefuse<MvOpts>);
 expectType<true>(true as NoneRefuse<NameRevOpts>);
+expectType<true>(true as NoneRefuse<PathspecStdinOpts>);
 expectType<true>(true as NoneRefuse<PullOpts>);
 expectType<true>(true as NoneRefuse<PushOpts>);
 expectType<true>(true as NoneRefuse<RawExecOpts>);

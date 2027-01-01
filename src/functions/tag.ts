@@ -1,10 +1,11 @@
 import {
   checkedNewTagName,
   checkedOperand,
-  checkedOperands,
   checkedOptionValue,
   checkedRefSortKey,
   checkedRevision,
+  checkedString,
+  checkedStrings,
   checkedTagName,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
@@ -149,13 +150,16 @@ export async function tagCreate(
 /**
  * Delete tags
  *
- * Wraps: `git tag -d <name>...` (one call for every name)
+ * Wraps: `git tag -d -- <name>...` (one call for every name)
  *
  * When some names are not tags, Git still deletes the others, reports "tag '<name>' not found."
- * for each missing one and exits 1, so the call throws a `GitError` after the deletions. The names
- * are passed as given, so a name given twice reaches Git twice: Git 2.25 deletes the tag and
- * reports the second as not found (exit 1), and later releases (such as 2.56 and 2.98) delete none of the names and fail
- * with "multiple updates for ref". An empty list runs `git tag -d` with no name, which deletes
+ * for each missing one and exits 1, so the call throws a `GitError` after the deletions. That
+ * includes a name that cannot name a tag (`''`, `'a b'`), which no repository holds. A name that
+ * starts with `-` is deleted like any other: such a tag can come from a fetch, an older Git or
+ * `update-ref`, though current Git refuses to create one. The names are passed as given, so a
+ * name given twice reaches Git twice: Git 2.25 deletes the tag and reports the second as not
+ * found (exit 1), and later releases (such as 2.56 and 2.98) delete none of the names and fail
+ * with "multiple updates for ref". An empty list runs `git tag -d --` with no name, which deletes
  * nothing.
  */
 export async function tagDelete(
@@ -165,11 +169,14 @@ export async function tagDelete(
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo);
   const runner = repoRunner.forCall(opts?.env);
-  const names = typeof name === 'string' ? [name] : checkedOperands('tagDelete', 'name', name);
-  const checked = names.map((tag) =>
-    checkedTagName('tagDelete', 'name', checkedOperand('tagDelete', 'name', tag)),
-  );
-  await runner.runOrThrow(context, ['tag', '-d', ...checked], {
+  // After `--`, so that a tag whose name starts with '-' (one fetched, or made by an older Git or
+  // update-ref) can be deleted. Git reports a name that cannot name a tag as not found and still
+  // deletes the others, so the names reach it as given.
+  const names =
+    typeof name === 'string'
+      ? [checkedString('tagDelete', 'name', name)]
+      : checkedStrings('tagDelete', 'name', name);
+  await runner.runOrThrow(context, ['tag', '-d', '--', ...names], {
     signal: opts?.signal,
   });
 }

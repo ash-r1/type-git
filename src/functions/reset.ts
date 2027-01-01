@@ -1,9 +1,14 @@
 import { checkedBooleanOrNo, checkedRevision } from '../core/operands.js';
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { ResetOpts, WorktreeRepo } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError, type NonEmptyOperand } from '../core/types.js';
+import {
+  type ExecOpts,
+  GitArgumentError,
+  type NonEmptyOperand,
+  type PathspecStdinOpts,
+} from '../core/types.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
-import { checkedPathList } from './shared.js';
+import { checkedPathList, pathspecStdin } from './shared.js';
 
 /** Modes `reset` turns into `--<mode>`; checked at runtime because the value names an option. */
 const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
@@ -34,12 +39,12 @@ const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
 export function reset<T extends string>(
   repo: WorktreeRepo,
   target?: NonEmptyOperand<T>,
-  opts?: ResetOpts & ExecOpts,
+  opts?: ResetOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<void>;
 export async function reset(
   repo: WorktreeRepo,
   target?: string,
-  opts?: ResetOpts & ExecOpts,
+  opts?: ResetOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
@@ -101,6 +106,7 @@ export async function reset(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('reset', opts),
     env: lfsModeEnv(state),
   });
 }

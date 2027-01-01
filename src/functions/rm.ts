@@ -1,7 +1,8 @@
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { RmOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { ExecOpts, PathspecStdinOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
+import { pathspecStdin } from './shared.js';
 
 /**
  * Remove files from the working tree and from the index
@@ -17,19 +18,19 @@ import { repoStateOf } from '../internal/repo-state.js';
 export function rm(
   repo: WorktreeRepo,
   paths: [],
-  opts: RmOpts & { pathspecFromFile: string } & ExecOpts,
+  opts: RmOpts & { pathspecFromFile: string } & PathspecStdinOpts & ExecOpts,
 ): Promise<void>;
 
 export function rm(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: RmOpts & { pathspecFromFile?: undefined } & ExecOpts,
+  opts?: RmOpts & { pathspecFromFile?: undefined; stdin?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function rm(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: RmOpts & ExecOpts,
+  opts?: RmOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<void> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
@@ -79,5 +80,6 @@ export async function rm(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('rm', opts),
   });
 }

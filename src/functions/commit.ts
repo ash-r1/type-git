@@ -2,9 +2,9 @@ import type { CommitLiterals } from '../core/literal-values.js';
 import { checkedBooleanOrNo, checkedOptionChoice, checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CommitOpts, CommitOutput, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { ExecOpts, PathspecStdinOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { checkedPathList } from './shared.js';
+import { checkedPathList, pathspecStdin } from './shared.js';
 
 const UNTRACKED_FILES_MODES: readonly string[] = ['no', 'normal', 'all'];
 
@@ -31,11 +31,11 @@ export function commit<
   Fixup extends string | undefined = string | undefined,
 >(
   repo: WorktreeRepo,
-  opts?: CommitOpts & ExecOpts & CommitLiterals<Author, CommitDate, Fixup>,
+  opts?: CommitOpts & PathspecStdinOpts & ExecOpts & CommitLiterals<Author, CommitDate, Fixup>,
 ): Promise<CommitOutput>;
 export async function commit(
   repo: WorktreeRepo,
-  opts?: CommitOpts & ExecOpts,
+  opts?: CommitOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<CommitOutput> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
@@ -185,6 +185,7 @@ export async function commit(
 
   const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('commit', opts),
   });
   return { raw: result.stdout };
 }

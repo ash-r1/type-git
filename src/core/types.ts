@@ -260,6 +260,35 @@ export type CommandExecOpts = ExecOpts & {
 };
 
 /**
+ * Standard input for the functions that take `pathspecFromFile` (`add`, `checkout` with paths,
+ * `commit`, `commitDryRun`, `commitEx`, `reset`, `restore`, `rm`, `stashPush`).
+ */
+export type PathspecStdinOpts = {
+  /**
+   * The pathspecs Git reads from standard input with `pathspecFromFile: '-'`, one per line (each
+   * ended by NUL with `pathspecFileNul`). A string is written as UTF-8, a `Uint8Array` unchanged.
+   *
+   * Without `pathspecFileNul`, Git reads a line that starts with `"` in its C-quoted form, so a
+   * file name that type-git returned quoted because it is not valid UTF-8 (`"caf\351.txt"`, from
+   * `status()`, `diff()` and the like) can be written on its own line as it is. A name that is
+   * valid UTF-8 comes back as it is: one that holds a line feed, ends with a carriage return or
+   * starts with `"` must be C-quoted before it is written (`JSON.stringify(name)` gives a form Git
+   * reads, unless the name holds a control character other than tab, line feed, carriage return,
+   * backspace or form feed). With `pathspecFileNul` nothing is unquoted: pass the name's bytes in a
+   * `Uint8Array`. Each line is a pathspec, so glob characters and a leading `:` keep their meaning
+   * unless the repository was opened with `literalPathspecs` (`stashPush` refuses
+   * `pathspecFromFile` on such a repository).
+   *
+   * Required, and not empty, with `pathspecFromFile: '-'`, and refused without it, with
+   * `GitArgumentError` before Git runs (the types accept both): given no input, Git would read no
+   * pathspec and act as if none was given (`reset` and `stashPush` take every path, `commit`
+   * records the whole index) or fail. Git does the same with an empty file named in
+   * `pathspecFromFile`, which type-git passes on without reading.
+   */
+  stdin?: string | Uint8Array | undefined;
+};
+
+/**
  * Options for `raw()`: {@link CommandExecOpts} plus the choice to throw on failure.
  */
 export type RawExecOpts = CommandExecOpts & {

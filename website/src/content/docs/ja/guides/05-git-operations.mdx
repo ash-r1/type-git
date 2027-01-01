@@ -201,6 +201,22 @@ await git.fetch(repo, { remotes: ['origin', 'upstream'], jobs: 2, prune: true })
 
 Git は各リモートを子の `git fetch` で取得し、オプションは一部（`prune`・`force`・`tags`・`porcelain` など。一覧は `FetchOpts.remotes` にあります）しか引き継ぎません。`depth` などそれ以外は、`all: true` のときと同じく効きません。Git は `--multiple` と `atomic`・`filter` を一緒に受け付けないので、`remotes` との組は `remote`・`all`・`refspec` との組と同じく、型と実行時の両方で拒否します。
 
+### UTF-8 でないファイル名
+
+ファイル名を返す関数（`status`・`diff`・`lsFiles`・`clean` など）は、UTF-8 として正しくない名前を Git の C 言語風の引用表記（`"caf\351.txt"` など）で返します。JavaScript の文字列ではそのバイト列を表せないためです。この表記を `paths` に渡しても、Git は文字どおりの名前として扱うので一致しません。代わりに名前を1行に1つずつ `pathspecFromFile` に書いてください。Git は `"` で始まる行の引用を外して読みます。使えるのは `add`・パスを指定した `checkout`・`commit`・`commitEx`・`commitDryRun`・`reset`・`restore`・`rm`・`stashPush` です（`rm` と `stashPush` は Git 2.26 以降）。`pathspecFromFile: '-'` にすると、一覧は呼び出しの `stdin` から読みます。
+
+```typescript
+// 改行を含む名前と復帰（CR）で終わる名前は、UTF-8 として正しくても先に引用する
+const line = (path: string) => (/\n|\r$/.test(path) ? JSON.stringify(path) : path);
+const { entries } = await git.status(repo);
+if (entries.length > 0) {
+  const list = entries.map((entry) => line(entry.path)).join('\n');
+  await git.add(repo, [], { pathspecFromFile: '-', stdin: `${list}\n` });
+}
+```
+
+UTF-8 として正しい名前はそのまま返ります。改行を含む名前、復帰（CR）で終わる名前、`"` で始まる名前は、書く前に引用してください（`JSON.stringify(name)` の結果は、ほかの制御文字を含まない限り Git が読めます）。`"` で始まる正しい名前はまれなので、例では扱っていません。空の `stdin` は、Git を起動する前に拒否します（型では拒否しません）。Git がすべてのパスを対象にしてしまうためです。`pathspecFromFile` に空のファイルを渡した場合も Git は同じように動きますが、type-git はファイルを読まずにそのまま渡します。各行は pathspec なので、`literalPathspecs` で開いたリポジトリでなければ `*` や先頭の `:` は特別な意味を持ちます。`stashPush` は、`literalPathspecs` で開いたリポジトリでは `pathspecFromFile` を拒否します。`switch`・`log`・`diff` など `--pathspec-from-file` のないコマンドでは、こうしたファイルを指定できません。
+
 ### 競合を解消する
 
 `merge`・`rebase`・`cherryPick`・`revert` は、競合で止まると category が `conflict` の `GitError` を投げます。パスを解消してステージしたら、操作のオプションだけを渡して続けます（やめるときも同じ）。

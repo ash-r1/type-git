@@ -159,9 +159,11 @@ describe('remote URLs and tag deletion', () => {
     await tg.tagCreate(repo, 'e');
     await tg.tagDelete(repo, []);
     expect(await tg.tagList(repo)).toEqual(['e']);
-    await expect(tg.tagDelete(repo, ['e', '-x'])).rejects.toBeInstanceOf(GitArgumentError);
-    expect(await tg.tagList(repo)).toEqual(['e']);
-    await tg.tagDelete(repo, 'e');
+    // `--` comes before the names, so one that starts with '-' is a name, not an option.
+    // Without it Git would stop at the unknown option (exit 129) and delete nothing.
+    const dashed = await tg.tagDelete(repo, ['e', '-x']).catch((e: unknown) => e);
+    expect(dashed).toBeInstanceOf(GitError);
+    expect((dashed as GitError).message).toMatch(/tag '-x' not found/);
     expect(await tg.tagList(repo)).toEqual([]);
   });
 });

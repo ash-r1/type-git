@@ -1,8 +1,9 @@
 import { checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { RestoreOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { ExecOpts, PathspecStdinOpts } from '../core/types.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
+import { pathspecStdin } from './shared.js';
 
 /**
  * Restore working tree files
@@ -18,19 +19,19 @@ import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 export function restore(
   repo: WorktreeRepo,
   paths: [],
-  opts: RestoreOpts & { pathspecFromFile: string } & ExecOpts,
+  opts: RestoreOpts & { pathspecFromFile: string } & PathspecStdinOpts & ExecOpts,
 ): Promise<void>;
 
 export function restore(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: RestoreOpts & { pathspecFromFile?: undefined } & ExecOpts,
+  opts?: RestoreOpts & { pathspecFromFile?: undefined; stdin?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function restore(
   repo: WorktreeRepo,
   paths: string | string[],
-  opts?: RestoreOpts & ExecOpts,
+  opts?: RestoreOpts & PathspecStdinOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
@@ -125,6 +126,7 @@ export async function restore(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('restore', opts),
     onProgress,
     onLfsProgress,
     env: lfsModeEnv(state),

@@ -117,6 +117,11 @@ export function checkedOperand(command: string, name: string, value: string): st
   return value;
 }
 
+/** Return a copy of `values`, or throw unless it is an array of strings (operands after `--`). */
+export function checkedStrings(command: string, name: string, values: readonly string[]): string[] {
+  return stringsCopy(command, name, values);
+}
+
 /** Return `values` unchanged, or throw when any of them would parse as an option. */
 export function checkedOperands(
   command: string,

@@ -7,8 +7,9 @@ import {
 } from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { CheckoutBranchOpts, CheckoutPathOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import type { ExecOpts, PathspecStdinOpts } from '../core/types.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
+import { pathspecStdin } from './shared.js';
 
 /**
  * Checkout a branch, tag, or commit (branch switching mode)
@@ -31,19 +32,19 @@ export async function checkout(
 export function checkout(
   repo: WorktreeRepo,
   paths: [],
-  opts: CheckoutPathOpts & { pathspecFromFile: string } & ExecOpts,
+  opts: CheckoutPathOpts & { pathspecFromFile: string } & PathspecStdinOpts & ExecOpts,
 ): Promise<void>;
 
 export function checkout(
   repo: WorktreeRepo,
   paths: string[],
-  opts?: CheckoutPathOpts & { pathspecFromFile?: undefined } & ExecOpts,
+  opts?: CheckoutPathOpts & { pathspecFromFile?: undefined; stdin?: undefined } & ExecOpts,
 ): Promise<void>;
 
 export async function checkout(
   repo: WorktreeRepo,
   targetOrPaths: string | string[],
-  opts?: (CheckoutBranchOpts | CheckoutPathOpts) & ExecOpts,
+  opts?: (CheckoutBranchOpts | CheckoutPathOpts) & PathspecStdinOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
@@ -212,6 +213,7 @@ export async function checkout(
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    stdin: pathspecStdin('checkout', opts as PathspecStdinOpts & { pathspecFromFile?: string }),
     onProgress,
     onLfsProgress,
     env: lfsModeEnv(state),

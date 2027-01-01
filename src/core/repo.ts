@@ -999,7 +999,12 @@ export type AddOpts = CheckedOptions<
     sparse?: boolean;
     /** Override the executable bit of the listed files */
     chmod?: '+x' | '-x';
-    /** Read pathspecs from file instead of command line */
+    /**
+     * Read pathspecs from file instead of command line.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -1551,7 +1556,12 @@ export type CheckoutPathOpts = CheckedOptions<
     ours?: boolean;
     /** Check out 'their' version for unmerged files */
     theirs?: boolean;
-    /** Read pathspecs from file instead of command line */
+    /**
+     * Read pathspecs from file instead of command line.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -1642,7 +1652,12 @@ export type CommitOpts = CheckedOptions<
     noPostRewrite?: boolean;
     /** How to show untracked files */
     untrackedFiles?: 'no' | 'normal' | 'all';
-    /** Read pathspecs from file instead of command line */
+    /**
+     * Read pathspecs from file instead of command line.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -1710,7 +1725,12 @@ export type CommitDryRunOpts = CheckedOptions<
     include?: boolean;
     /** Commit only the given paths (`--only`) */
     only?: boolean;
-    /** Read pathspecs from a file instead of `paths` */
+    /**
+     * Read pathspecs from a file instead of `paths`.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /** Pathspecs in `pathspecFromFile` are separated by NUL. Requires a nonempty `pathspecFromFile`. */
     pathspecFileNul?: boolean;
@@ -2307,7 +2327,12 @@ export type ResetOpts = CheckedOptions<
      * a deprecation warning on stderr. Cannot be combined with a nonempty `pathspecFromFile`.
      */
     paths?: string[];
-    /** Read pathspecs from file instead of command line */
+    /**
+     * Read pathspecs from file instead of command line.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -2340,7 +2365,12 @@ export type RmOpts = CheckedOptions<
     ignoreUnmatch?: boolean;
     /** Allow removing files outside of sparse-checkout cone. Needs Git 2.34 or later. */
     sparse?: boolean;
-    /** Read pathspecs from file instead of command line. Needs Git 2.26 or later. */
+    /**
+     * Read pathspecs from file instead of command line. Needs Git 2.26 or later.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -2466,7 +2496,12 @@ export type StashPushOpts = CheckedOptions<
     quiet?: boolean;
     /** Stash all files including untracked and ignored */
     all?: boolean;
-    /** Read pathspecs from file instead of command line. Needs Git 2.26 or later. */
+    /**
+     * Read pathspecs from file instead of command line. Needs Git 2.26 or later.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
@@ -3038,7 +3073,12 @@ export type RestoreOpts = CheckedOptions<
     conflict?: 'merge' | 'diff3' | 'zdiff3';
     /** Ignore skip-worktree bits */
     ignoreSkipWorktreeBits?: boolean;
-    /** Read pathspecs from file */
+    /**
+     * Read pathspecs from file.
+     * Each line is read as a pathspec; a line that starts with `"` is unquoted, so the quoted
+     * form type-git returns for a name that is not valid UTF-8 can be written as it is. `'-'` reads
+     * the list from the call's `stdin` (see `PathspecStdinOpts`).
+     */
     pathspecFromFile?: string;
     /**
      * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
