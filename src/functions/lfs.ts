@@ -22,6 +22,7 @@ import type {
   LfsPruneOpts,
   LfsPruneResult,
   LfsPullOpts,
+  LfsPushObject,
   LfsPushOpts,
   LfsStatus,
   LfsStatusOpts,
@@ -230,12 +231,25 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
   });
 }
 
+/** `push <oid> => <path>`; the first word is Git LFS's own (translatable) word for push. */
+const LFS_PUSH_DRY_RUN = /^\S+ ([0-9a-f]{64}) => (.*)$/gm;
+
 /**
- * Push LFS objects
+ * Push LFS objects. With `dryRun`, return the objects Git LFS lists instead.
  *
  * Wraps: `git lfs push`
+ *
+ * @remarks
+ * With `dryRun`, Git LFS lists each object the pushed commits reference once
+ * (`push <oid> => <path>`) without asking the server which ones it already has, so the list can
+ * hold objects a real push would skip. Without `dryRun`, Git LFS lists nothing and the result is
+ * `undefined`; where the repository handle has LFS disabled, nothing runs and it is `undefined`
+ * too.
  */
-export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts): Promise<void> {
+export async function lfsPush(
+  repo: WorktreeRepo,
+  opts?: LfsPushOpts & ExecOpts,
+): Promise<LfsPushObject[] | undefined> {
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
@@ -288,10 +302,10 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   }
 
   if (state.lfsMode === 'disabled') {
-    return;
+    return undefined;
   }
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     stdin: opts?.stdin ? (values.length > 0 ? `${values.join('\n')}\n` : '') : undefined,
     // `git lfs push --stdin` reads every line: an unread OID list must not pass as success.
     failOnStdinError: opts?.stdin === true,
@@ -299,6 +313,13 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
     onProgress: opts?.onProgress,
     onLfsProgress: opts?.onLfsProgress,
   });
+  if (!opts?.dryRun) {
+    return undefined;
+  }
+  return [...result.stdout.matchAll(LFS_PUSH_DRY_RUN)].map(([, oid, path]) => ({
+    oid: oid ?? '',
+    path: path ?? '',
+  }));
 }
 
 /**

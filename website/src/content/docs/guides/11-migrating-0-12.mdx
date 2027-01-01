@@ -349,3 +349,11 @@ A later 0.12 release removes the extra Git processes of these functions:
 added) instead of `void`. A count Git LFS does not print is `undefined`, as `pruned` is with
 `dryRun` and `verbose`. Only code that names the old `void` type needs a change. `verifyRemote`
 with the new `noVerifyRemote` is refused, as Git LFS refuses it.
+
+## `stashPush()`, `stashPop()`, `stashDrop()` and `lfsPush({ dryRun: true })` return results
+
+`stashPush()` returns `{ saved }`, which is `false` when Git had no local changes to save (it
+exits with 0 then), so check it instead of counting `stashList()` before and after.
+`stashPop()` and `stashDrop()` return `{ dropped }`, the object ID of the stash commit Git
+dropped. `lfsPush()` with `dryRun` returns the objects Git LFS lists, and `undefined` without it.
+Only code that names the old `void` type needs a change.

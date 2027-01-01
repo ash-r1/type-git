@@ -2396,6 +2396,25 @@ export type StashEntry = {
   commit: string;
 };
 
+/** What `stashPush()` reports. */
+export type StashPushResult = {
+  /**
+   * `true` when Git saved a stash entry (it is now `stash@{0}`), `false` when there were no local
+   * changes to save (Git exits with 0 and leaves the stash as it was), and `undefined` with
+   * `quiet`, where Git prints neither.
+   */
+  saved: boolean | undefined;
+};
+
+/** What `stashPop()` and `stashDrop()` report. */
+export type StashDropResult = {
+  /**
+   * The object ID of the stash commit Git dropped (`Dropped refs/stash@{0} (<oid>)`). Until it is
+   * garbage-collected, `stashStore(repo, dropped)` or `stashApply` of it brings it back.
+   */
+  dropped: string | undefined;
+};
+
 /** Options for `stashBranch`. */
 export type StashBranchOpts = {
   /**
@@ -2492,7 +2511,10 @@ export type StashPushOpts = CheckedOptions<
     // New options
     /** Stash only staged changes. Needs Git 2.35 or later. */
     staged?: boolean;
-    /** Suppress output */
+    /**
+     * Suppress output (`--quiet`). Git then does not say whether it saved a stash, so the result's
+     * `saved` is `undefined`.
+     */
     quiet?: boolean;
     /** Stash all files including untracked and ignored */
     all?: boolean;
@@ -3646,6 +3668,16 @@ export type LfsPullOpts = CheckedOptions<
   },
   'lfsPull'
 >;
+
+/** An object `lfsPush()` with `dryRun` would push (`push <oid> => <path>`). */
+export type LfsPushObject = {
+  oid: string;
+  /**
+   * The path of the file in the pushed commits, as Git LFS prints it; with `objectId`, the
+   * object's file in the local LFS store
+   */
+  path: string;
+};
 
 /**
  * Options for LFS push

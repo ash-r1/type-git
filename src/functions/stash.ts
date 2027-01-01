@@ -6,8 +6,10 @@ import type {
   StashApplyOpts,
   StashBranchOpts,
   StashCreateOpts,
+  StashDropResult,
   StashEntry,
   StashPushOpts,
+  StashPushResult,
   StashShowEntry,
   StashShowOpts,
   StashStoreOpts,
@@ -77,15 +79,32 @@ export async function stashList(repo: WorktreeRepo, opts?: ExecOpts): Promise<St
   return entries;
 }
 
+/** The first line `git stash push` prints when it saved an entry (builtin/stash.c). */
+const STASH_SAVED = 'Saved working directory and index state ';
+/** The line `git stash push` prints when there is nothing to save, with exit code 0. */
+const STASH_NOTHING = 'No local changes to save';
+
 /**
- * Push changes to stash
+ * Push changes to stash, and report whether Git saved an entry.
  *
  * Wraps: `git stash push`
+ *
+ * @remarks
+ * Git exits with 0 when there are no local changes to save and leaves the stash as it was, so
+ * check `saved` before popping or dropping `stash@{0}`:
+ *
+ * ```ts
+ * const { saved } = await stashPush(repo);
+ * // ... work on a clean tree ...
+ * if (saved) await stashPop(repo);
+ * ```
+ *
+ * `saved` is read from Git's untranslated message, and is `undefined` with `quiet`.
  */
 export async function stashPush(
   repo: WorktreeRepo,
   opts?: StashPushOpts & PathspecStdinOpts & ExecOpts,
-): Promise<void> {
+): Promise<StashPushResult> {
   const { runner: repoRunner, context, literalPathspecs } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
   validateOptions('stashPush', opts);
@@ -143,24 +162,51 @@ export async function stashPush(
     args.push('--', ...(literalPathspecs ? paths.map((path) => `:(literal)${path}`) : paths));
   }
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     stdin: pathspecStdin('stashPush', opts),
-    // `git stash push` also hands `:/` to its own `clean` and `checkout`, which the setting would
-    // read as a file named `:/`.
-    ...(literalPathspecs ? { env: { GIT_LITERAL_PATHSPECS: '0' } } : {}),
+    env: {
+      // `saved` is read from the message.
+      GIT_TEXTDOMAINDIR: untranslatedTextDomainDir(),
+      // `git stash push` also hands `:/` to its own `clean` and `checkout`, which the setting
+      // would read as a file named `:/`.
+      ...(literalPathspecs ? { GIT_LITERAL_PATHSPECS: '0' } : {}),
+    },
   });
+  return { saved: stashPushSaved(result.stdout) };
+}
+
+function stashPushSaved(stdout: string): boolean | undefined {
+  if (stdout.startsWith(STASH_SAVED)) {
+    return true;
+  }
+  if (stdout.startsWith(STASH_NOTHING)) {
+    return false;
+  }
+  return undefined;
+}
+
+/** `Dropped refs/stash@{0} (<oid>)`, printed last by `git stash drop` and `git stash pop`. */
+const STASH_DROPPED = /^Dropped \S+ \(([0-9a-f]{40}|[0-9a-f]{64})\)$/gm;
+
+function stashDropped(stdout: string): StashDropResult {
+  const dropped = [...stdout.matchAll(STASH_DROPPED)].at(-1);
+  return { dropped: dropped?.[1] };
 }
 
 /**
- * Pop stash entry
+ * Pop stash entry, and report the object ID of the entry Git dropped.
  *
  * Wraps: `git stash pop`
+ *
+ * @remarks
+ * When the entry does not apply cleanly Git keeps it and exits with 1, which throws. `dropped` is
+ * read from Git's untranslated `Dropped ...` line.
  */
 export async function stashPop(
   repo: WorktreeRepo,
   opts?: StashApplyOpts & ExecOpts,
-): Promise<void> {
+): Promise<StashDropResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'pop'];
@@ -173,9 +219,11 @@ export async function stashPop(
     args.push(stashEntry(opts.index, 'stashPop'));
   }
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
+  return stashDropped(result.stdout);
 }
 
 /**
@@ -221,15 +269,19 @@ export async function stashApply(
 }
 
 /**
- * Drop a stash entry
+ * Drop a stash entry, and report the object ID of the entry Git dropped.
  *
  * Wraps: `git stash drop`
+ *
+ * @remarks
+ * Until it is garbage-collected, the dropped commit can be stored again with
+ * `stashStore(repo, dropped)`. `dropped` is read from Git's untranslated `Dropped ...` line.
  */
 export async function stashDrop(
   repo: WorktreeRepo,
   index?: number,
   opts?: ExecOpts,
-): Promise<void> {
+): Promise<StashDropResult> {
   const { runner: repoRunner, context } = repoStateOf(repo, 'worktree');
   const runner = repoRunner.forCall(opts?.env);
   const args = ['stash', 'drop'];
@@ -238,9 +290,11 @@ export async function stashDrop(
     args.push(stashEntry(index, 'stashDrop'));
   }
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
+    env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
   });
+  return stashDropped(result.stdout);
 }
 
 /**

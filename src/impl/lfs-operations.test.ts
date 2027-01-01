@@ -51,6 +51,24 @@ function createMockAdapters(spawnResults?: Partial<SpawnResult>[]): RuntimeAdapt
 }
 
 describe('lfsPush', () => {
+  it('reads the dry-run list of Git LFS 2.13 and 3.x, whatever word it prints for push', async () => {
+    const stdout =
+      'push aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => big.bin\n' +
+      'pousser bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb => dir => x/with space.bin\n' +
+      'Locking support detected on remote "origin".\n';
+    const adapters = createMockAdapters([{ stdout }, { stdout }]);
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    expect(await tg.lfsPush(repo, { dryRun: true })).toEqual([
+      { oid: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', path: 'big.bin' },
+      {
+        oid: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+        path: 'dir => x/with space.bin',
+      },
+    ]);
+    // Without dryRun Git LFS lists nothing, so there is no list to return.
+    expect(await tg.lfsPush(repo)).toBeUndefined();
+  });
+
   it.each([false, true])('pushes OIDs with stdin=%s', async (stdin) => {
     const adapters = createMockAdapters();
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');

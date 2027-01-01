@@ -102,15 +102,14 @@ await git.pull(repo, { ff: 'only' });
 ### 変更の一時退避（stash）
 
 ```typescript
-const before = (await git.stashList(repo)).length;
-await git.stashPush(repo, { message: 'WIP' }); // 新しいファイルも退避するには includeUntracked: true
+const { saved } = await git.stashPush(repo, { message: 'WIP' }); // 新しいファイルも退避するには includeUntracked: true
 console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
-if ((await git.stashList(repo)).length > before) {
-  await git.stashPop(repo);
+if (saved) {
+  const { dropped } = await git.stashPop(repo); // 取り出したエントリーのコミット（GC されるまで残る）
 }
 ```
 
-ローカルの変更がないと、`stashPush()` は `git stash push` と同じくエントリーを作らずに終わります。取り出す前に `stashList()` を確かめてください。確かめないと、`stashPop()` が失敗するか、以前の無関係なエントリーを取り出します。
+ローカルの変更がないと、`stashPush()` は `git stash push` と同じくエントリーを作らずに終わり、`saved: false` を返します。取り出す前に確かめてください。確かめないと、`stashPop()` が失敗するか、以前の無関係なエントリーを取り出します。`quiet` を付けると Git が何も出さないので、`saved` は `undefined` になります。`stashPop()` と `stashDrop()` は、Git が捨てたエントリーのオブジェクト ID を返します。`stashStore()` で戻せます。
 
 退避した変更が競合すると、`stashPop()` は `GitError` で失敗し、競合したファイルを作業ツリーに残したまま、stash のエントリーも残します。Git は競合の報告を標準出力に書くので、`error.context.stdout` を読んでください。
 

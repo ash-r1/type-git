@@ -864,6 +864,31 @@ describe('High-level API', () => {
       expect(status.entries.some((e) => e.path === 'README.md')).toBe(true);
     });
 
+    it('reports whether a stash was saved and which entry was dropped', async () => {
+      const repoPath = join(tempDir, 'repo');
+      const repo = await initRepoWithCommit(repoPath);
+      // Git exits with 0 when there is nothing to save, and leaves the stash as it was.
+      expect(await tg.stashPush(repo)).toEqual({ saved: false });
+      expect(await tg.stashPush(repo, { quiet: true })).toEqual({ saved: undefined });
+
+      await writeFile(join(repoPath, 'README.md'), 'first');
+      expect(await tg.stashPush(repo, { message: 'first\nAdd line' })).toEqual({ saved: true });
+      await writeFile(join(repoPath, 'README.md'), 'second');
+      expect(await tg.stashPush(repo, { quiet: true })).toEqual({ saved: undefined });
+      await writeFile(join(repoPath, 'README.md'), 'third');
+      // A path that Git would print inside the status pop shows before `Dropped ...`.
+      await writeFile(join(repoPath, 'Dropped refs (x)'), 'untracked');
+      expect(await tg.stashPush(repo, { includeUntracked: true })).toEqual({ saved: true });
+      const [third, second, first] = await tg.stashList(repo);
+
+      expect(await tg.stashDrop(repo, 1)).toEqual({ dropped: second?.commit });
+      expect(await tg.stashPop(repo)).toEqual({ dropped: third?.commit });
+      await rm(join(repoPath, 'Dropped refs (x)'));
+      await tg.restore(repo, 'README.md');
+      expect(await tg.stashPop(repo, { index: 0 })).toEqual({ dropped: first?.commit });
+      expect(await tg.stashList(repo)).toEqual([]);
+    });
+
     it('selects stash entries by number and refuses indexes Git would not read as one', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
