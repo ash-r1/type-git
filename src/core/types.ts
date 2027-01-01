@@ -17,7 +17,7 @@ import {
   hasRevisionNotFound,
   hasUnresolvedConflict,
 } from './error-states.js';
-import { type LfsLockFailure, lfsLockFailure } from './lfs-lock-failure.js';
+import { type LfsLockFailure, lfsLockFailure, lfsSubcommand } from './lfs-lock-failure.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
 import { hasLockConflict } from './lock-conflict.js';
@@ -405,6 +405,12 @@ function rawStderr(error: GitError): string {
   return RAW_STDERR.get(error) ?? error.context.stderr ?? '';
 }
 
+/**
+ * The git-lfs lock subcommand (`lock` or `unlock`) a {@link GitError} ran, read from its argv
+ * before redaction, which can hide the command (after a Git binary named like `config`).
+ */
+const LFS_LOCK_SUBCOMMAND = new WeakMap<object, 'lock' | 'unlock' | undefined>();
+
 /** The command a {@link GitError} ran with `--porcelain`, read from its argv before redaction. */
 const PORCELAIN_COMMAND = new WeakMap<object, string | undefined>();
 
@@ -430,6 +436,7 @@ export class GitError extends Error {
     RAW_STDERR.set(this, context.stderr ?? '');
     // Read before redaction, which hides every word after a bare `-c http.extraHeader`
     PORCELAIN_COMMAND.set(this, porcelainCommand(context.argv));
+    LFS_LOCK_SUBCOMMAND.set(this, context.argv ? lfsSubcommand(context.argv) : undefined);
     this.context = {
       ...context,
       ...(context.argv ? { argv: redactArgv(context.argv) } : {}),
@@ -543,7 +550,8 @@ export class GitError extends Error {
     if (this.category !== 'unknown' && this.category !== 'permission') {
       return undefined;
     }
-    return lfsLockFailure(this.context.argv ?? [], rawStderr(this));
+    const subcommand = LFS_LOCK_SUBCOMMAND.get(this);
+    return subcommand ? lfsLockFailure(['git', 'lfs', subcommand], rawStderr(this)) : undefined;
   }
 
   /**

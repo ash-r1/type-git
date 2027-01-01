@@ -2401,9 +2401,9 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     const error = (await runner
       .runOrThrow({ type: 'worktree', workdir: '/r' }, ['lfs', 'unlock', 'p.bin'])
       .catch((e: unknown) => e)) as GitError;
-    // The recorded argv hides every word after a first word `config` (redactArgv), so only the
-    // category, taken from the argv that ran, shows the refusal here.
     expect(error.category).toBe('permission');
+    // Read before redaction, which hides every word after a first word `config`.
+    expect(error.lfsLockFailure()).toBe('unlock-refused');
   });
 
   it('leaves the same bare line from another command to the usual patterns', async () => {
