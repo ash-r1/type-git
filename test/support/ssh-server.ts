@@ -156,7 +156,11 @@ export async function startSshServer(): Promise<SshServer | undefined> {
   }
   if (child.exitCode !== null || !(await accepts(port))) {
     child.kill();
-    throw new Error(`sshd did not start (exit code ${child.exitCode}):\n${log}`);
+    await rm(tempDir, { recursive: true, force: true, maxRetries: 5 });
+    // Run as root, sshd also needs its privilege separation directory (`/run/sshd` on Linux).
+    throw new Error(
+      `sshd did not start (exit code ${child.exitCode}; as root it needs /run/sshd):\n${log}`,
+    );
   }
   const hostPub = execFileSync('ssh-keygen', ['-y', '-f', join(tempDir, 'host_key')], {
     encoding: 'utf8',
@@ -400,7 +404,7 @@ export const SSH_CHECKS: readonly SshCheck[] = [
     timeout: 120_000,
     async run(server, runtime) {
       const { tempDir, url, git, bareRepository, checkNoLeftovers } = tools(server, runtime);
-      const big = bareRepository('big', { 'data.bin': randomBytes(32 * 1024 * 1024) });
+      const big = bareRepository('big', { 'data.bin': randomBytes(48 * 1024 * 1024) });
       const dest = join(tempDir, 'big-clone');
       const controller = new AbortController();
       let received = false;

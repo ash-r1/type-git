@@ -23,9 +23,14 @@ Deno.test({
     }
     try {
       for (const check of SSH_CHECKS) {
-        await t.step(check.name, () =>
+        const passed = await t.step(check.name, () =>
           withTimeout(check.run(server, createDenoAdapters()), check.timeout, check.name),
         );
+        // A step that timed out keeps running (a promise cannot be stopped), and would make the
+        // steps after it fail for its sake: stop at the first failure.
+        if (!passed) {
+          break;
+        }
       }
     } finally {
       await server.stop();
