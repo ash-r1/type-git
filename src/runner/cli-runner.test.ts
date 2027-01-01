@@ -2339,6 +2339,14 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     expect(error.lfsLockFailure()).toBeUndefined();
   });
 
+  it('leaves the same bare line from another command to the usual patterns', async () => {
+    const error = await errorOf(
+      ['commit', '-m', 'x'],
+      'Post "http://h.test/r.git/info/lfs/locks/1/unlock": dial tcp 127.0.0.1:1: connect: connection refused\n',
+    );
+    expect(error.category).not.toBe('network');
+  });
+
   it('does not take a directory named lfs for the command', async () => {
     const error = await errorOf(['-C', 'lfs', 'unlock'], 'lock is owned by other\n');
     expect(error.lfsLockFailure()).toBeUndefined();

@@ -35,7 +35,7 @@ const UNLOCK_OWN_FAILURE =
  * The git-lfs subcommand of `argv` (`git [-C <dir>] [-c ...] lfs <subcommand> ...`), found after
  * Git's global options and their values, so a directory named `lfs` is not taken for the command.
  */
-function lfsSubcommand(argv: readonly string[]): string | undefined {
+export function lfsSubcommand(argv: readonly string[]): 'lock' | 'unlock' | undefined {
   const command = commandIndex(argv);
   const subcommand = argv[command + 1];
   return command !== -1 &&

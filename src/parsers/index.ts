@@ -1272,15 +1272,6 @@ const ERROR_PATTERNS: Array<{
     ),
     category: 'network',
   },
-  // An unlock by path prints the error of its unlock request bare, after the lock search
-  // succeeded (commands/command_unlock.go): `Post "<url>/locks/<id>/unlock": dial tcp ...`.
-  {
-    pattern: new RegExp(
-      `^Post "[^"\\n]*/locks/[^"\\n]*/unlock": .*(?:${LFS_NETWORK_ERRORS.join('|')})`,
-      'im',
-    ),
-    category: 'network',
-  },
   // git-lfs's lock and unlock commands put the same errors after their own prefix (LFS_LOCK_PREFIX).
   // ssh remotes print their own error, then "Could not read from remote repository" below.
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
@@ -1358,6 +1349,16 @@ const ERROR_PATTERNS: Array<{
     category: 'corruption',
   },
 ];
+
+/**
+ * The bare error of the unlock request that `git lfs unlock <path>` prints after its lock search
+ * succeeded (commands/command_unlock.go): `Post "<url>/locks/<id>/unlock": dial tcp ...`. It has
+ * no prefix of git-lfs's own, so the runner applies it only when the command is `lfs unlock`.
+ */
+export const LFS_UNLOCK_REQUEST_NETWORK: RegExp = new RegExp(
+  `^Post "[^"\\n]*/locks/[^"\\n]*/unlock": .*(?:${LFS_NETWORK_ERRORS.join('|')})`,
+  'im',
+);
 
 /**
  * Detect error category from stderr content (§13.3)

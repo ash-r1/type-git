@@ -28,7 +28,7 @@ import {
   rebaseUnresolved,
   unresolvedConflictReason,
 } from '../core/error-states.js';
-import { lfsLockFailure } from '../core/lfs-lock-failure.js';
+import { lfsLockFailure, lfsSubcommand } from '../core/lfs-lock-failure.js';
 import {
   listsSecretConfig,
   messageLines,
@@ -59,7 +59,12 @@ import {
 } from '../internal/credential-plan.js';
 import { checkedEnvInheritance, checkedNames } from '../internal/env-shape.js';
 import { decodeEscaped, plainText } from '../internal/path-bytes.js';
-import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
+import {
+  detectErrorCategory,
+  LFS_UNLOCK_REQUEST_NETWORK,
+  parseGitProgress,
+  parseLfsStderrProgress,
+} from '../parsers/index.js';
 
 /**
  * Regex patterns for error message extraction
@@ -1791,7 +1796,13 @@ export class CliRunner {
       const message = this.extractErrorMessage(result, argv);
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
-      const fromStderr = detectErrorCategory(result.stderr);
+      const detected = detectErrorCategory(result.stderr);
+      const fromStderr =
+        detected === 'unknown' &&
+        lfsSubcommand(argv) === 'unlock' &&
+        LFS_UNLOCK_REQUEST_NETWORK.test(result.stderr)
+          ? 'network'
+          : detected;
       // A lock server's refusal of `git lfs lock` or `unlock` is worded by the server, so only the
       // command tells it apart (see GitError.lfsLockFailure).
       const lockFailure =
