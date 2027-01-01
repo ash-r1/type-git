@@ -910,6 +910,9 @@ describe('libcurl verbose request headers (older Git under GIT_CURL_VERBOSE)', (
     expect(redactText(`${recv}www-authenticate:\tnegotiate tok\n`)).toBe(
       `${recv}www-authenticate:\tnegotiate ***\n`,
     );
+    expect(redactText(`${recv}WWW-Authenticate: Negotiate , NTLM tok\n`)).toBe(
+      `${recv}WWW-Authenticate: Negotiate , NTLM ***\n`,
+    );
     expect(redactText(`${recv}WWW-Authenticate:Negotiate tok\n`)).toBe(
       `${recv}WWW-Authenticate:Negotiate ***\n`,
     );
@@ -931,6 +934,8 @@ describe('libcurl verbose request headers (older Git under GIT_CURL_VERBOSE)', (
       'WWW-Authenticate: Bearer realm="y", error="invalid_token", error_description="expired"',
       'WWW-Authenticate: Negotiate',
       'WWW-Authenticate: Negotiate, NTLM',
+      'WWW-Authenticate: Basic realm="x", Negotiate , Digest realm="y", nonce="n"',
+      'WWW-Authenticate: NTLM\t, Basic realm="x"',
       'Proxy-Authenticate: Basic realm="proxy"',
     ]) {
       expect(redactText(`${recv}${kept}\n`)).toBe(`${recv}${kept}\n`);

@@ -550,14 +550,15 @@ const CURL_HEADER =
  * A challenge that can carry a token, in a `WWW-Authenticate:` or `Proxy-Authenticate:` header
  * that curl tracing prints (`< ` under GIT_CURL_VERBOSE of older Git, `<= Recv header: ` in the
  * trace format of newer Git): the rest of the line after the first scheme other than Basic, Digest
- * and Bearer (NTLM, Negotiate, Kerberos, Mutual, SCRAM-SHA-256, ...) that something follows,
+ * and Bearer (NTLM, Negotiate, Kerberos, Mutual, SCRAM-SHA-256, ...) that something other than
+ * a comma follows (a token68 never starts with one; ` , ` after a scheme starts the next challenge),
  * wherever it stands in the header (RFC 9110 lets one header list several challenges). A scheme is
  * a token after the colon, a comma or a space that `=` does not follow (that is an
  * auth-param); a quoted string is skipped. Basic, Digest and Bearer carry no secret: their
  * parameters (realm, nonce, error) are given to anyone before authentication.
  */
 const AUTH_CHALLENGE =
-  /(?:^\s*<|Recv header:) (?:WWW|Proxy)-Authenticate(?:[^"]|"(?:[^"\\]|\\.)*")*?[\s,:](?!(?:Basic|Digest|Bearer)(?![\w!#$%&'*+.^`|~-]))[\w!#$%&'*+.^`|~-]+[ \t]+(?=[^\s=])/i;
+  /(?:^\s*<|Recv header:) (?:WWW|Proxy)-Authenticate(?:[^"]|"(?:[^"\\]|\\.)*")*?[\s,:](?!(?:Basic|Digest|Bearer)(?![\w!#$%&'*+.^`|~-]))[\w!#$%&'*+.^`|~-]+[ \t]+(?=[^\s=,])/i;
 
 /**
  * The continuation of a folded header line (obs-fold), which curl prints as its own line: `< `
