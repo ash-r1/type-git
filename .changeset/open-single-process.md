@@ -13,9 +13,10 @@ ran more moved to functions of its own:
   the bare and any variants).
 - `probeBare` is removed; any value but `undefined` throws `GitArgumentError`. `openBareRepo()` runs
   `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository --is-inside-git-dir
-  --show-cdup --git-dir`, which opens a bare repository under `safe.bareRepository=explicit` in one
-  process and keeps Git's other checks, such as the owner's. `openAnyRepo()` no longer asks again
-  when Git refuses a bare repository under that setting; `openAnyRepoEx()` keeps that retry.
+  --show-cdup --is-bare-repository --git-dir`, which opens a bare repository under
+  `safe.bareRepository=explicit` in one process and keeps Git's other checks, such as the owner's.
+  `openAnyRepo()` no longer asks again when Git refuses a bare repository under that setting;
+  `openAnyRepoEx()` keeps that retry.
   `openRepo()` does not ask again either: it throws `NonZeroExit` with Git's `cannot use bare
   repository` line (before, a bare repository gave `NotWorktreeRepo`). `probeBare` defaulted to
   `true`, so a call that did not pass it also retried: an `openAnyRepo()` of a bare repository under

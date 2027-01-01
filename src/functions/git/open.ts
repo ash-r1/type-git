@@ -1086,46 +1086,49 @@ function throwIfAborted(signal: AbortSignal | undefined, path: string): void {
   }
 }
 
-/**
- * The lines of the open probe (`--is-bare-repository --is-inside-git-dir --show-cdup --git-dir`),
- * with only the final line break removed, since a path may end in spaces.
- */
-function probeLines(stdout: string): string[] {
-  return stdout.replace(/\r?\n$/, '').split(/\r?\n/);
+/** The open probe's answers: whether Git finds a worktree, and the Git directory it prints. */
+interface OpenProbe {
+  bare: boolean;
+  insideGitDir: boolean;
+  /** `--show-cdup`, printed only where Git finds a worktree. */
+  cdup: string | undefined;
+  /** `--git-dir`: `.` for `path` itself, otherwise the absolute directory Git found. */
+  gitDir: string;
 }
 
 /**
- * Whether the rest of the open probe's output (`--show-cdup`, then `--git-dir`, as one text) has
- * a `--show-cdup` line, printed only where Git finds a worktree. Without one the text is the Git
- * directory alone: `.` for `path` itself, otherwise the absolute directory above `path`, which may
- * hold a line break, so a text of several lines is the Git directory when it names `path` or a
- * directory above it.
+ * Read the open probe (`--is-bare-repository --is-inside-git-dir --show-cdup --is-bare-repository
+ * --git-dir`). `--show-cdup` prints a line only where Git finds a worktree, and it and `--git-dir`
+ * may print a path holding line breaks, so the second `--is-bare-repository` marks where
+ * `--show-cdup` ends: its first line is empty, `../` steps or an absolute path, never `true` or
+ * `false`. Only the final line break is removed, since a path may end in spaces.
  */
-function printsWorktree(path: string, rest: string): boolean {
-  if (rest === '.' || !rest.includes('\n')) {
-    return false;
+function readOpenProbe(stdout: string): OpenProbe {
+  const lines = stdout.replace(/\r?\n$/, '').split(/\r?\n/);
+  const [bareLine = '', insideLine] = lines;
+  let marker = lines.indexOf(bareLine, 2);
+  if (marker < 0) {
+    marker = lines.length;
   }
-  if (rest.endsWith('\n.')) {
-    return true;
-  }
-  const above = path === rest || path.startsWith(`${rest}/`) || path.startsWith(`${rest}\\`);
-  return !(isRootedPath(path) && above);
+  return {
+    bare: bareLine === 'true',
+    insideGitDir: insideLine === 'true',
+    cdup: marker > 2 ? lines.slice(2, marker).join('\n') : undefined,
+    gitDir: lines.slice(marker + 1).join('\n'),
+  };
 }
 
 /**
  * The Git directory a bare repository's handle names: `path` when the probe's `--git-dir` is `.`,
  * that is when `path` is the Git directory itself; otherwise the directory Git found above `path`
- * (absolute, as Git prints it for a repository found from a directory inside it). A bare
- * repository has no worktree, so `--show-cdup` prints nothing and `--git-dir` is the rest of the
- * output, which keeps a line break in the path.
+ * (absolute, as Git prints it for a repository found from a directory inside it).
  */
 function reportedGitDir(path: string, stdout: string): string {
-  const lines = probeLines(stdout);
-  if (lines[0] !== 'true') {
+  const probe = readOpenProbe(stdout);
+  if (!probe.bare) {
     return path;
   }
-  const printed = lines.slice(2).join('\n');
-  return printed !== '.' && /^(?:\/|[A-Za-z]:[\\/])/.test(printed) ? printed : path;
+  return probe.gitDir !== '.' && /^(?:\/|[A-Za-z]:[\\/])/.test(probe.gitDir) ? probe.gitDir : path;
 }
 
 /**
@@ -1196,6 +1199,7 @@ export async function openRepository(
       '--is-bare-repository',
       '--is-inside-git-dir',
       '--show-cdup',
+      '--is-bare-repository',
       '--git-dir',
     ];
     const firstConfigArgv = mode.bareProbe ? ['-c', 'safe.bareRepository=all'] : [];
@@ -1280,16 +1284,15 @@ export async function openRepository(
       throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
     }
 
-    const probed = probeLines(result.stdout);
-    const [bareLine, insideGitDirLine] = probed;
-    const isBare = bareLine === 'true';
+    const probe = readOpenProbe(result.stdout);
+    const isBare = probe.bare;
     const gitDir = isBare ? reportedGitDir(path, result.stdout) : path;
     // A Git directory with a worktree (`core.worktree`, as in `<super>/.git/modules/<name>`) makes
     // `--show-cdup` print a line before `--git-dir`. Newer Git (2.56; not 2.25) says such a
     // directory is inside the Git directory. Commands with `-C` there run in that worktree, so it
     // opens, except in untrusted mode, which refuses any Git directory.
-    const hasWorktree = printsWorktree(path, probed.slice(2).join('\n'));
-    if (!isBare && insideGitDirLine === 'true' && (untrusted || !hasWorktree)) {
+    const hasWorktree = probe.cdup !== undefined;
+    if (!isBare && probe.insideGitDir && (untrusted || !hasWorktree)) {
       if (mode.bareProbe && !untrusted) {
         // Not bare, as for the worktree itself, with the way to open it.
         throw new GitError(

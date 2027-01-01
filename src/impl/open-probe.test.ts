@@ -2,7 +2,7 @@
  * How `openRepo` / `openAnyRepo` / `openBareRepo` probe a path and report a failed probe.
  */
 
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -67,6 +67,7 @@ describe('open probe failures', () => {
             '--is-bare-repository',
             '--is-inside-git-dir',
             '--show-cdup',
+            '--is-bare-repository',
             '--git-dir',
           ],
           exitCode: 128,
@@ -170,13 +171,14 @@ describe('open probe failures', () => {
     expect(repo.kind).toBe('bare');
     const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.argv.slice(-7)).toEqual([
+    expect(calls[0]?.argv.slice(-8)).toEqual([
       '-C',
       '/srv/repo.git',
       'rev-parse',
       '--is-bare-repository',
       '--is-inside-git-dir',
       '--show-cdup',
+      '--is-bare-repository',
       '--git-dir',
     ]);
   });
@@ -205,6 +207,7 @@ describe('open probe failures', () => {
             '--is-bare-repository',
             '--is-inside-git-dir',
             '--show-cdup',
+            '--is-bare-repository',
             '--git-dir',
           ],
         },
@@ -411,9 +414,25 @@ describe('open of a Git directory with core.worktree', () => {
       // the path holds a line break (which Git's --git-dir prints as it is).
       const broken = join(dir, 'a\nw');
       await tg.init(git, broken);
-      for (const path of [join(broken, '.git'), join(broken, '.git', 'refs')]) {
+      // Through a symbolic link, Git prints the resolved directory, which is not above the path.
+      await symlink(broken, join(dir, 'link'));
+      for (const path of [
+        join(broken, '.git'),
+        join(broken, '.git', 'refs'),
+        join(dir, 'link', '.git', 'refs'),
+      ]) {
         await expect(tg.openRepo(git, path)).rejects.toThrow(/top-level directory/);
         await expect(tg.openAnyRepo(git, path)).rejects.toThrow(/top-level directory/);
+      }
+
+      // A worktree whose path holds a line break still opens from its core.worktree Git directory.
+      const lined = join(dir, 'b\nw');
+      const linedGitDir = join(dir, 'c\nsep.git');
+      await mkdir(lined);
+      await tg.raw(git, ['init', '-q', `--separate-git-dir=${linedGitDir}`, lined]);
+      await tg.raw(git, ['--git-dir', linedGitDir, 'config', 'core.worktree', lined]);
+      for (const path of [linedGitDir, join(linedGitDir, 'refs')]) {
+        expect((await tg.openRepo(git, path)).kind, path).toBe('worktree');
       }
     } finally {
       await rm(dir, { recursive: true, force: true });

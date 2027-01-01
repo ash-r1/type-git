@@ -177,14 +177,15 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
 - Building a context starts nothing. `checkVersion(ctx)` and `version(ctx)` run
   `git --version` (repository-agnostic) on every call; nothing is cached.
 - `openRepo(ctx, path)` and `openAnyRepo(ctx, path)` run one process,
-  `git -C <path> rev-parse --is-bare-repository --is-inside-git-dir --show-cdup --git-dir` with
-  `cwd: <path>`; `openBareRepo(ctx, path)` runs the same with `-c safe.bareRepository=all`, so
-  Git still applies its other checks, such as the owner's, and opens a bare repository that
-  `safe.bareRepository=explicit` would refuse.
+  `git -C <path> rev-parse --is-bare-repository --is-inside-git-dir --show-cdup
+  --is-bare-repository --git-dir` with `cwd: <path>` (the second `--is-bare-repository` marks
+  where `--show-cdup` ends, since both paths may hold line breaks); `openBareRepo(ctx, path)`
+  runs the same with `-c safe.bareRepository=all`, so Git still applies its other checks, such as
+  the owner's, and opens a bare repository that `safe.bareRepository=explicit` would refuse.
   `openAnyRepoEx(ctx, path)` and the untrusted opens (`openUntrustedRepo`, ...; they run
   `git --version` first, to require Git 2.38, and then the configuration checks) may run more:
-  1. `git -C <path> rev-parse --is-bare-repository --is-inside-git-dir --show-cdup --git-dir` with
-     `cwd: <path>`.
+  1. `git -C <path> rev-parse --is-bare-repository --is-inside-git-dir --show-cdup
+     --is-bare-repository --git-dir` with `cwd: <path>`.
   2. Only if step 1 exits non-zero with Git's `safe.bareRepository=explicit` refusal
      (`cannot use bare repository`): step 1 again with `-c safe.bareRepository=all`, which Git
      checks before its other rules, such as the owner's.
