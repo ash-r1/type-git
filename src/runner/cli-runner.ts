@@ -220,16 +220,16 @@ function callerRelativeProgram(program: string, cwd: string | undefined): string
  */
 const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.c:)/;
 
-/** Variables that make Git (or curl) write diagnostics into stderr alongside its own messages. */
+/** The runtimes' wording of a spawn that found no program or no working directory. */
+const SPAWN_NOT_FOUND =
+  /ENOENT|ENOTDIR|No such cwd|cwd is not a directory|entity not found|NotFound|Not a directory/;
 /**
  * A conflict reported on stdout: `CONFLICT (content): ...` from ort/recursive, rebase, cherry-pick
  * and revert, or `Automatic merge failed; fix conflicts ...` from `git merge`, which the `resolve`
  * and `octopus` strategies print without a `CONFLICT` line.
  */
-/** The runtimes' wording of a spawn that found no program or no working directory. */
-const SPAWN_NOT_FOUND =
-  /ENOENT|ENOTDIR|No such cwd|cwd is not a directory|entity not found|NotFound|Not a directory/;
 const STDOUT_CONFLICT = /^(?:CONFLICT \(|Automatic merge failed; fix conflicts)/m;
+/** Variables that make Git (or curl) write diagnostics into stderr alongside its own messages. */
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;
 
 /** Remove tracing variables (GIT_TRACE, GIT_TRACE2*, GIT_TRACE_*, GIT_CURL_VERBOSE) in place. */

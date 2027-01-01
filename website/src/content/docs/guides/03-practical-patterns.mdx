@@ -168,15 +168,17 @@ try {
 }
 ```
 
-When Git writes nothing to standard error, `error.message` is taken from standard output where
-Git puts the reason there:
+When standard error holds no line but the ref lines a fetch prints (nothing at all for most
+commands; `pull` fetches first), `error.message` is taken from standard output where Git puts the
+reason there:
 
-- the first line that starts with `CONFLICT (` (as for `stash pop` on a conflict);
+- the first line that starts with `CONFLICT (` (as for `stash pop`, or a `pull` that merged into a
+  conflict);
 - for `rebase({ continue: true })` with unmerged paths, `You must edit all merge conflicts and
   then mark them as resolved using git add`;
-- for `commit()` with nothing to commit, the last line of the status it prints
-  (`nothing to commit, working tree clean`, `nothing added to commit but untracked files
-  present ...`).
+- for `commit()` with nothing to commit (and an empty standard error), the last line of the
+  status it prints (`nothing to commit, working tree clean`, `nothing added to commit but
+  untracked files present ...`).
 
 Otherwise it is `Git was stopped by <signal>` when a signal ended Git, and only
 `Git exited with code <n>` when nothing says why. Such commands report the rest on standard
