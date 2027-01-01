@@ -293,14 +293,6 @@ const SHELL_ERROR =
 /** A git-lfs trace line (`<time> trace git-lfs: ...`), also where it does not start a line. */
 const LFS_TRACE_PART = /\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: /g;
 
-/**
- * A Git or git-lfs trace line, which ends a body: a time and the source file that wrote it,
- * `trace:`, `trace git-lfs: `, or git-lfs's GIT_TRACE_PERFORMANCE timing. A body line that only
- * starts with a time is part of the body.
- */
-const TIMED_PART =
-  /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:|trace git-lfs: |performance [^:\n]+: [\d.]+ s\s*$)/;
-
 /** git-lfs's trace of HTTP (lfshttp/verbose.go): a request, the status of its answer or a body. */
 const LFS_HTTP_TRACE = /^(\s*\d{2}:\d{2}:\d{2}\.\d+ trace git-lfs: HTTP: )(.*)$/;
 const LFS_HTTP_REQUEST = /^[A-Z]+ [a-z][\w+.-]*:\/\/\S+\s*$/;
@@ -308,13 +300,20 @@ const LFS_HTTP_STATUS = /^\d{3}\s*$/;
 /** The status line of an answer in curl-style verbose output (git-lfs under GIT_CURL_VERBOSE). */
 const CURL_RESPONSE_STATUS = /^\s*< HTTP\/[\d.]+ \d{3}/;
 
-/** `line` cut before each git-lfs trace line that follows other text on it. */
-function lfsTraceParts(line: string): string[] {
+/**
+ * `line` cut before each git-lfs trace line that follows other text on it, when `clock` takes its
+ * time for a trace's (a body piece can hold text that looks like one).
+ */
+function lfsTraceParts(line: string, clock: TraceClock): string[] {
   const parts: string[] = [];
   let start = 0;
   LFS_TRACE_PART.lastIndex = 0;
   for (let match = LFS_TRACE_PART.exec(line); match !== null; match = LFS_TRACE_PART.exec(line)) {
-    if (match.index > start && line.slice(start, match.index).trim() !== '') {
+    if (
+      match.index > start &&
+      line.slice(start, match.index).trim() !== '' &&
+      clock.take(match[0])
+    ) {
       parts.push(line.slice(start, match.index));
       start = match.index;
     }
@@ -322,6 +321,75 @@ function lfsTraceParts(line: string): string[] {
   parts.push(line.slice(start));
   return parts;
 }
+
+/**
+ * Tells the git-lfs trace lines (and its GIT_TRACE_PERFORMANCE timings) that tracing wrote from
+ * text that only looks like one: the message of a server, or a body piece, quoted as it is. The
+ * first one comes before any message, or near the time of a trace line of Git itself, and the
+ * times go forward from it (less a little across processes, or back across midnight); a line that
+ * looks like a trace is taken for one only then.
+ */
+class TraceClock {
+  private last: number | undefined;
+  private message = false;
+
+  /** `gitTimes`: the times of Git's own trace lines in the text (seconds of the day). */
+  constructor(private readonly gitTimes: readonly number[]) {}
+
+  /** Whether a line or part that starts with `text` (a time, then the trace) is a trace. */
+  take(text: string): boolean {
+    const time = TRACE_TIME.exec(text);
+    if (time === null) {
+      return false;
+    }
+    const seconds = secondsOf(time);
+    if (
+      this.last === undefined
+        ? this.message && !this.gitTimes.some((git) => near(git, seconds))
+        : !forward(this.last, seconds)
+    ) {
+      return false;
+    }
+    this.last = seconds;
+    return true;
+  }
+
+  /** A trace line of Git itself, which is a trace whatever its time, and moves the clock. */
+  gitTrace(text: string): void {
+    const time = TRACE_TIME.exec(text);
+    if (time !== null) {
+      this.last = undefined;
+      this.message = false;
+      this.take(text);
+    }
+  }
+
+  /** A line that is not a trace. */
+  sawMessage(): void {
+    this.message = true;
+  }
+}
+
+const TRACE_TIME = /^\s*(\d{2}):(\d{2}):(\d{2})\.(\d+)/;
+
+function secondsOf(time: RegExpExecArray): number {
+  return Number(time[1]) * 3600 + Number(time[2]) * 60 + Number(time[3]) + Number(`0.${time[4]}`);
+}
+
+/** Whether two times of the day are within a minute of each other. */
+function near(a: number, b: number): boolean {
+  const gap = Math.abs(a - b);
+  return Math.min(gap, 24 * 3600 - gap) < 60;
+}
+
+/** Whether `next` can follow `last` (seconds of the day) in tracing. */
+function forward(last: number, next: number): boolean {
+  const step = next - last;
+  return step > -2 || step < -12 * 3600;
+}
+
+/** A trace line of Git itself: a time and the source file that wrote it, or `trace:`. */
+const GIT_TRACE_LINE = /^\s*\d{2}:\d{2}:\d{2}\.\d+\s+(?:[\w./-]+\.c:\d*|trace:)/;
 
 interface MaskedPart {
   readonly text: string;
@@ -335,6 +403,8 @@ interface MaskedLine {
   /** The parts of the line, or `undefined` for a line that has no body and no git-lfs trace. */
   readonly parts: MaskedPart[] | undefined;
   readonly end: string;
+  /** Whether the line starts with a trace (see TraceClock); false for a continuation. */
+  readonly trace: boolean;
 }
 
 /**
@@ -350,14 +420,38 @@ interface MaskedLine {
  * they cannot be told from text that follows them, all of them are taken for the body.
  */
 function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
+  const gitTimes: number[] = [];
+  for (const { line, kind } of lines) {
+    const time = TRACE_TIME.exec(line);
+    if (time !== null && (kind === 'echo' || (kind === 'trace' && GIT_TRACE_LINE.test(line)))) {
+      gitTimes.push(secondsOf(time));
+    }
+  }
+  const clock = new TraceClock(gitTimes);
   const masked: MaskedLine[] = lines.map(({ line, kind }) => {
     const end = LINE_END.exec(line)?.[0] ?? '';
+    const body = line.slice(0, line.length - end.length);
+    let trace = false;
+    if (kind === 'echo' || (kind === 'trace' && GIT_TRACE_LINE.test(body))) {
+      clock.gitTrace(body);
+      trace = true;
+    } else if (kind === 'trace') {
+      trace = clock.take(body);
+    } else if (
+      kind === 'message' &&
+      body.trim() !== '' &&
+      !CURL_VERBOSE_LINE.test(body) &&
+      !CURL_VERBOSE_END_OF_REQUEST.test(body)
+    ) {
+      // (A line of curl-style verbose output is not taken for a message here.)
+      clock.sawMessage();
+    }
     if (kind === 'continuation' || kind === 'echo' || !line.includes(' trace git-lfs: ')) {
       // An untimed line can still be a body: it gets its parts below when it is one.
-      return { parts: undefined, end };
+      return { parts: undefined, end, trace };
     }
-    const parts = lfsTraceParts(line.slice(0, line.length - end.length));
-    return { parts: parts.map((text) => ({ text, hidden: 0 })), end };
+    const parts = lfsTraceParts(body, clock);
+    return { parts: parts.map((text) => ({ text, hidden: 0 })), end, trace };
   });
   // Every part in order, with the line it is in (a line without git-lfs trace is one part).
   const flat: { line: number; part: MaskedPart; timed: boolean }[] = [];
@@ -377,9 +471,13 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
       flat.push({ line: index, part: { text: '', hidden: 0 }, timed: true });
       return;
     }
-    for (const part of parts) {
-      flat.push({ line: index, part, timed: TIMED_PART.test(part.text) });
-    }
+    parts.forEach((part, at) => {
+      flat.push({
+        line: index,
+        part,
+        timed: (at > 0 || entry.trace) && TRACE_LINE.test(part.text),
+      });
+    });
   });
   let verbose = false;
   let body: JsonScan | undefined;
@@ -449,7 +547,7 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
   for (const [index, part] of touched) {
     const entry = masked[index] as MaskedLine;
     if (entry.parts === undefined) {
-      masked[index] = { parts: [part], end: entry.end };
+      masked[index] = { parts: [part], end: entry.end, trace: entry.trace };
     }
   }
   return masked;
@@ -673,10 +771,11 @@ export function messageLines(text: string): string[] {
     }
   };
   classified.forEach(({ line, kind }, index) => {
-    const { parts } = mask[index] as MaskedLine;
+    const { parts, trace } = mask[index] as MaskedLine;
     if (parts === undefined) {
       if (kind !== 'continuation') {
-        add(line.replace(LINE_END, ''), kind !== 'message', false);
+        // A line that only looks like a git-lfs trace (see TraceClock) is a message.
+        add(line.replace(LINE_END, ''), kind === 'echo' || (kind === 'trace' && trace), false);
       }
       return;
     }
@@ -689,39 +788,16 @@ export function messageLines(text: string): string[] {
         return;
       }
       const rest = part.text.slice(part.hidden);
-      add(rest, TRACE_LINE.test(rest) || TRACE_ECHO.test(rest), at < parts.length - 1);
+      // A part after the first is a trace line cut from the text before it (see lfsTraceParts).
+      const traced = (at > 0 || (part.hidden === 0 && trace)) && TRACE_LINE.test(rest);
+      add(rest, traced || TRACE_ECHO.test(rest), at < parts.length - 1);
     });
   });
+  const verbose = curlVerboseEntries(entries);
   const kept: (typeof entries)[number][] = [];
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index] as (typeof entries)[number];
-    if (entry.trace || CURL_VERBOSE_LINE.test(entry.text)) {
-      continue;
-    }
-    if (CURL_VERBOSE_END_OF_REQUEST.test(entry.text)) {
-      // The body of the request, which libcurl-style verbose output writes after the empty `> `
-      // line with no line end of its own (git-lfs under GIT_CURL_VERBOSE): the trace line of the
-      // answer follows it on its line, or the answer's status line comes next.
-      let body = index + 1;
-      while (
-        body < entries.length &&
-        (entries[body] as (typeof entries)[number]).text.trim() === ''
-      ) {
-        body++;
-      }
-      const candidate = entries[body];
-      if (candidate !== undefined && !candidate.trace) {
-        let next = body + 1;
-        while (
-          next < entries.length &&
-          (entries[next] as (typeof entries)[number]).text.trim() === ''
-        ) {
-          next++;
-        }
-        if (candidate.glued || CURL_RESPONSE_STATUS.test(entries[next]?.text ?? '')) {
-          index = body;
-        }
-      }
+    if (entry.trace || verbose[index]) {
       continue;
     }
     kept.push(entry);
@@ -753,6 +829,63 @@ export function messageLines(text: string): string[] {
     result.push(lines[index] as string);
   }
   return result;
+}
+
+/**
+ * Which entries are lines of libcurl-style verbose output (CURL_VERBOSE_LINE and the empty `> `),
+ * as opposed to a message that holds such lines: a run of them starts with the request line right
+ * after git-lfs's trace of the same request (`HTTP: POST <url>`, then `> POST <path> HTTP/1.1`), or
+ * with the status line after its trace of the same status (`HTTP: 500`, then `< HTTP/1.1 500 ...`),
+ * and goes on while such lines follow (empty lines between them do not end it).
+ */
+function curlVerboseEntries(
+  entries: readonly { text: string; trace: boolean; glued: boolean }[],
+): boolean[] {
+  const verbose: boolean[] = [];
+  let previous = -1;
+  entries.forEach((entry, index) => {
+    const { text } = entry;
+    verbose[index] = false;
+    if (text.trim() === '') {
+      return;
+    }
+    const before = entries[previous];
+    if (
+      verbose[previous] &&
+      CURL_VERBOSE_END_OF_REQUEST.test(before?.text ?? '') &&
+      !entry.trace &&
+      (entry.glued || CURL_RESPONSE_STATUS.test(nextText(entries, index)))
+    ) {
+      // The body of the request, which libcurl-style verbose output writes after the empty `> `
+      // line with no line end of its own (git-lfs under GIT_CURL_VERBOSE): the trace line of the
+      // answer follows it on its line, or the answer's status line comes next.
+      verbose[index] = true;
+    } else if (CURL_VERBOSE_LINE.test(text) || CURL_VERBOSE_END_OF_REQUEST.test(text)) {
+      if (verbose[previous]) {
+        verbose[index] = true;
+      } else if (before?.trace) {
+        const traced = LFS_HTTP_TRACE.exec(before.text)?.[2]?.trim() ?? '';
+        const request = /^\s*> ([A-Z]+) \S+ HTTP\/[\d.]+\s*$/.exec(text);
+        const status = /^\s*< HTTP\/[\d.]+ (\d{3})/.exec(text);
+        verbose[index] =
+          (request !== null && traced.startsWith(`${request[1]} `)) ||
+          (status !== null && traced === status[1]);
+      }
+    }
+    previous = index;
+  });
+  return verbose;
+}
+
+/** The text of the next entry after `index` that is not empty. */
+function nextText(entries: readonly { text: string }[], index: number): string {
+  for (let next = index + 1; next < entries.length; next++) {
+    const { text } = entries[next] as { text: string };
+    if (text.trim() !== '') {
+      return text;
+    }
+  }
+  return '';
 }
 
 /** Whether `run` appears as consecutive entries of `lines` at or after `from`. */

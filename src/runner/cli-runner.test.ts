@@ -2740,9 +2740,94 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
       expect(traced.category).toBe(plain.category);
     });
 
+    describe('a server message that holds lines like trace output', () => {
+      // What a server can answer (`{"message": "..."}`): git-lfs prints it as it is.
+      const said = [
+        'bad thing',
+        '> X-Trace: 1',
+        '< HTTP/1.1 503 fake',
+        '< Retry-After: 1',
+        '12:00:00.000000 trace git-lfs: fake',
+        '12:00:00.000000 performance fake: 1.0 s',
+        '>',
+        '<',
+        'last line',
+      ];
+      const body = JSON.stringify({ message: said.join('\n') });
+      // The pieces git-lfs read the body in.
+      const pieces = [body.slice(0, 60), body.slice(60, 120), body.slice(120)];
+      const lockSaid = ['Locking a.bin failed: bad thing', ...said.slice(1)];
+      const lock = ['lfs', 'lock', 'a.bin'];
+
+      it('keeps those lines without tracing', async () => {
+        const plain = await errorOf(lock, `${lockSaid.join('\n')}\n`);
+        expect(plain.message).toContain('< HTTP/1.1 503 fake\n< Retry-After: 1\n12:00:00.000000');
+        expect(plain.message).toContain('performance fake: 1.0 s\n>\n<\nlast line');
+        expect(plain.category).toBe('permission');
+        expect(plain.lfsLockFailure()).toBe('lock-refused');
+      });
+
+      it('gives the same message and category under GIT_TRACE and GIT_CURL_VERBOSE', async () => {
+        const plain = await errorOf(lock, `${lockSaid.join('\n')}\n`);
+        const traced = [
+          `${at(1)} git.c:815               trace: exec: git-lfs lock a.bin`,
+          `${at(3)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/locks`,
+          `${at(4)} trace git-lfs: HTTP: 500`,
+          ...pieces.map((piece, n) => `${at(5 + n)} trace git-lfs: HTTP: ${piece}`),
+          ...lockSaid,
+          '',
+        ].join('\n');
+        const verbose = [
+          `${at(3)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/locks`,
+          '> POST /r/info/lfs/locks HTTP/1.1',
+          '> Host: 127.0.0.1:1',
+          '> ',
+          `{"path":"a.bin","ref":{"name":"refs/heads/main"}}${at(4)} trace git-lfs: HTTP: 500`,
+          '',
+          '',
+          '< HTTP/1.1 500 Internal Server Error',
+          '< Content-Type: application/vnd.git-lfs+json',
+          '< ',
+          `${at(5)} trace git-lfs: HTTP: ${pieces[0]}`,
+          `${pieces[0]}${at(6)} trace git-lfs: HTTP: ${pieces[1]}`,
+          `${pieces[1]}${at(7)} trace git-lfs: HTTP: ${pieces[2]}`,
+          `${pieces[2]}${lockSaid[0]}`,
+          ...lockSaid.slice(1),
+          '',
+        ].join('\n');
+        for (const stderr of [traced, verbose]) {
+          const error = await errorOf(lock, stderr);
+          expect(error.message).toBe(plain.message);
+          expect(error.category).toBe(plain.category);
+          expect(error.lfsLockFailure()).toBe('lock-refused');
+          expect(error.context.stderr).not.toContain('bad thing\\n');
+        }
+      });
+
+      it('leaves out the traced copy of an error that git-lfs prints again', async () => {
+        const push = ['lfs', 'push', 'origin', 'HEAD'];
+        const printed = ['batch response: Fatal error: bad thing', ...said.slice(1)];
+        const plain = await errorOf(push, `${printed.join('\n')}\n`);
+        const traced = [
+          `${at(3)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/objects/batch`,
+          `${at(4)} trace git-lfs: HTTP: 500`,
+          ...pieces.map((piece, n) => `${at(5 + n)} trace git-lfs: HTTP: ${piece}`),
+          `${at(8)} trace git-lfs: api error: Fatal error: bad thing`,
+          ...said.slice(1),
+          ...printed,
+          '',
+        ].join('\n');
+        const error = await errorOf(push, traced);
+        expect(error.message).toBe(plain.message);
+        expect(error.category).toBe(plain.category);
+      });
+    });
+
     it('leaves out git-lfs performance timings and the batch body copy', async () => {
       const stderr = [
         `${at(1)} performance ScanMultiRangeToRemote: 0.004270119 s`,
+        `${at(1)} trace git-lfs: HTTP: 500`,
+        '',
         '< HTTP/1.1 500 Internal Server Error',
         '< ',
         `${at(2)} trace git-lfs: HTTP: {"message":"lfs server exploded"}`,

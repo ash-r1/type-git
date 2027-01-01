@@ -1133,6 +1133,31 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
     expect(out).toContain(`${t(4)} trace git-lfs: api error: Authentication required\n`);
   });
 
+  it('hides a piece that holds text like a trace line', () => {
+    const piece = '{"objects":[{"actions":{"upload":{"header":{"Authorization":"tok-auth"}';
+    const fake = '12:00:00.000000 trace git-lfs: x","href":"https://h/?sig=tok-sig"}}}]}';
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: 200`,
+      `${t(3)} trace git-lfs: HTTP: ${piece}${fake}`,
+      `${t(4)} trace git-lfs: tq: starting transfer adapter "basic"`,
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain(`${t(4)} trace git-lfs: tq: starting transfer adapter "basic"\n`);
+
+    const verbose = [
+      '< HTTP/1.1 200 OK',
+      '< ',
+      `${t(3)} trace git-lfs: HTTP: ${piece}${fake}`,
+      `${piece}${fake}${t(4)} trace git-lfs: tq: starting transfer adapter "basic"`,
+      '',
+    ].join('\n');
+    const copied = redactText(verbose);
+    expect(copied).not.toMatch(secret);
+    expect(copied).toContain(`***${t(4)} trace git-lfs: tq: starting transfer adapter "basic"\n`);
+  });
+
   it('hides a copied body that repeats its first line inside', () => {
     const body = [
       '[',
