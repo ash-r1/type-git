@@ -2383,7 +2383,15 @@ describe('CliRunner GitError for git-lfs lock and transfer failures', () => {
     ],
     [
       ['lfs', 'unlock', '--id=1'],
-      'Unable to unlock 1: Fatal error: Server error https://h.test/r.git/info/lfs/locks/1/unlock from HTTP 503\n',
+      'Unable to unlock 1: Server error https://h.test/r.git/info/lfs/locks/1/unlock from HTTP 503\n',
+    ],
+    [
+      ['lfs', 'lock', 'p.bin'],
+      'Locking p.bin failed: Server error: https://h.test/r.git/info/lfs/locks\n',
+    ],
+    [
+      ['lfs', 'unlock', 'p.bin'],
+      'Server error https://h.test/r.git/info/lfs/locks/1/unlock from HTTP 502\n',
     ],
   ] as const)('takes a 429 or 5xx answer after the lock prefix as lfs: %j', async (args, stderr) => {
     const error = await errorOf([...args], stderr);

@@ -1292,10 +1292,14 @@ const ERROR_PATTERNS: Array<{
   { pattern: /LFS:.*507 Insufficient Storage/i, category: 'lfs' },
   // git-lfs's wording for a 5xx answer (`Fatal error: <reason>`, errors.NewFatalError, which
   // `batch response: `, the lock prefix or nothing precedes) and a 429 (`Rate limit exceeded:
-  // <url>`).
+  // <url>`). lock and unlock print the cause without `Fatal error: `, so the default messages of
+  // a 5xx, 429 or 509 answer without a message of its own (lfshttp/errors.go defaultError) are
+  // matched as well: `Server error: <url>`, `Server error <url> from HTTP 503`, ...
   {
     pattern: new RegExp(
-      `^(?:batch (?:request|response): |${LFS_LOCK_PREFIX})?(?:LFS: )?(?:Fatal error: |Rate limit exceeded: )`,
+      `^(?:batch (?:request|response): |${LFS_LOCK_PREFIX})?(?:LFS: )?(?:Fatal error: |` +
+        'Rate limit exceeded: |Server error(?:: | \\S+ from HTTP 5\\d\\d)|Not Implemented: |' +
+        'Insufficient server storage: |Bandwidth limit exceeded: )',
       'm',
     ),
     category: 'lfs',
