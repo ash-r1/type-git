@@ -19,6 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { lacksGitFeature } from '../../test/support/git-features.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { GitError } from '../core/types.js';
@@ -63,7 +64,9 @@ async function waitUntil(condition: () => boolean, ms: number): Promise<boolean>
   return condition();
 }
 
-describe('aborting a transfer stops the remote helper', () => {
+const NO_HTTP = lacksGitFeature('http', 'the remote helper abort checks');
+
+describe.skipIf(NO_HTTP)('aborting a transfer stops the remote helper', () => {
   let tempDir: string;
   let ctx: GitContext;
   let server: Server;

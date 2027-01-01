@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { lacksGitFeature } from '../../test/support/git-features.js';
 import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { createContext } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
@@ -30,6 +31,9 @@ const SLOW_PROBE_MS = 10_000;
 
 /** Skip only missing clients or Perl bindings; fail unexpected native probe errors. */
 function nativeAvailable(command: string, args: string[]): boolean {
+  if (command === 'git' && lacksGitFeature({ program: 'svn' }, 'native SVN comparisons')) {
+    return false;
+  }
   const started = Date.now();
   const result = spawnSync(command, args, { encoding: 'utf8', timeout: PROBE_TIMEOUT_MS });
   const elapsed = Date.now() - started;

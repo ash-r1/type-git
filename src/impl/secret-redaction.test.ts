@@ -12,11 +12,15 @@ import { join } from 'node:path';
 import { inspect } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { lacksGitFeature } from '../../test/support/git-features.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { type AuditEvent, GitError } from '../core/types.js';
 
 const SECRET = 'tg-secret-7f3a';
+
+// Git asks the credential helper only once it can speak HTTP to the server.
+const NO_HTTP = lacksGitFeature('http', 'the credential helper line check over HTTP');
 
 describe('secrets in errors and audit events', () => {
   let tempDir: string;
@@ -74,7 +78,7 @@ describe('secrets in errors and audit events', () => {
     }
   }
 
-  it('hides a token a credential helper prints on a line of its own', async () => {
+  it.skipIf(NO_HTTP)('hides a token a credential helper prints on a line of its own', async () => {
     const helper = join(tempDir, 'helper.sh');
     await writeFile(helper, `#!/bin/sh\necho username=u\necho password=p\necho ${SECRET}\n`);
     await chmod(helper, 0o755);

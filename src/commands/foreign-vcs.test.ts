@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { lacksGitFeatureInTest } from '../../test/support/git-features.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -43,6 +44,9 @@ describe('foreign VCS frontend parsing', () => {
     return result;
   };
   const frontendMissing = (command: string): boolean => {
+    if (lacksGitFeatureInTest({ program: command }, `native ${command} checks`)) {
+      return true;
+    }
     const result = direct([command, command === 'cvsserver' ? '--version' : '-h']);
     const diagnostic = result.stdout + result.stderr;
     if (diagnostic.includes(`git: '${command}' is not a git command`)) {

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
+import { lacksGitFeatureInTest } from '../../test/support/git-features.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -71,7 +72,9 @@ describe('send-email option phases without delivery', () => {
     expect(probe.signal, probeDetail).toBeNull();
     expect(probe.status, probeDetail).not.toBeNull();
     const diagnostic = probe.stdout + probe.stderr;
-    if (diagnostic.includes("git: 'send-email' is not a git command")) {
+    if (lacksGitFeatureInTest({ program: 'send-email' }, 'native send-email checks')) {
+      unavailable = 'Selected Git was built without Perl.';
+    } else if (diagnostic.includes("git: 'send-email' is not a git command")) {
       expect(probe.status).toBe(1);
       unavailable = 'Selected Git does not install send-email.';
     } else if (/Can't locate [\w/]+\.pm in @INC/.test(diagnostic)) {

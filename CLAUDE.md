@@ -134,6 +134,11 @@ const plain = { runtime: node } satisfies git.GitContext;
 - **Vitest**: Main test framework for Node.js (`src/**/*.test.ts`)
 - **Test type check**: test files are type-checked by `pnpm typecheck:tests`, not by `pnpm typecheck`;
   use `// @ts-expect-error -- <reason>` where a test passes input the types refuse
+- **Git build features**: real-Git tests that need HTTP (`NO_CURL`) or a Perl/Python front end
+  (`NO_PERL`, `NO_PYTHON` stubs) call `lacksGitFeature()` from `test/support/git-features.ts`, which
+  skips them with the reason only after the selected Git is seen to lack the part; in CI (`CI=true`)
+  or with `TYPE_GIT_REQUIRE_NATIVE_FEATURES=true` it adds a failing test instead
+  (`lacksGitFeatureInTest()` throws, for calls inside a test or hook)
 - **Bun test**: Smoke tests for Bun runtime (`test/bun/`)
 - **Deno test**: Smoke tests for Deno runtime (`test/deno/`)
 - **Light/strict option sync**: every key of the light option types of the priority commands needs a sample in
