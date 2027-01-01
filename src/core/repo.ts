@@ -3777,11 +3777,14 @@ export type LfsPruneOpts = CheckedOptions<
  * What `git lfs prune` printed. A count Git LFS did not print is `undefined`, never guessed.
  */
 export type LfsPruneResult = {
-  /** Objects in the local LFS store (`N local objects`); `undefined` without a summary line */
+  /**
+   * Objects in the local LFS store (`N local objects`; 0 when Git LFS printed nothing, which it
+   * does only with no local object); `undefined` when other output has no summary line
+   */
   localObjects: number | undefined;
   /**
    * Objects kept because a ref, the checkout, the index, a stash or an unpushed commit needs them;
-   * `undefined` without a summary line
+   * `undefined` when other output has no summary line
    */
   retained: number | undefined;
   /**

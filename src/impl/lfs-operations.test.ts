@@ -1194,7 +1194,15 @@ describe('lfsPrune', () => {
   });
 
   it.each([
-    ['no output', {}, ''],
+    ['no output', {}],
+    ['no output in a dry run', { dryRun: true }],
+  ])('counts no objects for %s, which Git LFS prints with no local object', async (_name, opts) => {
+    const adapters = createMockAdapters([{ stdout: '' }]);
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    expect(await tg.lfsPrune(repo, opts)).toEqual({ localObjects: 0, retained: 0, pruned: 0 });
+  });
+
+  it.each([
     ['no summary', {}, 'something else\n'],
     ['no summary in a dry run', { dryRun: true }, 'something else\n'],
   ])('leaves every count undefined for %s', async (_name, opts, stdout) => {

@@ -7,8 +7,8 @@
 `verifyRemote` the `verifiedWithRemote` and `notOnRemote` counts. This lets a caller count with
 `dryRun: true, verifyRemote: true` before it deletes anything. The summary is read from both the
 Git LFS 2.x and 3.x output. A count Git LFS does not print is `undefined` rather than guessed:
-with `dryRun` and `verbose` the object list replaces the count line, and a run that prints no
-summary leaves every count `undefined`.
+with `dryRun` and `verbose` the object list replaces the count line, and output with no summary
+leaves every count `undefined`. A run that prints nothing (no local object) counts 0.
 
 New options `noVerifyRemote` (`--no-verify-remote`) and `noVerifyUnreachable`
 (`--no-verify-unreachable`, Git LFS 3.5 or later) override `lfs.pruneverifyremotealways` and

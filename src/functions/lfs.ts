@@ -342,10 +342,16 @@ const PRUNE_DELETED = /Deleting objects: +\d+% \(\d+\/(\d+)\)/g;
 /**
  * Read the summary `git lfs prune` prints on stdout. A count Git LFS did not print is `undefined`,
  * not guessed: with `--dry-run --verbose` the object list overwrites the `would be pruned` line.
- * Git LFS prints nothing after the summary only when nothing is prunable, which reads as 0.
+ * Git LFS prints nothing after the summary only when nothing is prunable, which reads as 0, and
+ * nothing at all only when there is no local object.
  */
 function parseLfsPrune(stdout: string, dryRun: boolean): LfsPruneResult {
   const text = stdout.replace(/\r/g, '\n');
+  if (text.trim() === '') {
+    // Git LFS prints the summary once it counts a local object, so a run that printed nothing
+    // found none (pruneTaskDisplayProgress in command_prune.go).
+    return { localObjects: 0, retained: 0, pruned: 0 };
+  }
   const summary = PRUNE_SUMMARY.exec(text);
   const result: LfsPruneResult = {
     localObjects: undefined,
@@ -400,7 +406,8 @@ function parseLfsPrune(stdout: string, dryRun: boolean): LfsPruneResult {
  * `continue`. `force` and `recent` need Git LFS 3.0.0, and `verifyUnreachable`,
  * `noVerifyUnreachable` and `whenUnverified` need Git LFS 3.5.0; older releases refuse them as
  * unknown flags. A count Git LFS does not print is `undefined` (with `dryRun` and `verbose`,
- * `pruned` and `prunedSize`; all of them when no summary is printed). Where the repository handle
+ * `pruned` and `prunedSize`; all of them when other output replaces the summary). A run that
+ * prints nothing found no local object, and counts 0 throughout. Where the repository handle
  * has LFS disabled, nothing runs: `pruned` is 0 and the other counts are `undefined`.
  */
 export async function lfsPrune(
