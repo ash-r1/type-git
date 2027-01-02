@@ -55,6 +55,7 @@ describe('lfsPush', () => {
     const stdout =
       'push aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => big.bin\n' +
       'pousser bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb => dir => x/with space.bin\n' +
+      `push cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc => a\u2028b\u2029c.bin\r\n` +
       'Locking support detected on remote "origin".\n';
     const adapters = createMockAdapters([{ stdout }, { stdout }]);
     const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
@@ -64,6 +65,8 @@ describe('lfsPush', () => {
         oid: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
         path: 'dir => x/with space.bin',
       },
+      // Only a line feed (with any CR before it) ends a line, not U+2028 or U+2029.
+      { oid: 'c'.repeat(64), path: 'a\u2028b\u2029c.bin' },
     ]);
     // Without dryRun Git LFS lists nothing, so there is no list to return.
     expect(await tg.lfsPush(repo)).toBeUndefined();

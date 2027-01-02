@@ -231,8 +231,11 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
   });
 }
 
-/** `push <oid> => <path>`; the first word is Git LFS's own (translatable) word for push. */
-const LFS_PUSH_DRY_RUN = /^\S+ ([0-9a-f]{64}) => (.*)$/gm;
+/**
+ * `push <oid> => <path>`, matched against one line of output; the first word is Git LFS's own
+ * (translatable) word for push. The path runs to the end of the line, U+2028 and U+2029 included.
+ */
+const LFS_PUSH_DRY_RUN = /^\S+ ([0-9a-f]{64}) => ([^\r\n]*)$/;
 
 /**
  * Push LFS objects. With `dryRun`, return the objects Git LFS lists instead.
@@ -254,6 +257,7 @@ export async function lfsPush(
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsPush', opts);
+  const dryRun = opts?.dryRun === true;
 
   if (opts?.stdin && opts.objectId === undefined && !opts.ref) {
     throw new TypeError('lfsPush with stdin requires objectId or ref');
@@ -261,7 +265,7 @@ export async function lfsPush(
 
   const args = ['lfs', 'push'];
 
-  if (opts?.dryRun) {
+  if (dryRun) {
     args.push('--dry-run');
   }
 
@@ -313,13 +317,13 @@ export async function lfsPush(
     onProgress: opts?.onProgress,
     onLfsProgress: opts?.onLfsProgress,
   });
-  if (!opts?.dryRun) {
+  if (!dryRun) {
     return undefined;
   }
-  return [...result.stdout.matchAll(LFS_PUSH_DRY_RUN)].map(([, oid, path]) => ({
-    oid: oid ?? '',
-    path: path ?? '',
-  }));
+  return result.stdout.split('\n').flatMap((line) => {
+    const match = LFS_PUSH_DRY_RUN.exec(line.endsWith('\r') ? line.slice(0, -1) : line);
+    return match ? [{ oid: match[1] ?? '', path: match[2] ?? '' }] : [];
+  });
 }
 
 /**
@@ -424,7 +428,8 @@ function parseLfsPrune(stdout: string, dryRun: boolean): LfsPruneResult {
  *
  * With `verifyRemote`, an object the remote lacks makes Git LFS stop without deleting anything
  * (a `GitError` with exit code 2 whose stderr lists the objects) unless `whenUnverified` is
- * `continue`. `force` and `recent` need Git LFS 3.0.0, and `verifyUnreachable`,
+ * `continue`. From Git LFS 3.5.0 that covers only reachable objects; add `verifyUnreachable` to
+ * check the unreachable ones (an object only a deleted branch held) too. `force` and `recent` need Git LFS 3.0.0, and `verifyUnreachable`,
  * `noVerifyUnreachable` and `whenUnverified` need Git LFS 3.5.0; older releases refuse them as
  * unknown flags. A count Git LFS does not print is `undefined` (with `dryRun` and `verbose`,
  * `pruned` and `prunedSize`; all of them when other output replaces the summary). A run that
@@ -439,6 +444,7 @@ export async function lfsPrune(
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsPrune', opts);
+  const dryRun = opts?.dryRun === true;
 
   const args = ['lfs', 'prune'];
 
@@ -446,7 +452,7 @@ export async function lfsPrune(
     args.push('--force');
   }
 
-  if (opts?.dryRun) {
+  if (dryRun) {
     args.push('--dry-run');
   }
 
@@ -494,7 +500,7 @@ export async function lfsPrune(
     signal: opts?.signal,
     onProgress: opts?.onProgress,
   });
-  return parseLfsPrune(result.stdout, opts?.dryRun === true);
+  return parseLfsPrune(result.stdout, dryRun);
 }
 
 /**

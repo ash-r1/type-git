@@ -442,6 +442,8 @@ const LFS_LOCK_SUBCOMMAND = new WeakMap<object, 'lock' | 'unlock' | undefined>()
 
 /** The command a {@link GitError} ran with `--porcelain`, read from its argv before redaction. */
 const PORCELAIN_COMMAND = new WeakMap<object, string | undefined>();
+/** Whether the error's command was `stash push`, read before redaction. */
+const STASH_PUSH = new WeakMap<object, boolean>();
 
 /**
  * Git error with detailed context
@@ -465,6 +467,7 @@ export class GitError extends Error {
     RAW_STDERR.set(this, context.stderr ?? '');
     // Read before redaction, which hides every word after a bare `-c http.extraHeader`
     PORCELAIN_COMMAND.set(this, porcelainCommand(context.argv));
+    STASH_PUSH.set(this, isStashPush(context.argv));
     LFS_LOCK_SUBCOMMAND.set(this, context.argv ? lfsSubcommand(context.argv) : undefined);
     this.context = {
       ...context,
@@ -781,7 +784,9 @@ export class GitError extends Error {
    * without running Git. Git saves the entry first and then runs other commands to clean the work
    * tree (`clean`, `reset`, `checkout`, ...); when one of them fails, the call throws although
    * `stash@{0}` is the new entry. `false` for any other error, and when Git printed no
-   * `Saved working directory and index state` line (as with `quiet`).
+   * `Saved working directory and index state` line. With `quiet` Git prints none even when it
+   * saved the entry, so there `false` does not show that nothing was saved: look at
+   * `stashList()` instead.
    *
    * @example
    * ```typescript
@@ -795,13 +800,18 @@ export class GitError extends Error {
    * ```
    */
   public stashSaved(): boolean {
-    const argv = this.context.argv;
-    const index = argv ? commandIndex(argv, 1) : -1;
-    if (index === -1 || argv?.[index] !== 'stash' || argv[index + 1] !== 'push') {
+    const stashPush = STASH_PUSH.has(this) ? STASH_PUSH.get(this) : isStashPush(this.context.argv);
+    if (!stashPush) {
       return false;
     }
     return (this.context.stdout ?? '').startsWith('Saved working directory and index state ');
   }
+}
+
+/** Whether `argv` (`git [<global options>] stash push ...`) ran `stash push`. */
+function isStashPush(argv: readonly string[] | undefined): boolean {
+  const index = argv ? commandIndex(argv, 1) : -1;
+  return index !== -1 && argv?.[index] === 'stash' && argv[index + 1] === 'push';
 }
 
 /**

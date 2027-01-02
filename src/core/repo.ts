@@ -3733,8 +3733,9 @@ export type LfsStatusOpts = CheckedOptions<
  *
  * @remarks
  * Without options, `git lfs prune` deletes every local LFS object that none of these needs: the
- * current checkout, the index, a stash, another worktree's checkout, a commit not yet pushed, and
- * the recent branches and commits that `lfs.fetchrecent*` describe. It takes "pushed" from the
+ * current checkout, the index (Git LFS 3.5.0+; older releases delete objects only the index
+ * holds), a stash, another worktree's checkout, a commit not yet pushed, and the recent branches
+ * and commits that `lfs.fetchrecent*` describe. It takes "pushed" from the
  * remote-tracking refs and does not ask the server, so an object the server lost is deleted too.
  * To see what a prune would remove first, call it with `dryRun` and the same options, and add
  * `verifyRemote` to make the remote confirm each object (see `verifyRemote` for `file://`).
@@ -3757,7 +3758,9 @@ export type LfsPruneOpts = CheckedOptions<
      * has each object before deleting it (`--verify-remote`). Without it, an object counts as
      * pushed when a remote-tracking ref reaches its commit, whatever the server holds. An object
      * the remote lacks stops the prune (exit 2, nothing deleted) unless `whenUnverified` is
-     * `continue`. Over a `file://` remote Git LFS reports every object as present, so the check
+     * `continue`. From Git LFS 3.5.0 the check covers only reachable objects: an unreachable one
+     * (say, only on a deleted branch) is deleted unchecked unless `verifyUnreachable` is set.
+     * Over a `file://` remote Git LFS reports every object as present, so the check
      * proves nothing there.
      */
     verifyRemote?: boolean | undefined;

@@ -923,6 +923,14 @@ describe('High-level API', () => {
         stdout: saved,
       });
       expect(other.stashSaved()).toBe(false);
+      // A bare `-c http.extraHeader` hides every later word in the redacted argv, the command
+      // included; the check reads the argv before redaction.
+      const hidden = new GitError('NonZeroExit', 'failed', {
+        argv: ['git', '-c', 'http.extraHeader', '-C', '/repo', 'stash', 'push'],
+        stdout: saved,
+      });
+      expect(hidden.context.argv).not.toContain('stash');
+      expect(hidden.stashSaved()).toBe(true);
     });
 
     it('selects stash entries by number and refuses indexes Git would not read as one', async () => {

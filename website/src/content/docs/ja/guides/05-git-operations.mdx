@@ -76,7 +76,7 @@ class GitError extends Error {
   pushRejections(): GitPushRejection[];
   pushRefUpdates(): PushRefUpdate[]; // a failed push with porcelain: true
   fetchRefUpdates(): FetchRefUpdate[]; // a failed fetch with porcelain: true
-  stashSaved(): boolean; // 失敗した stashPush が先にエントリーを保存した
+  stashSaved(): boolean; // 失敗した stashPush が先にエントリーを保存した（quiet では常に false）
   // ...
 }
 ```

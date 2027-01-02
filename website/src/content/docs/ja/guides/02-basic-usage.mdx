@@ -109,7 +109,7 @@ if (saved) {
 }
 ```
 
-ローカルの変更がないと、`stashPush()` は `git stash push` と同じくエントリーを作らずに終わり、`saved: false` を返します。取り出す前に確かめてください。確かめないと、`stashPop()` が失敗するか、以前の無関係なエントリーを取り出します。`quiet` を付けると Git が何も出さないので、`saved` は `undefined` になります。`stashPop()` と `stashDrop()` は、Git が捨てたエントリーのオブジェクト ID を返します。`stashStore()` で戻せます。Git はエントリーを保存してから作業ツリーを片付けます。片付けに失敗すると `stashPush()` はエントリーを保存したまま例外を投げ、`error.stashSaved()` が `true` になります。
+ローカルの変更がないと、`stashPush()` は `git stash push` と同じくエントリーを作らずに終わり、`saved: false` を返します。取り出す前に確かめてください。確かめないと、`stashPop()` が失敗するか、以前の無関係なエントリーを取り出します。`quiet` を付けると Git が何も出さないので、`saved` は `undefined` になります。エントリーがある場合もあるので、`false` と同じに扱わず `stashList()` で確かめてください。`stashPop()` と `stashDrop()` は、Git が捨てたエントリーのオブジェクト ID を返します。`stashStore()` で戻せます。Git はエントリーを保存してから作業ツリーを片付けます。片付けに失敗すると `stashPush()` はエントリーを保存したまま例外を投げ、`error.stashSaved()` が `true` になります。`quiet` では Git が何も出さないので、保存していても `false` です。
 
 退避した変更が競合すると、`stashPop()` は `GitError` で失敗し、競合したファイルを作業ツリーに残したまま、stash のエントリーも残します。Git は競合の報告を標準出力に書くので、`error.context.stdout` を読んでください。
 
