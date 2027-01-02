@@ -3771,12 +3771,14 @@ type ValueRefusal<
             Put<Put<P, '$value', TokenValue<readonly [K, ...V], D>>, '$remaining', R>
           > extends infer X extends string
           ? [X] extends [never]
-            ? V extends readonly [infer L extends string]
+            ? V extends readonly [infer L extends string | number]
               ? string extends L
                 ? false
-                : [CommandState<C, readonly [readonly [K, L]]>] extends [never]
-                  ? `the value "${L}" of ${K} is not accepted${ValueHint<D>}`
-                  : false
+                : number extends L
+                  ? false
+                  : [CommandState<C, readonly [readonly [K, L]]>] extends [never]
+                    ? `the value "${L}" of ${K} is not accepted${ValueHint<D>}`
+                    : false
               : false
             : `${K}: ${X}`
           : false

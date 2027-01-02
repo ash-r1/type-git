@@ -53,6 +53,16 @@ export type RefusalMessageCases = readonly [
       >
     >
   >,
+  // A number literal is named as its string is.
+  Check<
+    Equal<
+      Message<'cherry-pick', readonly [readonly ['-m', 0], { readonly operand: 'feature' }]>,
+      RefusedCommandArguments<
+        'cherry-pick',
+        'the value "0" of -m is not accepted (it takes a whole number from 1 to 2147483647)'
+      >
+    >
+  >,
   Check<
     Equal<
       Message<'cherry-pick', readonly [readonly ['--empty', 'bad'], { readonly operand: 'feature' }]>,
@@ -137,7 +147,16 @@ export type RefusalMessageCases = readonly [
       >
     >
   >,
-  // A value typed string is left to the runtime check, as before.
+  // A value typed string or number is left to the runtime check, as before.
+  Check<
+    Equal<
+      Message<'cherry-pick', readonly [readonly ['-m', number], { readonly operand: 'feature' }]>,
+      CheckedCommandArguments<
+        'cherry-pick',
+        readonly [readonly ['-m', number], { readonly operand: 'feature' }]
+      >
+    >
+  >,
   Check<
     Equal<
       Message<'cherry-pick', readonly [readonly ['-m', string], { readonly operand: 'feature' }]>,
