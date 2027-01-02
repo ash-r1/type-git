@@ -42,6 +42,30 @@ await lfs.lfsPull(repo, {
 await lfs.lfsPush(repo, { remote: 'upstream', ref: 'main' });
 ```
 
+### Pruning Local Objects
+
+`lfsPrune` deletes local LFS objects that nothing needs any more: not the current checkout, the
+index (Git LFS 3.5 and later; older releases delete objects only the index holds), a stash, another worktree, an unpushed commit, or a recent branch or commit. It takes
+"pushed" from the remote-tracking refs, without asking the server, so check before you delete:
+
+```typescript
+// Count what would go, and make the remote confirm that it has each reachable object to delete
+const plan = await lfs.lfsPrune(repo, { dryRun: true, verifyRemote: true });
+console.log(`${plan.pruned} of ${plan.localObjects} objects (${plan.prunedSize})`);
+if (plan.pruned !== 0) {
+  await lfs.lfsPrune(repo, { verifyRemote: true });
+}
+```
+
+With `verifyRemote`, an object the remote lacks stops the prune with a `GitError` (exit code 2)
+and nothing is deleted; `whenUnverified: 'continue'` keeps those objects and deletes the rest.
+Only a reachable object the remote lacks stops it, in every Git LFS release, so an object that only
+a deleted branch held is deleted even when the remote lacks it; add `verifyUnreachable: true` to both calls (or set
+`lfs.pruneverifyunreachablealways`) to have those stop it too.
+Over a `file://` remote Git LFS reports every object as present, so the check proves nothing there.
+`force` and `recent` need Git LFS 3.0, and `verifyUnreachable`, `noVerifyUnreachable` and
+`whenUnverified` need Git LFS 3.5.
+
 ## Progress Tracking
 
 Long-running operations support progress callbacks for both Git and LFS operations.

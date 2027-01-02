@@ -41,6 +41,29 @@ await lfs.lfsPull(repo, {
 await lfs.lfsPush(repo, { remote: 'upstream', ref: 'main' });
 ```
 
+### ローカルのオブジェクトの削除
+
+`lfsPrune` は、もう何にも使われていないローカルの LFS オブジェクトを削除します。いまのチェックアウト、
+インデックス（Git LFS 3.5 以降。それより前はインデックスだけが使うオブジェクトも削除します）、stash、ほかの worktree、まだ push していないコミット、最近のブランチやコミットが使うものは
+残します。「push 済み」はリモート追跡ブランチから判断し、サーバーには問い合わせないので、削除の前に確かめます。
+
+```typescript
+// 消える件数を数え、削除する到達可能な各オブジェクトがリモートにあることを確かめさせる
+const plan = await lfs.lfsPrune(repo, { dryRun: true, verifyRemote: true });
+console.log(`${plan.localObjects} 件中 ${plan.pruned} 件（${plan.prunedSize}）`);
+if (plan.pruned !== 0) {
+  await lfs.lfsPrune(repo, { verifyRemote: true });
+}
+```
+
+`verifyRemote` を付けると、リモートにないオブジェクトがあれば何も削除せずに `GitError`（終了コード 2）で
+止まります。`whenUnverified: 'continue'` なら、それらを残してほかを削除します。
+どの版の Git LFS でも、止まるのはリモートにない到達可能なオブジェクトがあるときだけで、削除したブランチにしか
+なかったオブジェクトなどはリモートになくても削除します。それでも止めるには、両方の呼び出しに `verifyUnreachable: true` を
+足します（`lfs.pruneverifyunreachablealways` の設定でも同じです）。`file://` のリモートでは
+Git LFS がすべてのオブジェクトをあると答えるので、この確認は意味を持ちません。`force` と `recent` には
+Git LFS 3.0、`verifyUnreachable`・`noVerifyUnreachable`・`whenUnverified` には Git LFS 3.5 が必要です。
+
 ## 進捗トラッキング
 
 時間のかかる操作では、GitとLFSの両方で進捗コールバックを使えます。

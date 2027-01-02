@@ -21,6 +21,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { lfsAtLeast } from '../../test/support/git-version.js';
 import { initRepo } from '../../test/support/init-repo.js';
 import { type LfsTestServer, startLfsServer } from '../../test/support/lfs-server.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
@@ -401,6 +402,52 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
     ).rejects.toThrow(GitError);
   });
 
+  it('lists the objects a dry-run push would send', async () => {
+    const clonePath = join(tempDir, 'push-dry-run');
+    const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
+    await tg.configSet(clone, 'user.name', 'LFS test');
+    await tg.configSet(clone, 'user.email', 'lfs@example.com');
+    // Git LFS prints `<oid> => <path>`; a directory holding ` => ` stays in the path. Windows
+    // refuses `>` in a name, so the directory there only holds the spaces.
+    const dir = process.platform === 'win32' ? 'dir = x' : 'dir => x';
+    await mkdir(join(clonePath, dir));
+    await writeFile(join(clonePath, dir, 'planned.bin'), payload(8_000, 0xd1d1));
+    await tg.add(clone, `${dir}/planned.bin`);
+    // A name that is not valid UTF-8 (Linux only: macOS and Windows refuse one) comes back in
+    // Git's quoted form, its byte kept.
+    const latin1 = process.platform === 'linux';
+    if (latin1) {
+      await writeFile(
+        Buffer.concat([Buffer.from(`${clonePath}/caf`), Buffer.from([0xe9]), Buffer.from('.bin')]),
+        payload(8_000, 0xe9e9),
+      );
+      await tg.raw(clone, ['add', '--all']);
+    }
+    await tg.commit(clone, { message: 'Add planned LFS file' });
+    const files = await tg.lfsLsFiles(clone);
+    const entry = files.find((f) => f.path === `${dir}/planned.bin`);
+    if (!entry) {
+      throw new Error('planned.bin is not tracked by LFS');
+    }
+    // lfsLsFiles reads its output as text, so only the start of that name is matched here.
+    const quoted = files.find((f) => f.path.startsWith('caf'));
+    if (latin1 && !quoted) {
+      throw new Error('the Latin-1 name is not tracked by LFS');
+    }
+
+    const planned = await tg.lfsPush(clone, { remote: 'origin', ref: 'main', dryRun: true });
+    expect(planned).toEqual(
+      expect.arrayContaining([{ oid: entry.oid, path: `${dir}/planned.bin` }]),
+    );
+    if (quoted) {
+      expect(planned).toContainEqual({ oid: quoted.oid, path: '"caf\\351.bin"' });
+    }
+    expect(planned).toHaveLength(latin1 ? 2 : 1);
+    expect(server.objects.has(entry.oid)).toBe(false);
+    expect(await tg.lfsPush(clone, { remote: 'origin', ref: 'main' })).toBeUndefined();
+    expect(server.objects.has(entry.oid)).toBe(true);
+  });
+
   it('pushes a single object with lfsPush objectId', async () => {
     const clonePath = join(tempDir, 'pusher');
     const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
@@ -457,6 +504,69 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
     for (const file of await tg.lfsLsFiles(clone)) {
       expect(existsSync(localObject(clonePath, file.oid))).toBe(true);
     }
+  });
+
+  it('counts what prune removes and stops when the remote lacks an object', async () => {
+    const clonePath = join(tempDir, 'prune-verify');
+    const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
+    await tg.configSet(clone, 'user.name', 'LFS test');
+    await tg.configSet(clone, 'user.email', 'lfs@example.com');
+    const oids: string[] = [];
+    for (const seed of [0x1001, 0x1002, 0x1003]) {
+      await writeFile(join(clonePath, 'versions.bin'), payload(4_000, seed));
+      await tg.add(clone, 'versions.bin');
+      await tg.commit(clone, { message: `versions.bin ${seed}` });
+      const entry = (await tg.lfsLsFiles(clone)).find((f) => f.path === 'versions.bin');
+      if (!entry) {
+        throw new Error('versions.bin is not tracked by LFS');
+      }
+      oids.push(entry.oid);
+    }
+    await tg.push(clone, { remote: 'origin', refspec: 'main' });
+    const [first, second, current] = oids as [string, string, string];
+
+    const plan = await tg.lfsPrune(clone, { dryRun: true });
+    expect(plan.pruned).toBe(2);
+    expect(plan.localObjects).toBe((plan.retained ?? Number.NaN) + 2);
+    expect(plan.prunedSize).toMatch(/^\d+(?:\.\d+)? [KMG]?B$/);
+    // With --verbose, the object list replaces the count line, so the count is left undefined.
+    expect(await tg.lfsPrune(clone, { dryRun: true, verbose: true })).toEqual({
+      localObjects: plan.localObjects,
+      retained: plan.retained,
+      pruned: undefined,
+    });
+
+    const kept = server.objects.get(first);
+    if (!kept) {
+      throw new Error('the server did not receive the first version');
+    }
+    server.objects.delete(first);
+    try {
+      const refused = await tg.lfsPrune(clone, { verifyRemote: true }).catch((e: unknown) => e);
+      expect(refused).toBeInstanceOf(GitError);
+      expect(refused).toMatchObject({ context: { exitCode: 2 } });
+      expect((refused as GitError).context.stderr).toContain(first);
+      for (const oid of oids) {
+        expect(existsSync(localObject(clonePath, oid))).toBe(true);
+      }
+
+      if (lfsAtLeast(3, 5)) {
+        const partial = await tg.lfsPrune(clone, {
+          verifyRemote: true,
+          whenUnverified: 'continue',
+        });
+        expect(partial).toMatchObject({ pruned: 1, verifiedWithRemote: 1, notOnRemote: 1 });
+        expect(existsSync(localObject(clonePath, first))).toBe(true);
+        expect(existsSync(localObject(clonePath, second))).toBe(false);
+      }
+    } finally {
+      server.objects.set(first, kept);
+    }
+
+    const done = await tg.lfsPrune(clone, { verifyRemote: true });
+    expect(done.pruned).toBe(lfsAtLeast(3, 5) ? 1 : 2);
+    expect(existsSync(localObject(clonePath, first))).toBe(false);
+    expect(existsSync(localObject(clonePath, current))).toBe(true);
   });
 
   it('reads lfs env from a configured repository', async () => {

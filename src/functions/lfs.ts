@@ -20,7 +20,9 @@ import type {
   LfsMigrateImportOpts,
   LfsMigrateInfoOpts,
   LfsPruneOpts,
+  LfsPruneResult,
   LfsPullOpts,
+  LfsPushObject,
   LfsPushOpts,
   LfsStatus,
   LfsStatusOpts,
@@ -51,6 +53,7 @@ import {
   refusedKeys,
   snapshotOptions,
 } from '../internal/options-snapshot.js';
+import { pathText } from '../internal/path-bytes.js';
 import {
   checkedLfsMode,
   isGitContext,
@@ -230,15 +233,34 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
 }
 
 /**
- * Push LFS objects
+ * `push <oid> => <path>`, matched against one line of output; the first word is Git LFS's own
+ * (translatable) word for push. Git LFS prints the path as it is and ends the line with a line
+ * feed alone, so the path runs to the end of the line, carriage returns, U+2028 and U+2029
+ * included.
+ */
+const LFS_PUSH_DRY_RUN = /^\S+ ([0-9a-f]{64}) => (.*)$/s;
+
+/**
+ * Push LFS objects. With `dryRun`, return the objects Git LFS lists instead.
  *
  * Wraps: `git lfs push`
+ *
+ * @remarks
+ * With `dryRun`, Git LFS lists each object the pushed commits reference once
+ * (`push <oid> => <path>`) without asking the server which ones it already has, so the list can
+ * hold objects a real push would skip. Without `dryRun`, Git LFS lists nothing and the result is
+ * `undefined`; where the repository handle has LFS disabled, nothing runs and it is `undefined`
+ * too.
  */
-export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts): Promise<void> {
+export async function lfsPush(
+  repo: WorktreeRepo,
+  opts?: LfsPushOpts & ExecOpts,
+): Promise<LfsPushObject[] | undefined> {
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
   validateOptions('lfsPush', opts);
+  const dryRun = opts?.dryRun === true;
 
   if (opts?.stdin && opts.objectId === undefined && !opts.ref) {
     throw new TypeError('lfsPush with stdin requires objectId or ref');
@@ -246,7 +268,7 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
 
   const args = ['lfs', 'push'];
 
-  if (opts?.dryRun) {
+  if (dryRun) {
     args.push('--dry-run');
   }
 
@@ -287,16 +309,26 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   }
 
   if (state.lfsMode === 'disabled') {
-    return;
+    return undefined;
   }
 
-  await runner.runOrThrow(context, args, {
+  // With dryRun stdout holds paths, read as bytes so that a name that is not valid UTF-8 keeps
+  // them (see `runNamesOrThrow`).
+  const run = dryRun ? runner.runNamesOrThrow.bind(runner) : runner.runOrThrow.bind(runner);
+  const result = await run(context, args, {
     stdin: opts?.stdin ? (values.length > 0 ? `${values.join('\n')}\n` : '') : undefined,
     // `git lfs push --stdin` reads every line: an unread OID list must not pass as success.
     failOnStdinError: opts?.stdin === true,
     signal: opts?.signal,
     onProgress: opts?.onProgress,
     onLfsProgress: opts?.onLfsProgress,
+  });
+  if (!dryRun) {
+    return undefined;
+  }
+  return result.stdout.split('\n').flatMap((line) => {
+    const match = LFS_PUSH_DRY_RUN.exec(line);
+    return match ? [{ oid: match[1] ?? '', path: pathText(match[2] ?? '') }] : [];
   });
 }
 
@@ -330,15 +362,97 @@ const WHEN_UNVERIFIED: ReadonlyMap<string, 'halt' | 'continue'> = new Map([
   ['ignore', 'continue'],
 ]);
 
+/** `N local objects, M retained[, K verified with remote][, J not on remote], done.` (2.x: `prune: ... object(s)`) */
+const PRUNE_SUMMARY =
+  /^(?:prune: )?(\d+) local objects?(?:\(s\))?, (\d+) retained(?:, (\d+) verified with remote)?(?:, (\d+) not on remote)?, done\.$/m;
+/** `N files would be pruned (SIZE), done.` (2.x: `prune: N file(s) ...`) */
+const PRUNE_DRY_RUN = /^(?:prune: )?(\d+) files?(?:\(s\))? would be pruned \(([^)]*)\), done\.$/m;
+/** The deletion progress, whose last total is the number deleted. */
+const PRUNE_DELETED = /Deleting objects: +\d+% \(\d+\/(\d+)\)/g;
+
 /**
- * Prune old and unreferenced LFS objects from local storage
+ * Read the summary `git lfs prune` prints on stdout. A count Git LFS did not print is `undefined`,
+ * not guessed: with `--dry-run --verbose` the object list overwrites the `would be pruned` line.
+ * Git LFS prints nothing after the summary only when nothing is prunable, which reads as 0, and
+ * nothing at all only when there is no local object.
+ */
+function parseLfsPrune(stdout: string, dryRun: boolean): LfsPruneResult {
+  const text = stdout.replace(/\r/g, '\n');
+  if (text.trim() === '') {
+    // Git LFS prints the summary once it counts a local object, so a run that printed nothing
+    // found none (pruneTaskDisplayProgress in command_prune.go).
+    return { localObjects: 0, retained: 0, pruned: 0 };
+  }
+  const summary = PRUNE_SUMMARY.exec(text);
+  const result: LfsPruneResult = {
+    localObjects: undefined,
+    retained: undefined,
+    pruned: undefined,
+  };
+  if (summary) {
+    const [, local, retained, verified, missing] = summary;
+    result.localObjects = Number(local);
+    result.retained = Number(retained);
+    if (verified !== undefined) {
+      result.verifiedWithRemote = Number(verified);
+    }
+    if (missing !== undefined) {
+      result.notOnRemote = Number(missing);
+    }
+    if (text.slice(summary.index + summary[0].length).trim() === '') {
+      result.pruned = 0;
+    }
+  }
+  if (dryRun) {
+    const wouldPrune = PRUNE_DRY_RUN.exec(text);
+    if (wouldPrune) {
+      result.pruned = Number(wouldPrune[1]);
+      result.prunedSize = wouldPrune[2] ?? '';
+    }
+  } else {
+    const deleted = [...text.matchAll(PRUNE_DELETED)].at(-1);
+    if (deleted) {
+      result.pruned = Number(deleted[1]);
+    }
+  }
+  return result;
+}
+
+/**
+ * Prune old and unreferenced LFS objects from local storage, and return what Git LFS counted.
  *
  * Wraps: `git lfs prune`
+ *
+ * @remarks
+ * See {@link LfsPruneOpts} for what a prune keeps. To check before deleting, call it with
+ * `dryRun` first:
+ *
+ * ```ts
+ * const plan = await lfsPrune(repo, { dryRun: true, verifyRemote: true });
+ * if (plan.pruned !== 0) await lfsPrune(repo, { verifyRemote: true });
+ * ```
+ *
+ * With `verifyRemote`, a reachable object the remote lacks makes Git LFS stop without deleting
+ * anything (a `GitError` with exit code 2 whose stderr lists the objects) unless
+ * `whenUnverified` is `continue`. An unreachable one (an object only a deleted branch held) is
+ * deleted whatever the remote holds unless `verifyUnreachable` or
+ * `lfs.pruneverifyunreachablealways` (Git LFS 3.5.0+) turns the check on for it too. `force` and `recent`
+ * need Git LFS 3.0.0, and `verifyUnreachable`,
+ * `noVerifyUnreachable` and `whenUnverified` need Git LFS 3.5.0; older releases refuse them as
+ * unknown flags. A count Git LFS does not print is `undefined` (with `dryRun` and `verbose`,
+ * `pruned` and `prunedSize`; all of them when other output replaces the summary). A run that
+ * prints nothing found no local object, and counts 0 throughout. Where the repository handle
+ * has LFS disabled, nothing runs: `pruned` is 0 and the other counts are `undefined`.
  */
-export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpts): Promise<void> {
+export async function lfsPrune(
+  repo: WorktreeRepo,
+  opts?: LfsPruneOpts & ExecOpts,
+): Promise<LfsPruneResult> {
   const state = repoStateOf(repo, 'worktree');
   const { context } = state;
   const runner = state.runner.forCall(opts?.env);
+  validateOptions('lfsPrune', opts);
+  const dryRun = opts?.dryRun === true;
 
   const args = ['lfs', 'prune'];
 
@@ -346,7 +460,7 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
     args.push('--force');
   }
 
-  if (opts?.dryRun) {
+  if (dryRun) {
     args.push('--dry-run');
   }
 
@@ -354,9 +468,17 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
     args.push('--verify-remote');
   }
 
+  if (opts?.noVerifyRemote) {
+    args.push('--no-verify-remote');
+  }
+
   // Git LFS names the flag --verify-unreachable; verifyUnreferenced is its deprecated alias.
   if (opts?.verifyUnreachable || opts?.verifyUnreferenced) {
     args.push('--verify-unreachable');
+  }
+
+  if (opts?.noVerifyUnreachable) {
+    args.push('--no-verify-unreachable');
   }
 
   if (opts?.recent) {
@@ -379,13 +501,14 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
   }
 
   if (state.lfsMode === 'disabled') {
-    return;
+    return { localObjects: undefined, retained: undefined, pruned: 0 };
   }
 
-  await runner.runOrThrow(context, args, {
+  const result = await runner.runOrThrow(context, args, {
     signal: opts?.signal,
     onProgress: opts?.onProgress,
   });
+  return parseLfsPrune(result.stdout, dryRun);
 }
 
 /**
@@ -901,7 +1024,7 @@ export async function lfsLocks(
 
   // git-lfs exits 0 with `[]` when its request to the lock server fails: its trace tells (see
   // internal/lfs-locks-failure.ts). `--local` and `--cached` ask no server.
-  const asksServer = !local && !cached;
+  const asksServer = !(local || cached);
   const traced = await runner.run(context, args, {
     signal: opts?.signal,
     ...(asksServer ? { env: { GIT_TRACE: '1' } } : {}),

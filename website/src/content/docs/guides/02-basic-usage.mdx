@@ -108,16 +108,21 @@ await git.pull(repo, { ff: 'only' });
 ### Stashing Changes
 
 ```typescript
-const before = (await git.stashList(repo)).length;
-await git.stashPush(repo, { message: 'WIP' }); // add includeUntracked: true for new files
+const { saved } = await git.stashPush(repo, { message: 'WIP' }); // includeUntracked for new files
 console.log(await git.stashList(repo)); // [{ index: 0, message: 'WIP', branch: 'main', ... }]
-if ((await git.stashList(repo)).length > before) {
-  await git.stashPop(repo);
+if (saved) {
+  const { dropped } = await git.stashPop(repo); // the stash commit, until it is garbage-collected
 }
 ```
 
 With no local changes, `stashPush()` resolves without creating an entry, like `git stash push`,
-so check `stashList()` before you pop: otherwise `stashPop()` fails or pops an older entry.
+and returns `saved: false`: check it before you pop, or `stashPop()` fails or pops an older entry.
+With `quiet`, Git does not say, and `saved` is `undefined`: an entry may exist, so compare
+`stashList()` before and after the push rather than treat it as `false`. `stashPop()` and `stashDrop()` return
+the object ID of the entry Git dropped, which `stashStore()` can store again. Git saves the entry
+before it cleans the work tree; if that step fails, `stashPush()` throws with the entry stored, and
+`error.stashSaved()` is `true`. With `quiet` Git prints nothing to read, so it is `false` either
+way there.
 
 If the stashed changes conflict, `stashPop()` rejects with a `GitError`, leaves the conflicted
 files in the work tree and keeps the stash entry. Git prints the conflict report on standard

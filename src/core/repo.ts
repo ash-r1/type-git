@@ -2396,6 +2396,25 @@ export type StashEntry = {
   commit: string;
 };
 
+/** What `stashPush()` reports. */
+export type StashPushResult = {
+  /**
+   * `true` when Git saved a stash entry (it is now `stash@{0}`), `false` when there were no local
+   * changes to save (Git exits with 0 and leaves the stash as it was), and `undefined` with
+   * `quiet`, where Git prints neither.
+   */
+  saved: boolean | undefined;
+};
+
+/** What `stashPop()` and `stashDrop()` report. */
+export type StashDropResult = {
+  /**
+   * The object ID of the stash commit Git dropped (`Dropped refs/stash@{0} (<oid>)`). Until it is
+   * garbage-collected, `stashStore(repo, dropped)` or `stashApply` of it brings it back.
+   */
+  dropped: string | undefined;
+};
+
 /** Options for `stashBranch`. */
 export type StashBranchOpts = {
   /**
@@ -2492,7 +2511,10 @@ export type StashPushOpts = CheckedOptions<
     // New options
     /** Stash only staged changes. Needs Git 2.35 or later. */
     staged?: boolean;
-    /** Suppress output */
+    /**
+     * Suppress output (`--quiet`). Git then does not say whether it saved a stash, so the result's
+     * `saved` is `undefined`.
+     */
     quiet?: boolean;
     /** Stash all files including untracked and ignored */
     all?: boolean;
@@ -3647,6 +3669,18 @@ export type LfsPullOpts = CheckedOptions<
   'lfsPull'
 >;
 
+/** An object `lfsPush()` with `dryRun` would push (`push <oid> => <path>`). */
+export type LfsPushObject = {
+  oid: string;
+  /**
+   * One path that points at the object in the pushed commits, the first Git LFS saw (Git LFS
+   * lists each object once, so files with the same content give one entry); with `objectId`, the
+   * object's file in the local LFS store. A path that is not valid UTF-8 comes in Git's
+   * C-quoted form (`"caf\351.bin"`), as `lsFiles()` returns it.
+   */
+  path: string;
+};
+
 /**
  * Options for LFS push
  */
@@ -3696,43 +3730,115 @@ export type LfsStatusOpts = CheckedOptions<
 >;
 
 /**
- * Options for LFS prune
+ * Options for LFS prune (`lfsPrune()`)
+ *
+ * @remarks
+ * Without options, `git lfs prune` deletes every local LFS object that none of these needs: the
+ * current checkout, the index (Git LFS 3.5.0+; older releases delete objects only the index
+ * holds), a stash, another worktree's checkout, a commit not yet pushed, and the recent branches
+ * and commits that `lfs.fetchrecent*` describe. It takes "pushed" from the
+ * remote-tracking refs and does not ask the server, so an object the server lost is deleted too.
+ * To see what a prune would remove first, call it with `dryRun` and the same options, and add
+ * `verifyRemote` to make the remote confirm each object (see `verifyRemote` for `file://`).
+ * Objects referenced only from the reflog or an orphaned commit are always deleted.
  */
-export type LfsPruneOpts = {
-  /**
-   * Prune every object that has been pushed, including those the current checkout needs
-   * (`--force`, implies `recent`); they are downloaded again when next needed
-   */
-  force?: boolean | undefined;
-  /** Dry run - show what would be pruned without actually pruning */
-  dryRun?: boolean | undefined;
-  /** Verify remote copies before pruning */
-  verifyRemote?: boolean | undefined;
-  /**
-   * With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`,
-   * Git LFS 3.5.0+)
-   */
-  verifyUnreachable?: boolean | undefined;
-  /**
-   * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
-   * option now sends `--verify-unreachable`.
-   */
-  verifyUnreferenced?: boolean | undefined;
+export type LfsPruneOpts = CheckedOptions<
+  {
+    /**
+     * Prune every object that has been pushed, including those the current checkout needs
+     * (`--force`, Git LFS 3.0.0+; implies `recent`); they are downloaded again when next needed
+     */
+    force?: boolean | undefined;
+    /**
+     * Delete nothing; the result counts what would be deleted (`--dry-run`). Run it first, with
+     * the same options, to see what a prune would remove.
+     */
+    dryRun?: boolean | undefined;
+    /**
+     * Ask the remote (the one `lfs.pruneremotetocheck` names, `origin` by default) whether it
+     * has each object before deleting it (`--verify-remote`). Without it, an object counts as
+     * pushed when a remote-tracking ref reaches its commit, whatever the server holds. A
+     * reachable object the remote lacks stops the prune (exit 2, nothing deleted) unless
+     * `whenUnverified` is `continue`. An unreachable one (say, only on a deleted branch) is deleted
+     * whatever the remote holds, in every Git LFS release, unless `verifyUnreachable` (Git LFS
+     * 3.5.0+) or `lfs.pruneverifyunreachablealways` asks for it to be checked too.
+     * Over a `file://` remote Git LFS reports every object as present, so the check
+     * proves nothing there.
+     */
+    verifyRemote?: boolean | undefined;
+    /**
+     * Skip the remote check even where `lfs.pruneverifyremotealways` asks for it
+     * (`--no-verify-remote`). Git LFS refuses it together with `verifyRemote`.
+     */
+    noVerifyRemote?: boolean | undefined;
+    /**
+     * With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`,
+     * Git LFS 3.5.0+)
+     */
+    verifyUnreachable?: boolean | undefined;
+    /**
+     * Skip the check of unreachable objects even where `lfs.pruneverifyunreachablealways` asks
+     * for it (`--no-verify-unreachable`, Git LFS 3.5.0+)
+     */
+    noVerifyUnreachable?: boolean | undefined;
+    /**
+     * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
+     * option now sends `--verify-unreachable`.
+     */
+    verifyUnreferenced?: boolean | undefined;
+    /**
+     * Also prune objects that the `lfs.fetchrecent*` settings would keep (`--recent`, Git LFS
+     * 3.0.0+), not only the older ones
+     */
+    recent?: boolean | undefined;
+    /**
+     * Have Git LFS list each object it deletes (`--verbose`). The list is not returned. With
+     * `dryRun`, Git LFS prints no count of the objects it would prune, so `pruned` and
+     * `prunedSize` are `undefined`.
+     */
+    verbose?: boolean | undefined;
+    /**
+     * What to do when verifyRemote finds objects the remote lacks (`--when-unverified`, Git LFS
+     * 3.5.0+): `halt` (Git LFS's default) stops without deleting anything, `continue` keeps those
+     * objects and deletes the rest. The deprecated `panic` and `ignore`, which Git LFS refuses,
+     * now send `halt` and `continue`.
+     */
+    whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore' | undefined;
+  },
+  'lfsPrune'
+>;
 
-  // New options
+/**
+ * What `lfsPrune()` found and deleted, from the summary Git LFS prints.
+ */
+/**
+ * What `git lfs prune` printed. A count Git LFS did not print is `undefined`, never guessed.
+ */
+export type LfsPruneResult = {
   /**
-   * Also prune objects that the `lfs.fetchrecent*` settings would keep (`--recent`), not only
-   * the older ones
+   * Objects in the local LFS store (`N local objects`; 0 when Git LFS printed nothing, which it
+   * does only with no local object); `undefined` when other output has no summary line
    */
-  recent?: boolean | undefined;
-  /** Show verbose output */
-  verbose?: boolean | undefined;
+  localObjects: number | undefined;
   /**
-   * What to do when objects are not found on the remote during verification
-   * (`--when-unverified`): `halt` stops, `continue` goes on without pruning them. The
-   * deprecated `panic` and `ignore`, which Git LFS refuses, now send `halt` and `continue`.
+   * Objects kept because a ref, the checkout, the index, a stash or an unpushed commit needs them;
+   * `undefined` when other output has no summary line
    */
-  whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore' | undefined;
+  retained: number | undefined;
+  /**
+   * Objects deleted, or with `dryRun` the objects that would be. `undefined` when Git LFS printed
+   * no count: with `dryRun` and `verbose` the object list replaces the `would be pruned` line.
+   */
+  pruned: number | undefined;
+  /** With `dryRun`: their total size as Git LFS prints it, such as `9 B` or `3.0 KB` */
+  prunedSize?: string;
+  /** With `verifyRemote`: objects the remote confirmed (`N verified with remote`) */
+  verifiedWithRemote?: number;
+  /**
+   * With `verifyRemote` and `whenUnverified: 'continue'` on Git LFS 3.x: objects the remote
+   * lacks, which were kept (`N not on remote`)
+   */
+  notOnRemote?: number;
 };
 
 /**
