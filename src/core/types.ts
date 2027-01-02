@@ -529,7 +529,10 @@ export class GitError extends Error {
    * {@link GitError.needsAuthentication} is `true` too; this check tells that the credentials the
    * proxy wants are missing or wrong (give them in `http.proxy`, such as
    * `http://<user>@proxy:8080` with a credential helper, or in the proxy environment variables),
-   * not the repository's. git-lfs's own proxy failures are `false`.
+   * not the repository's. git-lfs's own proxy failures are `false`. curl's words for an
+   * `http://` URL are the same when the server itself (not a proxy) answers 407, so such an
+   * answer is `true` as well. A proxy that closes the connection after its 407 to `CONNECT`
+   * (curl's `Proxy CONNECT aborted`) gives no status to read, so that failure is `false`.
    */
   public needsProxyAuthentication(): boolean {
     return hasProxyAuthenticationRequired(rawStderr(this));

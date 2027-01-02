@@ -2002,6 +2002,25 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
       "failed to push some refs to '/tmp/r.git': ! [remote rejected] HEAD -> topic " +
         '(pre-receive hook declined); remote: error: blocked by policy',
     );
+    // A hook's `remote: fatal:` line is a reason too, not Git's own `fatal:` line.
+    expect(
+      await messageOf({
+        stderr:
+          'remote: fatal: not really git\nremote: error: blocked by policy\n' +
+          'To /tmp/r.git\n ! [remote rejected] main -> main (pre-receive hook declined)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [remote rejected] main -> main " +
+        '(pre-receive hook declined); remote: fatal: not really git; remote: error: blocked by policy',
+    );
+    // Git's own `fatal:` line wins over a remote's, and a remote's is the message only alone.
+    expect(
+      await messageOf({
+        stderr: 'remote: fatal: from the server\nfatal: the remote end hung up unexpectedly\n',
+      }),
+    ).toBe('the remote end hung up unexpectedly');
+    expect(await messageOf({ stderr: 'remote: fatal: from the server\n' })).toBe('from the server');
     // At most 20 rejected refs, and the count of the rest.
     const refs = Array.from(
       { length: 23 },

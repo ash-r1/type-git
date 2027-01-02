@@ -1849,12 +1849,18 @@ export class CliRunner {
       return http;
     }
 
-    // Look for "fatal:" or "error:" prefixed messages
-    const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
-    const fatalMessage = fatalMatch?.[1];
-    // Git's own `error:` line, not one a remote's hook printed (`remote: error: ...`), which is
-    // a reason; a remote's line is the message only when Git printed none.
+    // Look for "fatal:" or "error:" prefixed messages: Git's own, not one a remote's hook printed
+    // (`remote: fatal: ...`, `remote: error: ...`), which is a reason; a remote's line is the
+    // message only when Git printed neither.
     const ownError = ownLines.some(isOwnErrorLine);
+    const ownFatal = ownLines.some(isOwnFatalLine);
+    const fatalStarts = ownFatal
+      ? isOwnFatalLine
+      : ownError
+        ? () => false
+        : (line: string) => FATAL_ERROR_PATTERN.test(line);
+    const fatalMatch = ownLines.find(fatalStarts)?.match(FATAL_ERROR_PATTERN);
+    const fatalMessage = fatalMatch?.[1];
     const errorStarts = ownError ? isOwnErrorLine : (line: string) => ERROR_PATTERN.test(line);
     const errorMatch = (ownLines.find(errorStarts) ?? stderr).match(ERROR_PATTERN);
     const errorMessage = errorMatch?.[1];
@@ -1867,7 +1873,7 @@ export class CliRunner {
       return reason ?? fatalMessage;
     }
     if (fatalMessage && FATAL_SUMMARY.test(fatalMessage.trim()) && errorMessage) {
-      const fatalIndex = ownLines.findIndex((line) => FATAL_ERROR_PATTERN.test(line));
+      const fatalIndex = ownLines.findIndex(fatalStarts);
       const errorIndex = ownLines.findIndex(errorStarts);
       if (errorIndex !== -1 && errorIndex < fatalIndex) {
         const message = continuedMessage(ownLines, errorStarts, errorMessage);
@@ -1895,7 +1901,7 @@ export class CliRunner {
       return (
         sshFailureMessage(ownLines, fatalMessage, result.stderr) ??
         unresolvedConflictReason(ownLines) ??
-        continuedMessage(ownLines, (line) => FATAL_ERROR_PATTERN.test(line), fatalMessage)
+        continuedMessage(ownLines, fatalStarts, fatalMessage)
       );
     }
 
@@ -2104,7 +2110,6 @@ function withPushReasons(message: string, lines: readonly string[], stdout: stri
   return `${message}: ${[...limitedList(rejected), ...limitedList(remote)].join('; ')}`;
 }
 
-/** An `error:` line Git printed itself, not one of the remote's lines (`remote: error: ...`). */
 /**
  * remote-curl's own line for a failed first request: `fatal: unable to access '<url>': <reason>`,
  * `fatal: repository '<url>' not found` (HTTP 404) or `fatal: Authentication failed for '<url>'`.
@@ -2141,6 +2146,12 @@ function httpFailureMessage(lines: readonly string[]): string | undefined {
   return [message, ...limitedList(server)].join('\n');
 }
 
+/** A `fatal:` line Git printed itself, not one of the remote's lines (`remote: fatal: ...`). */
+function isOwnFatalLine(line: string): boolean {
+  return !line.startsWith('remote:') && FATAL_ERROR_PATTERN.test(line);
+}
+
+/** An `error:` line Git printed itself, not one of the remote's lines (`remote: error: ...`). */
 function isOwnErrorLine(line: string): boolean {
   return !line.startsWith('remote:') && ERROR_PATTERN.test(line);
 }

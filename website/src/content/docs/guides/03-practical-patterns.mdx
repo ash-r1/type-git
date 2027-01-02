@@ -295,7 +295,9 @@ the main clone succeeded.
 When the server's answer holds text (the body of a `text/plain` answer), Git prints it on
 `remote: ` lines before its own line. The server writes that text, so when it holds lines that
 start with `fatal:` or `error:`, the `message` starts with Git's own line and the server's lines
-follow it as printed, with their `remote: `.
+follow it as printed, with their `remote: `. The same holds for a push that a server's hook
+refused: a hook's `remote: fatal: ...` line does not replace Git's own `failed to push some refs`
+line, and stays among the reasons after the ` ! [remote rejected]` lines.
 
 An HTTP proxy that wants credentials answers 407 (Proxy Authentication Required): curl's
 `The requested URL returned error: 407` for an `http://` URL, or `CONNECT tunnel failed, response
@@ -303,7 +305,8 @@ An HTTP proxy that wants credentials answers 407 (Proxy Authentication Required)
 Such an error has `category` `auth`, so `needsAuthentication()` is `true`, and
 `needsProxyAuthentication()` tells it from the server's own 401 or 403: give the proxy's
 credentials in `http.proxy` (such as `http://<user>@proxy.example:8080` with a credential helper)
-or in the proxy environment variables, not the repository's.
+or in the proxy environment variables, not the repository's. curl's words are the same when the
+server itself (not a proxy) answers 407, so `needsProxyAuthentication()` is `true` then too.
 
 #### ssh failures
 

@@ -268,9 +268,9 @@ HTTP(S) では、最初の要求が失敗すると Git は最後に `fatal: unab
 
 対象は Git 自身の HTTP(S) の転送だけです。ssh のホスト鍵の失敗や、ssh でのホスティングサービスの「リポジトリがない」は下で説明します。git-lfs 自身の TLS のエラー（`x509: ...`）や見つからないオブジェクトは `false` です。curl がクライアント証明書を読めなかった場合も証明書の問題には含めません。サーバー自身の文（`remote: ...`）は読みません。複数のリモートに行くコマンド（`fetch({ all: true })`、submodule まで行く clone や fetch）では、どれか1つがその失敗なら `true` になり、どれかは分かりません。submodule の 404 は、親の clone が成功していても `true` です。
 
-サーバーの応答に文（`text/plain` の応答の本文）があると、Git はそれを自分の行の前に `remote: ` を付けて出します。この文はサーバーが書くものなので、`fatal:` や `error:` で始まる行が含まれるときは、`message` は Git 自身の行から始まり、その後にサーバーの行が `remote: ` 付きのまま続きます。
+サーバーの応答に文（`text/plain` の応答の本文）があると、Git はそれを自分の行の前に `remote: ` を付けて出します。この文はサーバーが書くものなので、`fatal:` や `error:` で始まる行が含まれるときは、`message` は Git 自身の行から始まり、その後にサーバーの行が `remote: ` 付きのまま続きます。サーバーの hook が push を拒んだときも同じで、hook の `remote: fatal: ...` の行は Git 自身の `failed to push some refs` の行の代わりにはならず、` ! [remote rejected]` の行の後ろに理由として残ります。
 
-資格情報を求める HTTP プロキシは 407（Proxy Authentication Required）を返します。curl の文は、`http://` の URL なら `The requested URL returned error: 407`、`https://` なら `CONNECT tunnel failed, response 407`（curl 7.87 より前は `Received HTTP code 407 from proxy after CONNECT`）です。このエラーの `category` は `auth` なので `needsAuthentication()` は `true` になり、サーバー自身の 401・403 とは `needsProxyAuthentication()` で見分けられます。リポジトリの資格情報ではなく、プロキシの資格情報を `http.proxy`（資格情報ヘルパーと合わせて `http://<user>@proxy.example:8080` など）かプロキシの環境変数で渡してください。
+資格情報を求める HTTP プロキシは 407（Proxy Authentication Required）を返します。curl の文は、`http://` の URL なら `The requested URL returned error: 407`、`https://` なら `CONNECT tunnel failed, response 407`（curl 7.87 より前は `Received HTTP code 407 from proxy after CONNECT`）です。このエラーの `category` は `auth` なので `needsAuthentication()` は `true` になり、サーバー自身の 401・403 とは `needsProxyAuthentication()` で見分けられます。リポジトリの資格情報ではなく、プロキシの資格情報を `http.proxy`（資格情報ヘルパーと合わせて `http://<user>@proxy.example:8080` など）かプロキシの環境変数で渡してください。プロキシではなく接続先のサーバー自身が 407 を返したときも curl の文は同じなので、`needsProxyAuthentication()` は `true` になります。
 
 #### ssh の失敗
 
