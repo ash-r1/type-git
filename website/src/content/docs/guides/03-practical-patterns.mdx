@@ -60,8 +60,8 @@ if (plan.pruned !== 0) {
 With `verifyRemote`, an object the remote lacks stops the prune with a `GitError` (exit code 2)
 and nothing is deleted; `whenUnverified: 'continue'` keeps those objects and deletes the rest.
 Only a reachable object the remote lacks stops it, in every Git LFS release, so an object that only
-a deleted branch held is deleted unchecked; add `verifyUnreachable: true` to both calls (or set
-`lfs.pruneverifyunreachablealways`) to check those too.
+a deleted branch held is deleted even when the remote lacks it; add `verifyUnreachable: true` to both calls (or set
+`lfs.pruneverifyunreachablealways`) to have those stop it too.
 Over a `file://` remote Git LFS reports every object as present, so the check proves nothing there.
 `force` and `recent` need Git LFS 3.0, and `verifyUnreachable`, `noVerifyUnreachable` and
 `whenUnverified` need Git LFS 3.5.
