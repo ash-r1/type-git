@@ -430,9 +430,12 @@ try {
 `error.isRetryable()`, `error.needsAuthentication()` and `error.isLockConflict()` cover the
 usual decisions. `error.isUnresolvedConflict()` (unmerged paths left by an earlier conflict;
 category `conflict`), `error.wouldOverwriteLocalChanges()` (whose `message` lists the paths Git
-names), `error.isNotRepository()` and
-`error.isRevisionNotFound()` (a revision, branch or ref that does not exist) tell the common
-refusals apart, and `error.lfsLockFailure()` says why `lfsLock` or `lfsUnlock` failed
+names), `error.isNotRepository()`,
+`error.isRevisionNotFound()` (a revision, branch or ref that does not exist),
+`error.isCertificateProblem()` (HTTPS: a server certificate Git could not verify) and
+`error.isRemoteRepositoryNotFound()` (HTTP(S) 404, which many hosts also answer without access)
+and `error.needsProxyAuthentication()` (an HTTP proxy that asks for credentials, 407)
+tell the common refusals apart, and `error.lfsLockFailure()` says why `lfsLock` or `lfsUnlock` failed
 (`'lock-refused'`, `'unlock-refused'`, `'no-matching-lock'`, `'uncommitted-changes'`). `category` is read from Git's English messages and is `'unknown'` when none
 matches.
 

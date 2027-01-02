@@ -1004,6 +1004,16 @@ import type { GitErrorCategory } from '../core/types.js';
  */
 const CURL_ERROR_LINE = String.raw`^(?:fatal: unable to access '[^\n]*?': |error: RPC failed; (?:HTTP \d+ )?curl \d+ )`;
 
+/**
+ * Git's line for an HTTP proxy that wants credentials (407). A server's text that Git printed can
+ * hold such a line after a carriage return, so the runner checks its lines again with
+ * `hasProxyAuthenticationRequired()` before it reads a 407 from them.
+ */
+export const PROXY_AUTHENTICATION_LINE: RegExp = new RegExp(
+  `${CURL_ERROR_LINE}(?:The requested URL returned error: 407\\b|CONNECT tunnel failed, response 407\\b|Received HTTP code 407 from proxy after CONNECT\\b)`,
+  'm',
+);
+
 /** libcurl errors that mean the server could not be reached or the transfer broke off. */
 const CURL_NETWORK_ERRORS: readonly string[] = [
   'Could not resolve (?:host|proxy)',
@@ -1149,6 +1159,13 @@ const ERROR_PATTERNS: Array<{
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
   {
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
+    category: 'auth',
+  },
+  // An HTTP proxy that wants credentials (407): the answer to a request for an http:// URL, or to
+  // CONNECT for https:// (curl 7.87 and later; `Received HTTP code 407 from proxy after CONNECT`
+  // before). Git asks a credential helper for the proxy only when `http.proxy` names a user.
+  {
+    pattern: PROXY_AUTHENTICATION_LINE,
     category: 'auth',
   },
   // ssh servers that refuse the key or user: GitHub (a key that may not push or read the repository,

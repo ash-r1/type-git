@@ -98,6 +98,31 @@ Variables that select the repository are not refused and act as they do in Git:
 
 Leave these out of `env` unless the call is meant to work on that other location.
 
+### Inside a Git hook or another Git process
+
+Git sets some of these variables for the programs it starts, so a script that uses type-git from
+a hook, `git rebase --exec` or `git filter-branch` finds them in its own environment (checked with
+Git 2.43 and 2.98):
+
+| Started by | Variables Git sets |
+| --- | --- |
+| `pre-commit`, `commit-msg` (plain `git commit`) | `GIT_INDEX_FILE=.git/index`, `GIT_PREFIX` |
+| the same hooks under `git commit -a` or `git commit <paths>` | `GIT_INDEX_FILE` = an absolute path to a temporary index (`index.lock`, `next-index-*.lock`) |
+| `post-checkout`, `pre-rebase`, `post-rewrite`, `git rebase --exec` | no repository variables (`GIT_PREFIX` only) |
+| `git filter-branch` filters | `GIT_DIR` (absolute), `GIT_WORK_TREE=.`, `GIT_INDEX_FILE` (absolute) |
+
+With the default `inheritEnv`, none of them reaches type-git's Git processes, so every call works
+on the repository it was opened on, with that repository's own index. Two consequences:
+
+- Under `git commit -a` or `git commit <paths>`, `status()` in a `pre-commit` hook reports the
+  repository's `.git/index`, not the temporary index being committed (plain `git status` in the
+  same hook reports the temporary one). To see what is being committed, pass the hook's value for
+  that call, as in `git.status(repo, { env: { GIT_INDEX_FILE: process.env.GIT_INDEX_FILE } })`.
+- `inheritEnv: true` (or a list naming these variables) forwards them to every call, as plain
+  `git -C <path>` does. A call on another repository then reads the hook's index
+  (`fatal: unable to read <object>`) or, under `filter-branch`, the rewritten repository instead
+  of the one it was opened on. Pass them per call, only for the repository the hook runs in.
+
 ## Working directory
 
 Git commands select the repository with an explicit flag. Companion programs (`scalar`,
@@ -203,7 +228,10 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   Every step follows the `cwd` rule above, so a relative `<path>` runs with `cwd: undefined`.
   When step 3 fails, the `GitError` (kind `NonZeroExit`) carries step 3's `exitCode` and
   `stderr`, and `context.firstProbe` carries step 1's `argv`, `exitCode` and `stderr`; step 3
-  only says `not a git repository`, so the message also ends with step 1's first `fatal:` line.
+  only says `not a git repository`, so the message comes from step 1's first `fatal:` line: `Not a git
+  repository: <path> (<fatal: line>)` when Git said it found no repository, and otherwise Git's reason
+  without `fatal: `, followed by `(opening <path>)` unless it is `cannot change to '<path>': ...` (for example
+  `bad boolean config value 'x' for 'core.filemode' (opening <path>)`).
   When step 1 or step 2 fails, the top-level `exitCode` and `stderr` are that step's.
   When step 1 fails but step 3 reports a non-bare Git directory (for example `<worktree>/.git`
   under `safe.bareRepository=explicit` on some Git versions), opening throws `NonZeroExit` with the message
@@ -213,7 +241,7 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   If an absolute `<path>` does not exist, step 1 cannot start because its working directory is
   missing (the built-in adapters report this like a missing program, `spawn git ENOENT`). Opening
   then checks `fs.exists(<path>)` and throws a `GitError` with kind `NonZeroExit` and the message
-  `Not a git repository: <path> (cannot change to '<path>': No such file or directory)`, with
+  `cannot change to '<path>': No such file or directory`, as Git's `-C` words it, with
   `context.argv` and `context.workdir` but no `exitCode` or `firstProbe`, since Git never ran;
   step 2 does not run. On Linux and macOS an absolute `<path>` that is a file, or that has a
   file along it, is reported the same way with `Not a directory`. When `<path>` exists but
@@ -222,9 +250,10 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   adapter's `isDirectory` (which does not read `<path>`), and a file is reported with the
   same `NonZeroExit` error and `Not a directory`, with the failed step 1's `context.argv` and no
   `exitCode` or `stderr`. A directory, or an adapter without those methods, leaves the start
-  failure as it was (`SpawnFailed`). Only `ENOENT` and `ENOTDIR` start failures are converted,
-  so a permission error (`EACCES`) stays `SpawnFailed`, and so does a missing Git binary when
-  `<path>` is a usable directory. A missing `<path>`, or (on Linux and macOS) one that is a file
+  failure as it was (`SpawnFailed`). An `EACCES` start failure for a directory that may not be
+  entered (`fs.exists('<path>/.')` fails while `fs.exists('<path>')` succeeds) is reported the
+  same way with `Permission denied` and `category` `permission`; a Git binary that may not run, or
+  a missing one, stays `SpawnFailed` when `<path>` is a usable directory. A missing `<path>`, or (on Linux and macOS) one that is a file
   or has a file along it, is reported as above without checking that Git can start, since the
   working directory fails first. A relative `<path>` that does not exist runs without `cwd`, so
   step 1 starts and fails with `cannot change to '<path>'`, and opening throws that
@@ -595,10 +624,11 @@ The runner and command functions call these `FsAdapter` methods:
   it must succeed when the path does not exist (the built-in adapters ignore a missing path).
 - `readFile` / `writeFile` (optional): when missing, the probes that need them are skipped and
   the command runs without that extra validation.
-- `isDirectory` (optional): when an open or a worktree command cannot start Git in a rooted
-  `<path>`, it tells a file (reported as `Not a git repository: <path> (cannot change to
-  '<path>': Not a directory)`) from a directory without reading `<path>`; without it the spawn
-  failure is reported unchanged.
+- `isDirectory` (optional): when an open function cannot start Git in a rooted `<path>`, it tells
+  a file (reported as `cannot change to '<path>': Not a directory`) from a directory without
+  reading `<path>`; without it the spawn failure is reported unchanged. A worktree command whose
+  repository directory became a file reports `The repository directory is not a directory: <dir>
+  (...)`, as described above.
 
 `tail` and `tailStreaming` are part of the interface but are not called by the runner.
 

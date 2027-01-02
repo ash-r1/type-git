@@ -62,9 +62,7 @@ describe('Bun on this platform', () => {
     expect(error).toBeInstanceOf(GitError);
     console.log(`[platform-probe] bun ${process.platform} open file: ${(error as GitError).message}`);
     expect((error as GitError).kind).toBe('NonZeroExit');
-    expect((error as GitError).message).toStartWith(
-      `Not a git repository: ${file} (cannot change to '${file}': `,
-    );
+    expect((error as GitError).message).toStartWith(`cannot change to '${file}': `);
   });
 
   test('an aborted commit leaves index.lock on Windows only', async () => {

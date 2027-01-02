@@ -241,13 +241,13 @@ try {
 }
 ```
 
-よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`（この拒否も category は `conflict`）、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`（このとき `message` には Git が挙げたパスが並びます）、リポジトリが見つからなかったかは `error.isNotRepository()`、存在しないリビジョン・ブランチ・ref を指定したか（知らない名前やコミット ID、削除や改名の対象のブランチ、`fetch` がリモートで見つけられない ref、`push` が見つけられない送り元）は `error.isRevisionNotFound()` でわかります。`lfsLock`・`lfsUnlock` が失敗した理由は `error.lfsLockFailure()`（`'lock-refused'`・`'unlock-refused'`・`'no-matching-lock'`・`'uncommitted-changes'`。[Git 操作の LFS](/type-git/ja/guides/05-git-operations/#lfs) を参照）でわかります。これらは Git と git-lfs の英語のメッセージを読むため、`localizedMessages: true` で翻訳されたメッセージでは答えを当てにできません。真偽値の判定はたいてい `false`、`lfsLockFailure()` はたいてい `undefined` ですが、パスを指定した `lfsUnlock` では、ほかのメッセージをサーバーの拒否とみなすため `'unlock-refused'` になることがあります。
+よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`（この拒否も category は `conflict`）、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`（このとき `message` には Git が挙げたパスが並びます）、リポジトリが見つからなかったかは `error.isNotRepository()`（`openRepo()` が `Not a git repository: <path>` と言うのはこのときだけで、存在しないパス、所有者の違いで Git が拒んだリポジトリ、壊れた設定では Git 自身の理由が出ます）、存在しないリビジョン・ブランチ・ref を指定したか（知らない名前やコミット ID、削除や改名の対象のブランチ、`fetch` がリモートで見つけられない ref、`push` が見つけられない送り元）は `error.isRevisionNotFound()` でわかります。HTTPS の2つの失敗は `error.isCertificateProblem()` と `error.isRemoteRepositoryNotFound()`、資格情報を求める HTTP プロキシは `error.needsProxyAuthentication()` で見分けられます（[HTTPS の失敗](#https-の失敗)を参照）。`lfsLock`・`lfsUnlock` が失敗した理由は `error.lfsLockFailure()`（`'lock-refused'`・`'unlock-refused'`・`'no-matching-lock'`・`'uncommitted-changes'`。[Git 操作の LFS](/type-git/ja/guides/05-git-operations/#lfs) を参照）でわかります。これらは Git と git-lfs の英語のメッセージを読むため、`localizedMessages: true` で翻訳されたメッセージでは答えを当てにできません。真偽値の判定はたいてい `false`、`lfsLockFailure()` はたいてい `undefined` ですが、パスを指定した `lfsUnlock` では、ほかのメッセージをサーバーの拒否とみなすため `'unlock-refused'` になることがあります。
 
 ### 利用可能なカテゴリ
 
 | カテゴリ | 説明 |
 |----------|-------------|
-| `auth` | 認証失敗、無効な資格情報 |
+| `auth` | 認証失敗、無効な資格情報、資格情報を求める HTTP プロキシ（407） |
 | `network` | 接続の問題、タイムアウト |
 | `conflict` | マージ・リベースのコンフリクト |
 | `lfs` | LFS固有のエラー（ストレージ容量、転送失敗） |
@@ -256,6 +256,21 @@ try {
 | `unknown` | 分類できないエラー |
 
 カテゴリはGitの英語メッセージから判定します。Gitを別の言語で動かす場合は、コンテキストの `localizedMessages` オプションを参照してください。
+
+#### HTTPS の失敗
+
+HTTP(S) では、最初の要求が失敗すると Git は最後に `fatal: unable to access '<url>': <理由>`（理由は curl の文）を、HTTP 404 なら `fatal: repository '<url>' not found` を出します。この行を読む判定が2つあります。どちらも `category` は `unknown`、`isRetryable()` は `false` のままです。
+
+| 判定 | `true` になるもの | 直し方 |
+|------|------------------|--------|
+| `isCertificateProblem()` | Git がサーバーの証明書を確かめられなかった（`SSL certificate problem: ...` で自己署名・発行者不明・期限切れなど、証明書にないホスト名、GnuTLS の `server certificate verification failed.` や `SSL certificate verification failed: ...`、Schannel の信頼の失敗）、またはサーバーの鍵が `http.pinnedPubkey` に合わない | 発行者の証明書を入れるか `http.sslCAInfo` を設定する、または URL を直す |
+| `isRemoteRepositoryNotFound()` | `repository '<url>' not found`（HTTP 404） | URL と認証情報を確かめる。多くのホスティングサービスは、認証情報から見えないリポジトリにも 401・403 ではなく 404 を返す |
+
+対象は Git 自身の HTTP(S) の転送だけです。ssh のホスト鍵の失敗や、ssh でのホスティングサービスの「リポジトリがない」は下で説明します。git-lfs 自身の TLS のエラー（`x509: ...`）や見つからないオブジェクトは `false` です。curl がクライアント証明書を読めなかった場合も証明書の問題には含めません。サーバー自身の文（`remote: ...`）は読みません。複数のリモートに行くコマンド（`fetch({ all: true })`、submodule まで行く clone や fetch）では、どれか1つがその失敗なら `true` になり、どれかは分かりません。submodule の 404 は、親の clone が成功していても `true` です。
+
+サーバーの応答に文（`text/plain` の応答の本文）があると、Git はそれを自分の行の前に `remote: ` を付けて出します。この文はサーバーが書くものなので、`fatal:` や `error:` で始まる行が含まれるときは、`message` は Git 自身の行から始まり、その後にサーバーの行が `remote: ` 付きのまま続きます。サーバーの hook が push を拒んだときも同じで、hook の `remote: fatal: ...` の行は Git 自身の `failed to push some refs` の行の代わりにはならず、` ! [remote rejected]` の行の後ろに理由として残ります。
+
+資格情報を求める HTTP プロキシは 407（Proxy Authentication Required）を返します。curl の文は、`http://` の URL なら `The requested URL returned error: 407`、`https://` なら `CONNECT tunnel failed, response 407`（curl 7.87 より前は `Received HTTP code 407 from proxy after CONNECT`）です。このエラーの `category` は `auth` なので `needsAuthentication()` は `true` になり、サーバー自身の 401・403 とは `needsProxyAuthentication()` で見分けられます。リポジトリの資格情報ではなく、プロキシの資格情報を `http.proxy`（資格情報ヘルパーと合わせて `http://<user>@proxy.example:8080` など）かプロキシの環境変数で渡してください。プロキシではなく接続先のサーバー自身が 407 を返したときも curl の文は同じなので、`needsProxyAuthentication()` は `true` になります。
 
 #### ssh の失敗
 
@@ -285,7 +300,7 @@ Git 2.33.1 以降は、履歴が分岐していて `pull.rebase` も `pull.ff` �
 
 #### commit の hook
 
-`pre-commit` や `commit-msg` の hook が commit を拒否したとき（merge では `pre-merge-commit` も）、Git 自身はそれ以上何も出しません。そのため `message` は hook が出した行すべて（20行まで、それを超えると `... and N more lines`）になり、merge ではその後に Git の `Not committing merge; ...` が続きます。これを見分ける判定はありません。hook が拒否したことを Git は言わず、hook は何でも出せるからです（`error:` や `fatal:` で始まる行を出すと、Git の行と同じようにそこから `message` を読みます）。
+`pre-commit` や `commit-msg` の hook が commit を拒否したとき（merge では `pre-merge-commit` も）、Git 自身はそれ以上何も出しません。そのため `message` は hook が出した行すべて（20行まで、それを超えると `... and N more lines`）になり、merge ではその後に Git の `Not committing merge; ...` が続きます。これを見分ける判定はありません。hook が拒否したことを Git は言わず、hook は何でも出せるからです（`error:` や `fatal:` で始まる行を出すと、Git の行と同じようにそこから `message` を読みます）。hook の行は出したとおりに残るので、hook が出したもの（トークンも）は `message`・`stderr`・audit の `end` にそのまま届きます。hook に秘密の値を出させないでください。
 
 ## 高度なLFSパターン
 

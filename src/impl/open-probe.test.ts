@@ -22,6 +22,11 @@ const NOT_GIT_DIR = "fatal: not a git repository: '/srv/repo'\n";
 const BARE_REFUSAL =
   "fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')\n";
 
+/** `text` as a regular expression that matches it literally. */
+function literalPattern(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function fakeAdapters(respond: (options: SpawnOptions) => Partial<SpawnResult>): RuntimeAdapters {
   const node = createNodeAdapters();
   return {
@@ -56,7 +61,7 @@ describe('open probe failures', () => {
     expect(error).toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit'))",
+        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit') (opening /srv/repo)",
       context: {
         gitDir: '/srv/repo',
         exitCode: 128,
@@ -87,14 +92,14 @@ describe('open probe failures', () => {
     await expect(tg.openRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo (if it is the .git directory of a worktree, open the worktree directory)",
+        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit') (opening /srv/repo); if this is a bare repository, open it with openBareRepo (if it is the .git directory of a worktree, open the worktree directory)",
       context: { gitDir: '/srv/repo', exitCode: 128, stderr: BARE_REFUSAL },
     });
     // openAnyRepo retried by default before 0.12, so its message names the functions that open it.
     await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "Not a git repository: /srv/repo (fatal: cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')); if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all (if it is the .git directory of a worktree, open the worktree directory)",
+        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit') (opening /srv/repo); if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all (if it is the .git directory of a worktree, open the worktree directory)",
     });
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(2);
   });
@@ -107,8 +112,7 @@ describe('open probe failures', () => {
 
     await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
-      message:
-        "Not a git repository: /srv/repo (fatal: detected dubious ownership in repository at '/srv/repo')",
+      message: "detected dubious ownership in repository at '/srv/repo' (opening /srv/repo)",
       context: { stderr: DUBIOUS, firstProbe: { exitCode: 128, stderr: DUBIOUS } },
     });
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
@@ -125,15 +129,79 @@ describe('open probe failures', () => {
     expect(first?.env?.GIT_TEXTDOMAINDIR).toBeDefined();
   });
 
-  it('leaves the message unchanged when the first probe printed no fatal line', async () => {
+  it('names the exit code when the first probe printed no fatal line', async () => {
     const adapters = fakeAdapters((options) =>
       options.argv.includes('-C') ? { exitCode: 1 } : { exitCode: 128, stderr: NOT_GIT_DIR },
     );
     const git = { runtime: adapters };
 
     await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
-      message: 'Not a git repository: /srv/repo',
+      message: 'Could not open /srv/repo (Git exited with code 1)',
       context: { firstProbe: { exitCode: 1, stderr: '' } },
+    });
+  });
+
+  it('says Not a git repository only when Git says it found no repository', async () => {
+    const cases = [
+      {
+        stderr: 'fatal: not a git repository (or any of the parent directories): .git\n',
+        message:
+          'Not a git repository: /srv/repo (fatal: not a git repository (or any of the parent directories): .git)',
+        notRepository: true,
+      },
+      {
+        stderr: "fatal: bad boolean config value 'nope' for 'core.filemode'\n",
+        message: "bad boolean config value 'nope' for 'core.filemode' (opening /srv/repo)",
+        notRepository: false,
+      },
+      {
+        stderr: 'fatal: Expected git repo version <= 1, found 99\n',
+        message: 'Expected git repo version <= 1, found 99 (opening /srv/repo)',
+        notRepository: false,
+      },
+      {
+        stderr: 'fatal: gitfile does not point to a valid repository: /srv/repo/.git\n',
+        message: 'gitfile does not point to a valid repository: /srv/repo/.git (opening /srv/repo)',
+        notRepository: false,
+      },
+    ];
+    for (const { stderr, message, notRepository } of cases) {
+      const git = { runtime: fakeAdapters(() => ({ exitCode: 128, stderr })) };
+      for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo, tg.openAnyRepoEx]) {
+        const error = await open(git, '/srv/repo').catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(GitError);
+        expect(error).toMatchObject({ kind: 'NonZeroExit', category: 'unknown', message });
+        expect((error as GitError).isNotRepository()).toBe(notRepository);
+      }
+    }
+  });
+
+  it('names a short relative path that the reason holds by chance', async () => {
+    const stderr = "fatal: bad boolean config value 'core' for 'core.filemode'\n";
+    const git = { runtime: fakeAdapters(() => ({ exitCode: 128, stderr })) };
+
+    await expect(tg.openRepo(git, 'core')).rejects.toMatchObject({
+      message: "bad boolean config value 'core' for 'core.filemode' (opening core)",
+    });
+  });
+
+  it('gives a refusal to enter the directory the permission category', async () => {
+    const stderr = "fatal: cannot change to 'repo': Permission denied\n";
+    const git = { runtime: fakeAdapters(() => ({ exitCode: 128, stderr })) };
+
+    await expect(tg.openRepo(git, 'repo')).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      category: 'permission',
+      message: "cannot change to 'repo': Permission denied",
+    });
+  });
+
+  it('names the signal when the first probe was stopped without a fatal line', async () => {
+    const git = { runtime: fakeAdapters(() => ({ exitCode: 143, signal: 'SIGTERM' })) };
+
+    await expect(tg.openRepo(git, '/srv/repo')).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: 'Could not open /srv/repo (Git was stopped by SIGTERM)',
     });
   });
 
@@ -230,8 +298,7 @@ describe('openAnyRepo runs one probe; openAnyRepoEx asks again', () => {
     expect(error).toBeInstanceOf(GitError);
     expect(error).toMatchObject({
       kind: 'NonZeroExit',
-      message:
-        "Not a git repository: /srv/repo (fatal: detected dubious ownership in repository at '/srv/repo')",
+      message: "detected dubious ownership in repository at '/srv/repo' (opening /srv/repo)",
       context: {
         gitDir: '/srv/repo',
         exitCode: 128,
@@ -751,7 +818,7 @@ describe('open with an absolute path that is not a directory', () => {
     await rm(base, { recursive: true, force: true });
   });
 
-  it('reports a missing directory as not a repository, not as a spawn failure', async () => {
+  it('reports a missing directory as Git does, not as a spawn failure', async () => {
     const git = { runtime: createNodeAdapters() };
     const missing = join(base, 'missing');
 
@@ -760,12 +827,31 @@ describe('open with an absolute path that is not a directory', () => {
       expect(error).toBeInstanceOf(GitError);
       expect(error).toMatchObject({
         kind: 'NonZeroExit',
-        message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+        message: `cannot change to '${missing}': No such file or directory`,
         context: {
           argv: expect.arrayContaining(['-C', missing, 'rev-parse', '--is-bare-repository']),
           workdir: missing,
         },
       });
+    }
+  });
+
+  it("leads with Git's reason for a repository whose configuration is broken", async () => {
+    const git = { runtime: createNodeAdapters() };
+    const repo = join(base, 'broken');
+    await tg.init(git, repo);
+    await writeFile(join(repo, '.git', 'config'), '[core\n');
+
+    for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo, tg.openAnyRepoEx]) {
+      const error = await open(git, repo).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GitError);
+      expect(error).toMatchObject({ kind: 'NonZeroExit', category: 'unknown' });
+      expect((error as GitError).message).toMatch(
+        new RegExp(
+          `^bad config line 1 in file \\.git/config \\(opening ${literalPattern(repo)}\\)$`,
+        ),
+      );
+      expect((error as GitError).isNotRepository()).toBe(false);
     }
   });
 
@@ -780,9 +866,9 @@ describe('open with an absolute path that is not a directory', () => {
     const error = await tg.openRepo(git, file).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(GitError);
     expect(error).toMatchObject({ kind: 'NonZeroExit', context: { workdir: file } });
-    const prefix = `Not a git repository: ${file} (cannot change to '${file}': `;
+    const prefix = `cannot change to '${file}': `;
     expect((error as GitError).message.startsWith(prefix)).toBe(true);
-    expect((error as GitError).message.slice(prefix.length, -1)).toEqual(reason);
+    expect((error as GitError).message.slice(prefix.length)).toEqual(reason);
   });
 
   it.skipIf(process.platform === 'win32')(
@@ -796,7 +882,7 @@ describe('open with an absolute path that is not a directory', () => {
       const below = join(file, 'sub');
       await expect(tg.openRepo(git, below)).rejects.toMatchObject({
         kind: 'NonZeroExit',
-        message: `Not a git repository: ${below} (cannot change to '${below}': Not a directory)`,
+        message: `cannot change to '${below}': Not a directory`,
       });
     },
   );
@@ -829,7 +915,7 @@ describe('open with an absolute path that is not a directory', () => {
 
     await expect(tg.openRepo(git, missing)).rejects.toMatchObject({
       kind: 'NonZeroExit',
-      message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+      message: `cannot change to '${missing}': No such file or directory`,
     });
   });
 
@@ -844,7 +930,7 @@ describe('open with an absolute path that is not a directory', () => {
     for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo]) {
       await expect(open(git, file)).rejects.toMatchObject({
         kind: 'NonZeroExit',
-        message: `Not a git repository: ${file} (cannot change to '${file}': Not a directory)`,
+        message: `cannot change to '${file}': Not a directory`,
         context: {
           argv: expect.arrayContaining(['-C', file, 'rev-parse', '--is-bare-repository']),
           workdir: file,
@@ -913,7 +999,7 @@ describe('open with an absolute path that is not a directory', () => {
 
     await expect(tg.openRepo(git, missing)).rejects.toMatchObject({
       kind: 'NonZeroExit',
-      message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+      message: `cannot change to '${missing}': No such file or directory`,
     });
     await expect(tg.openRepo(git, base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
   });
@@ -931,6 +1017,35 @@ describe('open with an absolute path that is not a directory', () => {
       await expect(tg.openRepo(git, base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
     },
   );
+
+  it('reports a directory that may not be entered as Git does, not as a spawn failure', async () => {
+    const node = createNodeAdapters();
+    const locked = join(base, 'locked');
+    await mkdir(locked);
+    const git = {
+      runtime: {
+        // As for a directory without search permission: it exists, but nothing inside is reachable.
+        fs: { ...node.fs, exists: async (path: string) => path === locked },
+        exec: {
+          getCapabilities: () => node.exec.getCapabilities(),
+          spawn: () => Promise.reject(new Error('spawn git EACCES')),
+        },
+      },
+    };
+
+    for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo, tg.openAnyRepoEx]) {
+      await expect(open(git, locked)).rejects.toMatchObject({
+        kind: 'NonZeroExit',
+        category: 'permission',
+        message: `cannot change to '${locked}': Permission denied`,
+        context: { workdir: locked },
+      });
+    }
+    // A usable directory: the Git binary itself may not run.
+    await expect(
+      tg.openRepo({ ...git, runtime: { ...git.runtime, fs: node.fs } }, base),
+    ).rejects.toMatchObject({ kind: 'SpawnFailed', message: 'spawn git EACCES' });
+  });
 
   it('keeps SpawnFailed for a start failure other than a missing or non-directory path', async () => {
     const node = createNodeAdapters();

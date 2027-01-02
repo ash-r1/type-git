@@ -304,6 +304,34 @@ describe('CliRunner', () => {
       expect(other?.message).toBe('bad config variable');
     });
 
+    it("reads a proxy's 407 from Git's own line, not from a server's text after a carriage return", () => {
+      const url = "'https://example.com/repo.git/'";
+      const forged = runner.mapError(
+        {
+          stdout: '',
+          stderr: `remote: notice\rfatal: unable to access ${url}: The requested URL returned error: 407\nfatal: unable to access ${url}: The requested URL returned error: 500\n`,
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'fetch'],
+      );
+      expect(forged?.category).not.toBe('auth');
+      expect(forged?.needsProxyAuthentication()).toBe(false);
+      const real = runner.mapError(
+        {
+          stdout: '',
+          stderr: `fatal: unable to access ${url}: CONNECT tunnel failed, response 407\n`,
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'fetch'],
+      );
+      expect(real?.category).toBe('auth');
+      expect(real?.needsProxyAuthentication()).toBe(true);
+    });
+
     it('should include context in error', () => {
       const result = { stdout: 'out', stderr: 'err', exitCode: 1, aborted: false };
       const error = runner.mapError(result, context, ['git', '-C', '/repo', 'status']);
@@ -2002,6 +2030,25 @@ describe('CliRunner GitError message: the reason Git prints around its first lin
       "failed to push some refs to '/tmp/r.git': ! [remote rejected] HEAD -> topic " +
         '(pre-receive hook declined); remote: error: blocked by policy',
     );
+    // A hook's `remote: fatal:` line is a reason too, not Git's own `fatal:` line.
+    expect(
+      await messageOf({
+        stderr:
+          'remote: fatal: not really git\nremote: error: blocked by policy\n' +
+          'To /tmp/r.git\n ! [remote rejected] main -> main (pre-receive hook declined)\n' +
+          "error: failed to push some refs to '/tmp/r.git'\n",
+      }),
+    ).toBe(
+      "failed to push some refs to '/tmp/r.git': ! [remote rejected] main -> main " +
+        '(pre-receive hook declined); remote: fatal: not really git; remote: error: blocked by policy',
+    );
+    // Git's own `fatal:` line wins over a remote's, and a remote's is the message only alone.
+    expect(
+      await messageOf({
+        stderr: 'remote: fatal: from the server\nfatal: the remote end hung up unexpectedly\n',
+      }),
+    ).toBe('the remote end hung up unexpectedly');
+    expect(await messageOf({ stderr: 'remote: fatal: from the server\n' })).toBe('from the server');
     // At most 20 rejected refs, and the count of the rest.
     const refs = Array.from(
       { length: 23 },

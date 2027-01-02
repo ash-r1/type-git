@@ -26,6 +26,7 @@ import {
   rebaseUnresolved,
   unresolvedConflictReason,
 } from '../core/error-states.js';
+import { hasProxyAuthenticationRequired } from '../core/http-failure.js';
 import { lfsLockFailure, lfsSubcommand } from '../core/lfs-lock-failure.js';
 import {
   listsSecretConfig,
@@ -60,6 +61,7 @@ import { decodeEscaped, plainText } from '../internal/path-bytes.js';
 import {
   detectErrorCategory,
   LFS_UNLOCK_REQUEST_NETWORK,
+  PROXY_AUTHENTICATION_LINE,
   parseGitProgress,
   parseLfsStderrProgress,
 } from '../parsers/index.js';
@@ -506,8 +508,9 @@ export type CliRunnerOptions = {
    * leaves its messages untranslated whatever the locale is. The error category
    * (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from Git's English
    * messages, so a translated message would leave it `unknown`; `isLockConflict()`,
-   * `isUnresolvedConflict()`, `wouldOverwriteLocalChanges()`, `isNotRepository()` and
-   * `isRevisionNotFound()` read them
+   * `isUnresolvedConflict()`, `wouldOverwriteLocalChanges()`, `isNotRepository()`,
+   * `isRevisionNotFound()`, `isCertificateProblem()`, `isRemoteRepositoryNotFound()` and
+   * `needsProxyAuthentication()` read them
    * too. `pushRejections()` is not affected: Git does not translate the ` ! [rejected]` lines.
    * Functions whose result is parsed from Git's messages
    * (`branchList`, `clean`, `commitDryRun`, `grep`, `nameRev`, ...) and type-git's own probes keep them
@@ -1748,7 +1751,14 @@ export class CliRunner {
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
       const messages = ownLines.join('\n');
-      const detected = detectErrorCategory(messages);
+      // A server's text (`remote: ` lines) can hold a proxy's 407 line after a carriage return,
+      // which the lines above split off: a 407 counts only where Git's own line says it.
+      const detected =
+        PROXY_AUTHENTICATION_LINE.test(messages) && !hasProxyAuthenticationRequired(result.stderr)
+          ? detectErrorCategory(
+              ownLines.filter((line) => !PROXY_AUTHENTICATION_LINE.test(line)).join('\n'),
+            )
+          : detectErrorCategory(messages);
       const fromStderr =
         detected === 'unknown' &&
         lfsSubcommand(argv) === 'unlock' &&
@@ -1842,12 +1852,24 @@ export class CliRunner {
         : `${submodule.slice('fatal: '.length)}\n${overwrite}`;
     }
 
-    // Look for "fatal:" or "error:" prefixed messages
-    const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
-    const fatalMessage = fatalMatch?.[1];
-    // Git's own `error:` line, not one a remote's hook printed (`remote: error: ...`), which is
-    // a reason; a remote's line is the message only when Git printed none.
+    // An HTTP(S) failure whose answer held text: Git's own line, then the server's (see there).
+    const http = httpFailureMessage(ownLines);
+    if (http !== undefined) {
+      return http;
+    }
+
+    // Look for "fatal:" or "error:" prefixed messages: Git's own, not one a remote's hook printed
+    // (`remote: fatal: ...`, `remote: error: ...`), which is a reason; a remote's line is the
+    // message only when Git printed neither.
     const ownError = ownLines.some(isOwnErrorLine);
+    const ownFatal = ownLines.some(isOwnFatalLine);
+    const fatalStarts = ownFatal
+      ? isOwnFatalLine
+      : ownError
+        ? () => false
+        : (line: string) => FATAL_ERROR_PATTERN.test(line);
+    const fatalMatch = ownLines.find(fatalStarts)?.match(FATAL_ERROR_PATTERN);
+    const fatalMessage = fatalMatch?.[1];
     const errorStarts = ownError ? isOwnErrorLine : (line: string) => ERROR_PATTERN.test(line);
     const errorMatch = (ownLines.find(errorStarts) ?? stderr).match(ERROR_PATTERN);
     const errorMessage = errorMatch?.[1];
@@ -1860,7 +1882,7 @@ export class CliRunner {
       return reason ?? fatalMessage;
     }
     if (fatalMessage && FATAL_SUMMARY.test(fatalMessage.trim()) && errorMessage) {
-      const fatalIndex = ownLines.findIndex((line) => FATAL_ERROR_PATTERN.test(line));
+      const fatalIndex = ownLines.findIndex(fatalStarts);
       const errorIndex = ownLines.findIndex(errorStarts);
       if (errorIndex !== -1 && errorIndex < fatalIndex) {
         const message = continuedMessage(ownLines, errorStarts, errorMessage);
@@ -1888,7 +1910,7 @@ export class CliRunner {
       return (
         sshFailureMessage(ownLines, fatalMessage, result.stderr) ??
         unresolvedConflictReason(ownLines) ??
-        continuedMessage(ownLines, (line) => FATAL_ERROR_PATTERN.test(line), fatalMessage)
+        continuedMessage(ownLines, fatalStarts, fatalMessage)
       );
     }
 
@@ -2095,6 +2117,47 @@ function withPushReasons(message: string, lines: readonly string[], stdout: stri
         .map((line) => line.trim())
     : [];
   return `${message}: ${[...limitedList(rejected), ...limitedList(remote)].join('; ')}`;
+}
+
+/**
+ * remote-curl's own line for a failed first request: `fatal: unable to access '<url>': <reason>`,
+ * `fatal: repository '<url>' not found` (HTTP 404) or `fatal: Authentication failed for '<url>'`.
+ */
+const HTTP_FAILURE_LINE =
+  /^fatal: (?:unable to access '.*'(?: with http\.pinnedPubkey configuration)?: |repository '.*' not found$|Authentication failed for ')/;
+
+/**
+ * The message of a failed HTTP(S) request whose answer held text: remote-curl prints that text
+ * (http.c show_http_message(), the body of a `text/plain` answer) on `remote: ` lines right before
+ * its own `fatal:` line. The server writes that text, and it may hold `fatal:` or `error:` lines
+ * of its own that would otherwise be taken for Git's, so Git's line comes first and the server's
+ * lines follow it as they were printed, with their `remote: `. `undefined` where no such lines
+ * come before remote-curl's own line.
+ */
+function httpFailureMessage(lines: readonly string[]): string | undefined {
+  const own = lines.findIndex((line) => HTTP_FAILURE_LINE.test(line));
+  if (own === -1) {
+    return undefined;
+  }
+  let start = own;
+  while (start > 0 && (lines[start - 1] as string).startsWith('remote:')) {
+    start--;
+  }
+  const server = lines
+    .slice(start, own)
+    .map((line) => line.trimEnd())
+    .filter((line) => line !== 'remote:');
+  if (!server.some((line) => FATAL_ERROR_PATTERN.test(line) || ERROR_PATTERN.test(line))) {
+    // Only a server's text that could pass for Git's own lines changes the message.
+    return undefined;
+  }
+  const message = (lines[own] as string).trim().slice('fatal: '.length);
+  return [message, ...limitedList(server)].join('\n');
+}
+
+/** A `fatal:` line Git printed itself, not one of the remote's lines (`remote: fatal: ...`). */
+function isOwnFatalLine(line: string): boolean {
+  return !line.startsWith('remote:') && FATAL_ERROR_PATTERN.test(line);
 }
 
 /** An `error:` line Git printed itself, not one of the remote's lines (`remote: error: ...`). */

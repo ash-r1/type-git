@@ -17,6 +17,11 @@ import {
   hasRevisionNotFound,
   hasUnresolvedConflict,
 } from './error-states.js';
+import {
+  hasCertificateProblem,
+  hasProxyAuthenticationRequired,
+  hasRemoteRepositoryNotFound,
+} from './http-failure.js';
 import { type LfsLockFailure, lfsLockFailure, lfsSubcommand } from './lfs-lock-failure.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
@@ -376,7 +381,7 @@ export type GitErrorKind =
  * Categorizes errors by their nature to enable appropriate handling strategies.
  */
 export type GitErrorCategory =
-  /** Authentication errors (401, credential related, an ssh key refused) */
+  /** Authentication errors (401, credential related, an ssh key refused, an HTTP proxy's 407) */
   | 'auth'
   /** Network errors (timeout, DNS resolution failure, a connection that broke off, etc.) */
   | 'network'
@@ -516,6 +521,24 @@ export class GitError extends Error {
   }
 
   /**
+   * Whether an HTTP proxy refused the request for want of credentials (HTTP 407, Proxy
+   * Authentication Required): curl's `The requested URL returned error: 407` for an `http://`
+   * URL, or `CONNECT tunnel failed, response 407` (curl before 7.87: `Received HTTP code 407 from
+   * proxy after CONNECT`) for `https://`, on Git's own `fatal: unable to access '<url>': ` or
+   * `error: RPC failed; ...` line. Such errors have `category` `'auth'`, so
+   * {@link GitError.needsAuthentication} is `true` too; this check tells that the credentials the
+   * proxy wants are missing or wrong (give them in `http.proxy`, such as
+   * `http://<user>@proxy:8080` with a credential helper, or in the proxy environment variables),
+   * not the repository's. git-lfs's own proxy failures are `false`. curl's words for an
+   * `http://` URL are the same when the server itself (not a proxy) answers 407, so such an
+   * answer is `true` as well. A proxy that closes the connection after its 407 to `CONNECT`
+   * (curl's `Proxy CONNECT aborted`) gives no status to read, so that failure is `false`.
+   */
+  public needsProxyAuthentication(): boolean {
+    return hasProxyAuthenticationRequired(rawStderr(this));
+  }
+
+  /**
    * Whether Git failed because a lock file it needs already exists:
    * `Unable to create '<path>.lock': File exists.` (the index, refs, `packed-refs`, `shallow`
    * and the other files Git locks the same way), `could not lock config file <file>: File exists`,
@@ -534,6 +557,46 @@ export class GitError extends Error {
    */
   public isLockConflict(): boolean {
     return hasLockConflict(rawStderr(this));
+  }
+
+  /**
+   * Whether Git's HTTPS transport could not verify the server's certificate: remote-curl's
+   * `fatal: unable to access '<url>': <reason>` where curl's reason is a certificate it could not
+   * verify (`SSL certificate problem: ...` such as a self-signed certificate, an unknown issuer or
+   * an expired certificate; a host name the certificate does not name; GnuTLS's `server
+   * certificate verification failed.`; Schannel's trust errors), or the server's key not matching
+   * `http.pinnedPubkey`. Install the issuer's certificate (or set `http.sslCAInfo`) or fix the URL:
+   * new credentials or a retry do not help. `category` stays as it was (`unknown`), and
+   * {@link GitError.isRetryable} is `false`.
+   *
+   * Only Git's HTTPS transport is covered: ssh's host key failures (see the guide) and git-lfs's
+   * own TLS errors (`x509: ...`) are `false`. A client certificate curl could not load is `false`
+   * too. The server's own text (`remote: ...`) does not count. For a command that reaches more than
+   * one remote (`fetch({ all: true })`, a clone or fetch that recurses into submodules), it is
+   * `true` when any of them failed this way, and does not say which.
+   */
+  public isCertificateProblem(): boolean {
+    return hasCertificateProblem(rawStderr(this));
+  }
+
+  /**
+   * Whether Git's HTTP(S) transport found no repository at the URL: remote-curl's
+   * `fatal: repository '<url>' not found`, for an HTTP 404 answer to the first request. Many
+   * hosting services also answer 404, not 401 or 403, for a repository the credentials may not see,
+   * so this also means "no access" there. `category` stays `unknown`, and
+   * {@link GitError.isRetryable} is `false`.
+   *
+   * Only Git's HTTP(S) transport is covered: over ssh a missing repository is the server's own
+   * words (see the guide), and git-lfs's 404 for an object is `false`. A local path that is not a
+   * repository is {@link GitError.isNotRepository} (for the repository a handle names) or
+   * `false`. Git translates this message, so the check is `false` for errors of a context with
+   * `localizedMessages: true` whose messages Git translated. For a command that reaches more than
+   * one remote (`fetch({ all: true })`, a clone or fetch that recurses into submodules), it is
+   * `true` when any of them was not found, even where the others (or the main clone) succeeded,
+   * and does not say which.
+   */
+  public isRemoteRepositoryNotFound(): boolean {
+    return hasRemoteRepositoryNotFound(rawStderr(this));
   }
 
   /**
@@ -632,14 +695,14 @@ export class GitError extends Error {
    * that names no repository, on one of Git's own lines of `stderr`. `openRepo()` on
    * an existing directory outside any repository reports it this way.
    *
-   * `false` when the path does not exist or is not a directory (`openRepo()` then reports
-   * `Not a git repository: <path> (cannot change to ...)` in `message`, without `stderr`), and for
-   * a repository Git refuses to use (`detected dubious ownership` or an unsupported repository
-   * format). A `.git` file that points to no repository depends on the Git release: Git 2.56 and
-   * later report `gitfile does not point to a valid repository` and the check is `false`, while
-   * Git 2.55 and earlier report `fatal: not a git repository: <dir>` (`(null)` in place of the
-   * directory in 2.54 and 2.55) and the check is `true`. `category` is unchanged by this check
-   * (`unknown`). Git's English messages are read, so the check is `false` for errors of a context
+   * `false` when the path does not exist, is not a directory or may not be entered (`openRepo()`
+   * then reports `cannot change to '<path>': ...` in `message`, without `stderr` for an absolute
+   * path), and for a repository Git refuses to use (`detected dubious ownership` or an unsupported
+   * repository format); `openRepo()` then reports Git's reason, not `Not a git repository`. A
+   * `.git` file that points to no repository depends on the Git release: Git 2.56 and later report
+   * `gitfile does not point to a valid repository` and the check is `false`, while Git 2.55 and
+   * earlier report `fatal: not a git repository: <dir>` (`(null)` in place of the directory in
+   * 2.54 and 2.55) and the check is `true`. `category` is unchanged by this check (`unknown`). Git's English messages are read, so the check is `false` for errors of a context
    * with `localizedMessages: true` whose messages Git translated.
    */
   public isNotRepository(): boolean {

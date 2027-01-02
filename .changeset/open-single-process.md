@@ -22,9 +22,9 @@ ran more moved to functions of its own:
   `true`, so a call that did not pass it also retried: an `openAnyRepo()` of a bare repository under
   `safe.bareRepository=explicit` now fails without a type error. The message of that refusal names
   `openBareRepo()` and `openAnyRepoEx()` (`openBareRepo()` for `openRepo()`).
-- A rooted path that is a file fails with the same `Not a git repository: <path> (cannot change to
-  '<path>': Not a directory)` message, found with the file system adapter instead of a second
-  Git process; the error no longer carries that process's `exitCode` and `stderr`. The adapter
+- A rooted path that is a file fails with Git's `cannot change to '<path>': Not a directory`,
+  found with the file system adapter instead of a second Git process; the error no longer carries
+  that process's `exitCode` and `stderr`. The adapter
   needs the new optional `FsAdapter.isDirectory()` (the Node, Bun and Deno adapters have it),
   which tells a file from a directory without reading it; without it the spawn failure is
   reported unchanged. Worktree commands on Windows, which told a file from a directory by

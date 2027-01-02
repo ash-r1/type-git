@@ -803,18 +803,18 @@ export async function lfsTrackList(repo: WorktreeRepo, opts?: ExecOpts): Promise
   }
 
   // `--json` (Git LFS 3.2+) keeps the pattern and the lockable flag apart; older releases
-  // reject the flag, so fall back to the text listing.
-  const json = await runner.run(context, ['lfs', 'track', '--json'], {
-    signal: opts?.signal,
-  });
-  if (json.exitCode === 0) {
-    return parseLfsTrackListJson(json.stdout);
+  // reject the flag as unknown, so only then fall back to the text listing. Any other failure
+  // is the listing's own and is thrown as it is, without a second run.
+  const args = ['lfs', 'track', '--json'];
+  const json = await runner.run(context, args, { signal: opts?.signal });
+  if (lfsRejectedJsonFlag(json)) {
+    const result = await runner.runOrThrow(context, ['lfs', 'track'], {
+      signal: opts?.signal,
+    });
+    return parseLfsTrackList(result.stdout);
   }
-  const result = await runner.runOrThrow(context, ['lfs', 'track'], {
-    signal: opts?.signal,
-  });
-
-  return parseLfsTrackList(result.stdout);
+  runner.checkResult(context, args, json);
+  return parseLfsTrackListJson(json.stdout);
 }
 
 /**

@@ -75,7 +75,7 @@ Deno.test('Deno: opening a file path is NonZeroExit, not SpawnFailed', () =>
     console.log(`[platform-probe] deno ${Deno.build.os} open file: ${error.message}`);
     assertEquals(error.kind, 'NonZeroExit');
     assert(
-      error.message.startsWith(`Not a git repository: ${file} (cannot change to '${file}': `),
+      error.message.startsWith(`cannot change to '${file}': `),
       error.message,
     );
   }),
