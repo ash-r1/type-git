@@ -426,10 +426,11 @@ function parseLfsPrune(stdout: string, dryRun: boolean): LfsPruneResult {
  * if (plan.pruned !== 0) await lfsPrune(repo, { verifyRemote: true });
  * ```
  *
- * With `verifyRemote`, an object the remote lacks makes Git LFS stop without deleting anything
- * (a `GitError` with exit code 2 whose stderr lists the objects) unless `whenUnverified` is
- * `continue`. From Git LFS 3.5.0 that covers only reachable objects; add `verifyUnreachable` to
- * check the unreachable ones (an object only a deleted branch held) too. `force` and `recent` need Git LFS 3.0.0, and `verifyUnreachable`,
+ * With `verifyRemote`, a reachable object the remote lacks makes Git LFS stop without deleting
+ * anything (a `GitError` with exit code 2 whose stderr lists the objects) unless
+ * `whenUnverified` is `continue`. An unreachable one (an object only a deleted branch held) is
+ * deleted whatever the remote holds unless `verifyUnreachable` is set too. `force` and `recent`
+ * need Git LFS 3.0.0, and `verifyUnreachable`,
  * `noVerifyUnreachable` and `whenUnverified` need Git LFS 3.5.0; older releases refuse them as
  * unknown flags. A count Git LFS does not print is `undefined` (with `dryRun` and `verbose`,
  * `pruned` and `prunedSize`; all of them when other output replaces the summary). A run that

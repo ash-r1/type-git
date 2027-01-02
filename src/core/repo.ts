@@ -3756,10 +3756,11 @@ export type LfsPruneOpts = CheckedOptions<
     /**
      * Ask the remote (the one `lfs.pruneremotetocheck` names, `origin` by default) whether it
      * has each object before deleting it (`--verify-remote`). Without it, an object counts as
-     * pushed when a remote-tracking ref reaches its commit, whatever the server holds. An object
-     * the remote lacks stops the prune (exit 2, nothing deleted) unless `whenUnverified` is
-     * `continue`. From Git LFS 3.5.0 the check covers only reachable objects: an unreachable one
-     * (say, only on a deleted branch) is deleted unchecked unless `verifyUnreachable` is set.
+     * pushed when a remote-tracking ref reaches its commit, whatever the server holds. A
+     * reachable object the remote lacks stops the prune (exit 2, nothing deleted) unless
+     * `whenUnverified` is `continue`. An unreachable one (say, only on a deleted branch) is deleted
+     * whatever the remote holds, in every Git LFS release, unless `verifyUnreachable` (Git LFS
+     * 3.5.0+) or `lfs.pruneverifyunreachablealways` asks for it to be checked too.
      * Over a `file://` remote Git LFS reports every object as present, so the check
      * proves nothing there.
      */
