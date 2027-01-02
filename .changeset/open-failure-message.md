@@ -10,7 +10,9 @@ followed by `(opening <path>)` unless it is Git's `cannot change to '<path>': ..
 'core.filemode' (opening <path>)`, `Expected git repo version <= 1, found 99 (opening <path>)`, or
 `cannot change to '<path>': No such file or directory` for a path that does not exist. A probe that
 printed no `fatal:` line gives `Could not open <path> (Git exited with code <n>)`. `kind` stays
-`NonZeroExit`.
+`NonZeroExit`. `isNotRepository()` is `false` for a path that does not exist or is a file, as
+before; code that caught those through the old message can check
+`error.isNotRepository() || error.message.startsWith("cannot change to '")`.
 
 Behavior change: an absolute path that the process may not enter is reported as Git reports a
 relative one, as a `NonZeroExit` error `cannot change to '<path>': Permission denied` with

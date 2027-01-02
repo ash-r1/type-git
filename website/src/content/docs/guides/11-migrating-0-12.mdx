@@ -249,9 +249,9 @@ each. What used to run several moved to functions of its own:
   `openBareRepo()` and `openAnyRepoEx()` (`openRepo()`'s names `openBareRepo()`). Use
   `openBareRepo()` when the path is known to be bare, otherwise `openAnyRepoEx()`. `probeBare: false`
   is now how the functions behave: delete it.
-- A rooted path that is a file now fails with the same `Not a git repository: <path> (cannot change
-  to '<path>': Not a directory)` message without a second Git process; the error no longer carries
-  that process's `exitCode` and `stderr`.
+- A rooted path that is a file now fails with Git's `cannot change to '<path>': Not a directory`
+  without a second Git process; the error no longer carries that process's `exitCode` and
+  `stderr`.
 - A worktree's Git directory (`<worktree>/.git`, or a directory inside it) is refused by
   `openRepo()` and `openAnyRepo()` with `NonZeroExit` (`Open a worktree by its top-level
   directory, not its .git directory`). Before, they returned a worktree handle there, on which
@@ -393,9 +393,12 @@ code that compares `message` with a fixed string or takes it as one line:
   `lfsUnlock`.
 - The open functions (`openRepo()`, `openBareRepo()`, `openAnyRepo()`, `openAnyRepoEx()` and the
   untrusted ones) start with `Not a git repository: <path>` only when Git says it found no
-  repository. Any other refusal gives Git's reason followed by `(opening <path>)`, such as
-  `detected dubious ownership in repository at '<path>' (opening <path>)` or `bad boolean config
-  value 'x' for 'core.filemode' (opening <path>)`, and a path that does not exist gives
-  `cannot change to '<path>': No such file or directory`. Check `isNotRepository()` instead of the
-  message. A directory that may not be entered is now a `NonZeroExit` error with `category`
-  `permission` (`cannot change to '<path>': Permission denied`), not `SpawnFailed`.
+  repository. Any other refusal gives Git's reason followed by `(opening <path>)`, such as `detected
+  dubious ownership in repository at '<path>' (opening <path>)` or `bad boolean config value 'x' for
+  'core.filemode' (opening <path>)`, and a path that does not exist gives `cannot change to
+  '<path>': No such file or directory`. Check `isNotRepository()` instead of the message. It is
+  `false` for a path that does not exist or is a file, as before: code that caught those through the
+  old message's `Not a git repository` can check `error.isNotRepository() ||
+  error.message.startsWith("cannot change to '")`. A directory that may not be entered is now a
+  `NonZeroExit` error with `category` `permission` (`cannot change to '<path>': Permission denied`),
+  not `SpawnFailed`.
