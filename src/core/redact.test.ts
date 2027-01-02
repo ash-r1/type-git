@@ -1134,11 +1134,14 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
   it('compares the lines after a traced error in time that grows with their number', () => {
     const lines = Array.from({ length: 20000 }, (_, index) => `line ${index}`);
     const same = Array.from({ length: 20000 }, () => 'same');
-    for (const rest of [lines, same]) {
+    const alternating = Array.from({ length: 20000 }, (_, index) =>
+      index % 2 === 0 ? 'same' : `line ${index}`,
+    );
+    for (const rest of [lines, same, alternating]) {
       const started = performance.now();
       const result = messageLines([`${t(2)} trace git-lfs: api error: x`, ...rest, ''].join('\n'));
-      // Each line of the same run follows again later but the last (as with any number of lines).
-      expect(result).toHaveLength(rest === lines ? 20000 : 1);
+      // A line that follows again later is left out, but the last of its kind.
+      expect(result).toHaveLength(rest === same ? 1 : rest === lines ? 20000 : 10001);
       expect(performance.now() - started).toBeLessThan(5000);
     }
   });

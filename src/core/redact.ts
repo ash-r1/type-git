@@ -911,11 +911,15 @@ export function messageLines(text: string): string[] {
   const lines = kept.map(({ text: line }) => line);
   const later = linePositions(lines);
   const result: string[] = [];
+  // The last line of the run of such lines that holds `index`, found once per run.
+  let end = -1;
   for (let index = 0; index < kept.length; index++) {
     if ((kept[index] as (typeof kept)[number]).afterLfsTrace) {
-      let end = index;
-      while (end + 1 < kept.length && (kept[end + 1] as (typeof kept)[number]).afterLfsTrace) {
-        end++;
+      if (end < index) {
+        end = index;
+        while (end + 1 < kept.length && (kept[end + 1] as (typeof kept)[number]).afterLfsTrace) {
+          end++;
+        }
       }
       // The longest first lines of the run that follow again later.
       const length = repeatedLength(lines, later, index, end + 1 - index);
@@ -1021,14 +1025,18 @@ function linePositions(lines: readonly string[]): Map<string, number[]> {
   return positions;
 }
 
-/** The longest run of lines compared for a traced error git-lfs prints again. */
+/**
+ * The longest run of lines compared for a traced error git-lfs prints again, and the most later
+ * positions of its first line tried.
+ */
 const MAX_REPEATED_LINES = 200;
+const MAX_REPEAT_POSITIONS = 200;
 
 /**
  * How many of the first `limit` lines from `start` (at most MAX_REPEATED_LINES) follow again, in
- * the same order, at a later position at or after their own end. Only the positions where the
- * first line stands again are tried, and the search stops at the longest possible length, so the
- * cost grows with the number of lines rather than its cube.
+ * the same order, at a later position at or after their own end. Only the first
+ * MAX_REPEAT_POSITIONS positions where the first line stands again are tried, and the search stops
+ * at the longest possible length, so each start costs a bounded number of comparisons.
  */
 function repeatedLength(
   lines: readonly string[],
@@ -1050,7 +1058,7 @@ function repeatedLength(
     }
   }
   let best = 0;
-  for (let next = low; next < list.length; next++) {
+  for (let next = low; next < Math.min(list.length, low + MAX_REPEAT_POSITIONS); next++) {
     const at = list[next] as number;
     // A repeat at `at` can be at most `at - start` lines long, not to overlap the lines it repeats.
     const reach = Math.min(most, at - start, lines.length - at);
