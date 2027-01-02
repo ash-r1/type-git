@@ -230,9 +230,10 @@ const locks = await lfs.lfsLocks(repo).catch((error: unknown) => {
 
 ## エラーメッセージに Git の出力がより多く入る
 
-0.12 の後のリリースでは、`GitError.message` に Git の出力をより多く残します。`kind` は変わらず、`category` もトレースを有効にしている場合（最後の項目）を除いて変わりません。どれも型エラーにならないので、`message` を決まった文字列と比べている箇所や1行として扱っている箇所を探してください。
+0.12 の後のリリースでは、`GitError.message` に Git の出力をより多く残します。`kind` と `category` は、トレースの項目と open の関数の項目を除いて変わりません。どれも型エラーにならないので、`message` を決まった文字列と比べている箇所や1行として扱っている箇所を探してください。
 
 - ssh が接続・ログイン・サーバーの確認に失敗したとき、またはホスティングサービスがリポジトリを拒否したとき、`clone`・`fetch`・`pull`・`push`・`lsRemote` のメッセージは、ssh やサーバーが理由として出力した行で始まり、そのあとに Git の `Could not read from remote repository.` が続きます（以前はこの1行だけでした）。`message.endsWith('Could not read from remote repository.')` で比べるか、`category` を確かめてください。
 - 競合で止まった merge・pull・`stash pop`・`stash apply` は、最初のパスだけでなく競合したすべてのパスを `CONFLICT (...)` の行で1つずつ挙げます。コミットを適用できなかった（`could not apply`）rebase・cherry-pick・revert は、その原因のパスの `CONFLICT (...)` の行を加えます。読むときはメッセージを行に分けてください。20件を超えると、残りは最後の1行で件数だけを示します（`... and 5 more lines`）。すべての `CONFLICT (...)` の行は `error.context.stdout` にあります。
 - フックが拒否したコミット（やマージ）はフックが出力した行を20行まで残します。分岐したブランチのために拒否された `pull` は Git のヒントの `git config pull.rebase ...` の行を加えます。失敗した `stash pop` は `The stash entry is kept in case you need it again.` を加えます。名前やメールアドレスがないために拒否されたコミットは `Author identity unknown: `（または `Committer identity unknown: `）で始まります。
 - トレース（`GIT_TRACE`、`onTrace` コールバック、`GIT_CURL_VERBOSE` など）を有効にしていても、失敗した git-lfs のコマンドはトレースなしのときと同じメッセージと `category` になります。以前は git-lfs のトレースの行がメッセージになることがあり、`lfsLock` と `lfsUnlock` ではトレースの出力で `category` が変わることがありました。
+- open の関数（`openRepo()`・`openBareRepo()`・`openAnyRepo()`・`openAnyRepoEx()` と untrusted のもの）が `Not a git repository: <path>` で始まるのは、Git がリポジトリが見つからないと言ったときだけです。それ以外の拒否では、Git の理由のあとに `(opening <path>)` が付きます（`detected dubious ownership in repository at '<path>' (opening <path>)`、`bad boolean config value 'x' for 'core.filemode' (opening <path>)` など）。存在しないパスは `cannot change to '<path>': No such file or directory` です。メッセージではなく `isNotRepository()` で判断してください。入れないディレクトリは、`SpawnFailed` ではなく category が `permission` の `NonZeroExit`（`cannot change to '<path>': Permission denied`）になりました。
