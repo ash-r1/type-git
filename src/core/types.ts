@@ -17,6 +17,7 @@ import {
   hasRevisionNotFound,
   hasUnresolvedConflict,
 } from './error-states.js';
+import { hasCertificateProblem, hasRemoteRepositoryNotFound } from './http-failure.js';
 import { type LfsLockFailure, lfsLockFailure, lfsSubcommand } from './lfs-lock-failure.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
@@ -534,6 +535,46 @@ export class GitError extends Error {
    */
   public isLockConflict(): boolean {
     return hasLockConflict(rawStderr(this));
+  }
+
+  /**
+   * Whether Git's HTTPS transport could not verify the server's certificate: remote-curl's
+   * `fatal: unable to access '<url>': <reason>` where curl's reason is a certificate it could not
+   * verify (`SSL certificate problem: ...` such as a self-signed certificate, an unknown issuer or
+   * an expired certificate; a host name the certificate does not name; GnuTLS's `server
+   * certificate verification failed.`; Schannel's trust errors), or the server's key not matching
+   * `http.pinnedPubkey`. Install the issuer's certificate (or set `http.sslCAInfo`) or fix the URL:
+   * new credentials or a retry do not help. `category` stays as it was (`unknown`), and
+   * {@link GitError.isRetryable} is `false`.
+   *
+   * Only Git's HTTPS transport is covered: ssh's host key failures (see the guide) and git-lfs's
+   * own TLS errors (`x509: ...`) are `false`. A client certificate curl could not load is `false`
+   * too. The server's own text (`remote: ...`) does not count. For a command that reaches more than
+   * one remote (`fetch({ all: true })`, a clone or fetch that recurses into submodules), it is
+   * `true` when any of them failed this way, and does not say which.
+   */
+  public isCertificateProblem(): boolean {
+    return hasCertificateProblem(rawStderr(this));
+  }
+
+  /**
+   * Whether Git's HTTP(S) transport found no repository at the URL: remote-curl's
+   * `fatal: repository '<url>' not found`, for an HTTP 404 answer to the first request. Many
+   * hosting services also answer 404, not 401 or 403, for a repository the credentials may not see,
+   * so this also means "no access" there. `category` stays `unknown`, and
+   * {@link GitError.isRetryable} is `false`.
+   *
+   * Only Git's HTTP(S) transport is covered: over ssh a missing repository is the server's own
+   * words (see the guide), and git-lfs's 404 for an object is `false`. A local path that is not a
+   * repository is {@link GitError.isNotRepository} (for the repository a handle names) or
+   * `false`. Git translates this message, so the check is `false` for errors of a context with
+   * `localizedMessages: true` whose messages Git translated. For a command that reaches more than
+   * one remote (`fetch({ all: true })`, a clone or fetch that recurses into submodules), it is
+   * `true` when any of them was not found, even where the others (or the main clone) succeeded,
+   * and does not say which.
+   */
+  public isRemoteRepositoryNotFound(): boolean {
+    return hasRemoteRepositoryNotFound(rawStderr(this));
   }
 
   /**

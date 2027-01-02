@@ -256,7 +256,7 @@ try {
 }
 ```
 
-`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions. `error.isLockConflict()` tells whether a lock file Git needs already exists, such as an `index.lock` left by an aborted Git; see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort). `error.isUnresolvedConflict()` tells that Git refused because unmerged paths from an earlier conflict remain (such a refusal also has category `conflict`), `error.wouldOverwriteLocalChanges()` that the command would overwrite local changes (`message` then lists the paths Git names), `error.isNotRepository()` that Git found no repository, and `error.isRevisionNotFound()` that the command named a revision, branch or ref that does not exist (an unknown name or commit ID, a branch to delete or rename, a ref `fetch` cannot find on the remote, a source `push` cannot find). `error.lfsLockFailure()` says why `lfsLock` or `lfsUnlock` failed (`'lock-refused'`, `'unlock-refused'`, `'no-matching-lock'`, `'uncommitted-changes'`; see [LFS in Git Operations](/type-git/guides/05-git-operations/#lfs)). These checks read the English messages of Git and git-lfs, so their answers cannot be relied on for messages translated with `localizedMessages: true`: the boolean checks are then usually `false`, and `lfsLockFailure()` is usually `undefined` but can be `'unlock-refused'` for an `lfsUnlock` of a path, which counts any other message as the server's refusal.
+`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions. `error.isLockConflict()` tells whether a lock file Git needs already exists, such as an `index.lock` left by an aborted Git; see [Lock files left by an abort](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort). `error.isUnresolvedConflict()` tells that Git refused because unmerged paths from an earlier conflict remain (such a refusal also has category `conflict`), `error.wouldOverwriteLocalChanges()` that the command would overwrite local changes (`message` then lists the paths Git names), `error.isNotRepository()` that Git found no repository, and `error.isRevisionNotFound()` that the command named a revision, branch or ref that does not exist (an unknown name or commit ID, a branch to delete or rename, a ref `fetch` cannot find on the remote, a source `push` cannot find). `error.isCertificateProblem()` and `error.isRemoteRepositoryNotFound()` tell two HTTPS failures apart (see [HTTPS failures](#https-failures)). `error.lfsLockFailure()` says why `lfsLock` or `lfsUnlock` failed (`'lock-refused'`, `'unlock-refused'`, `'no-matching-lock'`, `'uncommitted-changes'`; see [LFS in Git Operations](/type-git/guides/05-git-operations/#lfs)). These checks read the English messages of Git and git-lfs, so their answers cannot be relied on for messages translated with `localizedMessages: true`: the boolean checks are then usually `false`, and `lfsLockFailure()` is usually `undefined` but can be `'unlock-refused'` for an `lfsUnlock` of a path, which counts any other message as the server's refusal.
 
 ### Available Categories
 
@@ -272,6 +272,25 @@ try {
 
 Categories are detected from Git's English messages. If Git runs in another language, see the
 `localizedMessages` context option.
+
+#### HTTPS failures
+
+Over HTTP(S), Git ends a failed first request with `fatal: unable to access '<url>': <reason>`, where
+the reason is curl's, or with `fatal: repository '<url>' not found` for HTTP 404. Two checks read
+those lines; both leave `category` `unknown` and `isRetryable()` `false`:
+
+| Check | `true` for | What helps |
+|-------|------------|------------|
+| `isCertificateProblem()` | A server certificate Git could not verify (`SSL certificate problem: ...` such as a self-signed certificate, an unknown issuer or an expired certificate; a host name the certificate does not name; GnuTLS's `server certificate verification failed.`; Schannel's trust errors), or a server key `http.pinnedPubkey` does not name | Install the issuer's certificate or set `http.sslCAInfo`, or fix the URL |
+| `isRemoteRepositoryNotFound()` | `repository '<url>' not found` (HTTP 404) | Check the URL, and the credentials: many hosting services answer 404, not 401 or 403, for a repository the credentials may not see |
+
+Only Git's own HTTP(S) transport is covered. ssh's host key failures and a hosting service's
+"repository not found" over ssh are described below, and git-lfs's own TLS errors (`x509: ...`)
+and an object it cannot find are `false`. A client certificate curl could not load is not a
+certificate problem here. The server's own text (`remote: ...`) is not read. A command that
+reaches several remotes (`fetch({ all: true })`, a clone or fetch into submodules) makes a check
+`true` when any of them failed that way, without saying which; a submodule's 404 counts even when
+the main clone succeeded.
 
 #### ssh failures
 

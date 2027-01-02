@@ -241,7 +241,7 @@ try {
 }
 ```
 
-よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`（この拒否も category は `conflict`）、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`（このとき `message` には Git が挙げたパスが並びます）、リポジトリが見つからなかったかは `error.isNotRepository()`、存在しないリビジョン・ブランチ・ref を指定したか（知らない名前やコミット ID、削除や改名の対象のブランチ、`fetch` がリモートで見つけられない ref、`push` が見つけられない送り元）は `error.isRevisionNotFound()` でわかります。`lfsLock`・`lfsUnlock` が失敗した理由は `error.lfsLockFailure()`（`'lock-refused'`・`'unlock-refused'`・`'no-matching-lock'`・`'uncommitted-changes'`。[Git 操作の LFS](/type-git/ja/guides/05-git-operations/#lfs) を参照）でわかります。これらは Git と git-lfs の英語のメッセージを読むため、`localizedMessages: true` で翻訳されたメッセージでは答えを当てにできません。真偽値の判定はたいてい `false`、`lfsLockFailure()` はたいてい `undefined` ですが、パスを指定した `lfsUnlock` では、ほかのメッセージをサーバーの拒否とみなすため `'unlock-refused'` になることがあります。
+よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。Git が必要とするロックファイル（中断した Git が残した `index.lock` など）が既にあるかどうかは `error.isLockConflict()` でわかります。[中断後に残るロックファイル](https://github.com/ash-r1/type-git/blob/main/docs/adapters.md#lock-files-left-by-an-abort)を参照してください。前の競合の未解決のパスが残っているために拒否されたかは `error.isUnresolvedConflict()`（この拒否も category は `conflict`）、ローカルの変更を上書きするために拒否されたかは `error.wouldOverwriteLocalChanges()`（このとき `message` には Git が挙げたパスが並びます）、リポジトリが見つからなかったかは `error.isNotRepository()`、存在しないリビジョン・ブランチ・ref を指定したか（知らない名前やコミット ID、削除や改名の対象のブランチ、`fetch` がリモートで見つけられない ref、`push` が見つけられない送り元）は `error.isRevisionNotFound()` でわかります。HTTPS の2つの失敗は `error.isCertificateProblem()` と `error.isRemoteRepositoryNotFound()` で見分けられます（[HTTPS の失敗](#https-の失敗)を参照）。`lfsLock`・`lfsUnlock` が失敗した理由は `error.lfsLockFailure()`（`'lock-refused'`・`'unlock-refused'`・`'no-matching-lock'`・`'uncommitted-changes'`。[Git 操作の LFS](/type-git/ja/guides/05-git-operations/#lfs) を参照）でわかります。これらは Git と git-lfs の英語のメッセージを読むため、`localizedMessages: true` で翻訳されたメッセージでは答えを当てにできません。真偽値の判定はたいてい `false`、`lfsLockFailure()` はたいてい `undefined` ですが、パスを指定した `lfsUnlock` では、ほかのメッセージをサーバーの拒否とみなすため `'unlock-refused'` になることがあります。
 
 ### 利用可能なカテゴリ
 
@@ -256,6 +256,17 @@ try {
 | `unknown` | 分類できないエラー |
 
 カテゴリはGitの英語メッセージから判定します。Gitを別の言語で動かす場合は、コンテキストの `localizedMessages` オプションを参照してください。
+
+#### HTTPS の失敗
+
+HTTP(S) では、最初の要求が失敗すると Git は最後に `fatal: unable to access '<url>': <理由>`（理由は curl の文）を、HTTP 404 なら `fatal: repository '<url>' not found` を出します。この行を読む判定が2つあります。どちらも `category` は `unknown`、`isRetryable()` は `false` のままです。
+
+| 判定 | `true` になるもの | 直し方 |
+|------|------------------|--------|
+| `isCertificateProblem()` | Git がサーバーの証明書を確かめられなかった（`SSL certificate problem: ...` で自己署名・発行者不明・期限切れなど、証明書にないホスト名、GnuTLS の `server certificate verification failed.`、Schannel の信頼の失敗）、またはサーバーの鍵が `http.pinnedPubkey` に合わない | 発行者の証明書を入れるか `http.sslCAInfo` を設定する、または URL を直す |
+| `isRemoteRepositoryNotFound()` | `repository '<url>' not found`（HTTP 404） | URL と認証情報を確かめる。多くのホスティングサービスは、認証情報から見えないリポジトリにも 401・403 ではなく 404 を返す |
+
+対象は Git 自身の HTTP(S) の転送だけです。ssh のホスト鍵の失敗や、ssh でのホスティングサービスの「リポジトリがない」は下で説明します。git-lfs 自身の TLS のエラー（`x509: ...`）や見つからないオブジェクトは `false` です。curl がクライアント証明書を読めなかった場合も証明書の問題には含めません。サーバー自身の文（`remote: ...`）は読みません。複数のリモートに行くコマンド（`fetch({ all: true })`、submodule まで行く clone や fetch）では、どれか1つがその失敗なら `true` になり、どれかは分かりません。submodule の 404 は、親の clone が成功していても `true` です。
 
 #### ssh の失敗
 

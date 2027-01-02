@@ -76,6 +76,8 @@ class GitError extends Error {
   isRetryable(): boolean;
   needsAuthentication(): boolean;
   isLockConflict(): boolean;
+  isCertificateProblem(): boolean; // HTTPS: a server certificate Git could not verify
+  isRemoteRepositoryNotFound(): boolean; // HTTP(S) 404: no repository (or no access) at the URL
   pushRejections(): GitPushRejection[];
   pushRefUpdates(): PushRefUpdate[]; // a failed push with porcelain: true
   fetchRefUpdates(): FetchRefUpdate[]; // a failed fetch with porcelain: true

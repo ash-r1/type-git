@@ -1,0 +1,46 @@
+/**
+ * Recognition of Git's HTTP(S) transport failures, for `GitError.isCertificateProblem()` and
+ * `GitError.isRemoteRepositoryNotFound()`. Only the lines remote-curl.c prints itself count: a
+ * server's own text (show_http_message) comes before them prefixed with `remote: `, so it cannot
+ * imitate them. ssh and git-lfs transports are not covered.
+ */
+
+// remote-curl.c discover_refs(): `die(_("unable to access '%s': %s"), url, curl_errorstr)`.
+const UNABLE_TO_ACCESS = /^fatal: unable to access '.*': (.*)$/;
+// The same with http.pinnedPubkey set, when the server's key does not match (Git 2.29 and later;
+// earlier releases print curl's `SSL: public key does not match pinned public key` as the reason).
+const PINNED_PUBKEY = /^fatal: unable to access '.*' with http\.pinnedPubkey configuration: /;
+// curl's words for a server certificate it could not verify, by TLS backend: OpenSSL and Secure
+// Transport (`SSL certificate problem: self-signed certificate`, `... unable to get local issuer
+// certificate`, `... certificate has expired`), a host name the certificate does not name (OpenSSL
+// `SSL: no alternative certificate subject name matches target host name '<host>'` and
+// `SSL: certificate subject name '<name>' does not match target host name '<host>'`), GnuTLS
+// (`server certificate verification failed. CAfile: ...`) and Schannel (`schannel: ...
+// SEC_E_UNTRUSTED_ROOT ...`, `schannel: CertGetCertificateChain trust error CERT_TRUST_...`,
+// `schannel: ... CERT_E_...`), and a key that http.pinnedPubkey does not name. A client certificate
+// curl could not load is not one of them.
+const CERTIFICATE_REASON =
+  /^(?:SSL certificate problem: |SSL: public key does not match pinned public key|SSL: no alternative certificate subject name matches |SSL: certificate subject name .* does not match target host name |server certificate verification failed\.|schannel: .*\b(?:SEC_E_UNTRUSTED_ROOT|SEC_E_CERT_EXPIRED|SEC_E_WRONG_PRINCIPAL|CERT_E_\w+|CERT_TRUST_\w+))/;
+// remote-curl.c discover_refs(), for HTTP 404 on `info/refs`: `die(_("repository '%s' not
+// found"), url)`.
+const REPOSITORY_NOT_FOUND = /^fatal: repository '.*' not found$/;
+
+function gitLines(stderr: string): string[] {
+  return stderr.split(/\r\n|\r|\n/).filter((line) => line.startsWith('fatal: '));
+}
+
+/** Whether Git's HTTPS transport could not verify the server's certificate. */
+export function hasCertificateProblem(stderr: string): boolean {
+  return gitLines(stderr).some((line) => {
+    if (PINNED_PUBKEY.test(line)) {
+      return true;
+    }
+    const reason = UNABLE_TO_ACCESS.exec(line)?.[1];
+    return reason !== undefined && CERTIFICATE_REASON.test(reason);
+  });
+}
+
+/** Whether Git's HTTP(S) transport found no repository at the URL (HTTP 404). */
+export function hasRemoteRepositoryNotFound(stderr: string): boolean {
+  return gitLines(stderr).some((line) => REPOSITORY_NOT_FOUND.test(line));
+}
