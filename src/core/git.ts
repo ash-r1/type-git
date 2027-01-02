@@ -145,7 +145,11 @@ export type InitOpts = CheckedOptions<
   {
     // Existing options
     bare?: boolean;
-    /** Name of the initial branch (`--initial-branch`). Needs Git 2.28 or later. */
+    /**
+     * Name of the initial branch (`--initial-branch`). Needs Git 2.28 or later; an older Git
+     * refuses the option. There, call `init` without it and then
+     * `symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')`.
+     */
     initialBranch?: string;
     /** Store .git directory at specified path instead of inside the repository */
     separateGitDir?: string;
@@ -167,7 +171,9 @@ export type InitOpts = CheckedOptions<
      * - 'group': Group writable
      * - 'all'/'world'/'everybody': World readable
      * - number: Octal permissions, written in octal. Git refuses a mode without owner read and
-     *   write (0o600) other than 0, 1 and 2, and keeps only the low 32 bits of a larger one.
+     *   write (0o600) other than 0, 1 and 2. A mode outside the range of a C `int` is refused,
+     *   since Git builds read it differently (a 64-bit `long` keeps its low 32 bits, a 32-bit one
+     *   saturates it).
      */
     shared?: boolean | 'umask' | 'group' | 'all' | 'world' | 'everybody' | number;
     /** Operate quietly (suppress output) */

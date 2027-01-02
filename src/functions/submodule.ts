@@ -16,6 +16,7 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
+import { checkedCInt } from '../internal/c-int.js';
 import { EXEC_OPTION_KEYS, optionKeys, snapshotOptions } from '../internal/options-snapshot.js';
 import { pathText, plainText } from '../internal/path-bytes.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -393,7 +394,7 @@ export async function submoduleSummary(
   const args = ['submodule', 'summary'];
 
   if (opts?.limit !== undefined) {
-    args.push('-n', String(opts.limit));
+    args.push('-n', String(checkedCInt('submoduleSummary', 'limit', opts.limit)));
   }
 
   if (opts?.files) {

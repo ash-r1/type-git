@@ -6,7 +6,9 @@ import { GitArgumentError } from '../../src/core/types.js';
 /** The same behavioral contract runs against Node, Bun, and Deno adapters. */
 export async function checkRepositoryContract(git: GitContext, directory: string, writeFile: (path: string, value: string) => Promise<void>): Promise<void> {
   const check = (condition: boolean, message: string): void => { if (!condition) throw new Error(message); };
-  const repo = await tg.init(git, `${directory}/repo`, { initialBranch: 'main' });
+  // Two calls, so the contract holds on Git before 2.28, which has no --initial-branch.
+  const repo = await tg.init(git, `${directory}/repo`);
+  await tg.symbolicRef(repo, 'HEAD', 'refs/heads/main');
   await tg.configSet(repo, 'user.name', 'Contract test');
   await tg.configSet(repo, 'user.email', 'test@example.com');
   const filename = '日本語 space.txt';

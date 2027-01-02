@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -52,7 +53,7 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('lists the branches a dry run would prune, and prunes none', async () => {
-    const origin = await tg.init(git, join(base, 'origin'), { initialBranch: 'main' });
+    const origin = await initRepo(git, join(base, 'origin'), { initialBranch: 'main' });
     await tg.raw(origin, ['commit', '--allow-empty', '-m', 'o']);
     await tg.raw(origin, ['branch', 'gone']);
     const clone = (await tg.clone(git, join(base, 'origin'), join(base, 'clone'))) as WorktreeRepo;
@@ -65,9 +66,9 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('lists each submodule with its state and describe part', async () => {
-    const sub = await tg.init(git, join(base, 'sub'), { initialBranch: 'main' });
+    const sub = await initRepo(git, join(base, 'sub'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
-    const parent = await tg.init(git, join(base, 'parent'), { initialBranch: 'main' });
+    const parent = await initRepo(git, join(base, 'parent'), { initialBranch: 'main' });
     for (const [name, path] of [
       ['lib.core', 'vendor/core'],
       ['plain', 'plain'],
@@ -113,9 +114,9 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('lists what git submodule status prints from a subdirectory and without .gitmodules', async () => {
-    const sub = await tg.init(git, join(base, 'sub-where'), { initialBranch: 'main' });
+    const sub = await initRepo(git, join(base, 'sub-where'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
-    const parent = await tg.init(git, join(base, 'parent-where'), { initialBranch: 'main' });
+    const parent = await initRepo(git, join(base, 'parent-where'), { initialBranch: 'main' });
     await tg.raw(parent, ['commit', '--allow-empty', '-m', 'root']);
     await mkdir(join(base, 'parent-where', 'pkg'));
     const pkg = await tg.openRepo(git, join(base, 'parent-where', 'pkg'));
@@ -161,10 +162,10 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('lists a conflicted submodule without a commit', async () => {
-    const sub = await tg.init(git, join(base, 'sub-conflict'), { initialBranch: 'main' });
+    const sub = await initRepo(git, join(base, 'sub-conflict'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
     const head = (await tg.raw(sub, ['rev-parse', 'HEAD'])).stdout.trim();
-    const parent = await tg.init(git, join(base, 'parent-conflict'), { initialBranch: 'main' });
+    const parent = await initRepo(git, join(base, 'parent-conflict'), { initialBranch: 'main' });
     const added = await tg.raw(parent, [
       '-c',
       'protocol.file.allow=always',
@@ -188,10 +189,10 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('throws when git submodule status fails instead of listing nothing', async () => {
-    const sub = await tg.init(git, join(base, 'sub-unmapped'), { initialBranch: 'main' });
+    const sub = await initRepo(git, join(base, 'sub-unmapped'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
     const head = (await tg.raw(sub, ['rev-parse', 'HEAD'])).stdout.trim();
-    const parent = await tg.init(git, join(base, 'parent-unmapped'), { initialBranch: 'main' });
+    const parent = await initRepo(git, join(base, 'parent-unmapped'), { initialBranch: 'main' });
     // A gitlink with no .gitmodules entry: Git exits 128 with "no submodule mapping found".
     const added = await tg.raw(parent, [
       'update-index',
@@ -204,7 +205,7 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('reads the fetch URL of a promisor remote, whose fetch line ends in its filter', async () => {
-    const repo = await tg.init(git, join(base, 'promisor'), { initialBranch: 'main' });
+    const repo = await initRepo(git, join(base, 'promisor'), { initialBranch: 'main' });
     await tg.raw(repo, ['remote', 'add', 'c', 'https://fetch.example.test/c']);
     await tg.raw(repo, ['config', 'remote.c.pushurl', 'https://push.example.test/c']);
     await tg.raw(repo, ['config', 'remote.c.promisor', 'true']);
@@ -218,9 +219,9 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('splits the path and describe name when a path looks like a describe part', async () => {
-    const sub = await tg.init(git, join(base, 'sub2'), { initialBranch: 'main' });
+    const sub = await initRepo(git, join(base, 'sub2'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
-    const parent = await tg.init(git, join(base, 'parent2'), { initialBranch: 'main' });
+    const parent = await initRepo(git, join(base, 'parent2'), { initialBranch: 'main' });
     const url = join(base, 'sub2');
     for (const path of ['a', 'a (heads/main)']) {
       const added = await tg.raw(parent, [
@@ -244,10 +245,10 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('splits a describe name with parentheses for a path .gitmodules does not name', async () => {
-    const sub = await tg.init(git, join(base, 'sub3'), { initialBranch: 'main' });
+    const sub = await initRepo(git, join(base, 'sub3'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
     await tg.raw(sub, ['tag', '-a', '-m', 'rc', 'v1(rc)']);
-    const parent = await tg.init(git, join(base, 'parent3'), { initialBranch: 'main' });
+    const parent = await initRepo(git, join(base, 'parent3'), { initialBranch: 'main' });
     const added = await tg.raw(parent, [
       '-c',
       'protocol.file.allow=always',
@@ -283,9 +284,9 @@ describe('remotePrune dry run and submodule names', () => {
   });
 
   it('reads a tag object name with " (" into the path, the one case it cannot split', async () => {
-    const sub = await tg.init(git, join(base, 'sub5'), { initialBranch: 'main' });
+    const sub = await initRepo(git, join(base, 'sub5'), { initialBranch: 'main' });
     await tg.raw(sub, ['commit', '--allow-empty', '-m', 'sub']);
-    const parent = await tg.init(git, join(base, 'parent5'), { initialBranch: 'main' });
+    const parent = await initRepo(git, join(base, 'parent5'), { initialBranch: 'main' });
     for (const path of ['lib', 'x (y)']) {
       const added = await tg.raw(parent, [
         '-c',

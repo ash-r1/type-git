@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
@@ -45,7 +46,7 @@ describe.skipIf(IS_WINDOWS)('pathspecFileNul', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-pathspec-nul-'));
     const env = { GIT_CONFIG_GLOBAL: join(tempDir, 'global'), GIT_CONFIG_NOSYSTEM: '1' };
     await writeFile(env.GIT_CONFIG_GLOBAL, '');
-    repo = await tg.init(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
+    repo = await initRepo(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
     await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
     await tg.raw(repo, ['config', 'user.name', 'Test User']);
     await writeFile(join(repo.workdir, ODD), 'one\n');
@@ -127,7 +128,7 @@ describe('pathspecFileNul refusal', () => {
 
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-pathspec-nul-refusal-'));
-    repo = await tg.init(createContext({}), join(tempDir, 'repo'), { initialBranch: 'main' });
+    repo = await initRepo(createContext({}), join(tempDir, 'repo'), { initialBranch: 'main' });
   });
 
   afterEach(async () => {
@@ -170,7 +171,7 @@ describe('branchRename force', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-branch-rename-'));
     const env = { GIT_CONFIG_GLOBAL: join(tempDir, 'global'), GIT_CONFIG_NOSYSTEM: '1' };
     await writeFile(env.GIT_CONFIG_GLOBAL, '');
-    repo = await tg.init(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
+    repo = await initRepo(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
     await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
     await tg.raw(repo, ['config', 'user.name', 'Test User']);
     await writeFile(join(repo.workdir, PLAIN), 'one\n');

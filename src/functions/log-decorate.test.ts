@@ -9,13 +9,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { CommitDecoration, WorktreeRepo } from '../core/repo.js';
 import { GitError } from '../core/types.js';
 import { parseFullDecorations } from '../parsers/index.js';
 import { clone } from './git/clone.js';
-import { init } from './git/init.js';
 import { log } from './log.js';
 import { raw } from './repository.js';
 
@@ -37,7 +37,7 @@ describe('log decorate and source', () => {
     };
     await writeFile(env.GIT_CONFIG_GLOBAL, '');
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await raw(repo, ['config', 'user.email', 'test@example.com']);
     await raw(repo, ['config', 'user.name', 'Test User']);
     await raw(repo, ['commit', '--allow-empty', '-m', 'first']);
@@ -198,7 +198,7 @@ describe('log decorate and source', () => {
   });
 
   it('marks replaced commits', async () => {
-    const other = (await init(git, join(tempDir, 'replace'), {
+    const other = (await initRepo(git, join(tempDir, 'replace'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await raw(other, ['config', 'user.email', 'test@example.com']);

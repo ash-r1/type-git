@@ -25,6 +25,7 @@ export const submoduleUpdateConstraints = [
     kind: 'integer',
     key: 'depth',
     min: 1,
+    max: 2147483647,
     origin: 'type-git',
     reason:
       'A depth below 1 behaves differently across Git versions and submodule states: Git 2.36+ ignores 0 and a negative depth when cloning, older Git refuses them, and fetching refuses a negative depth.',
@@ -35,6 +36,7 @@ export const submoduleUpdateConstraints = [
     kind: 'integer',
     key: 'jobs',
     min: 1,
+    max: 2147483647,
     origin: 'git',
     reason:
       'Since Git 2.39, --jobs=0 aborts with a BUG and a negative count fails; only the submodule.fetchJobs config maps 0 to the CPU count.',

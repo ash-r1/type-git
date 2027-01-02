@@ -6,12 +6,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../../test/support/init-repo.js';
 import { createNodeAdapters } from '../../adapters/node/index.js';
 import type { GitContext } from '../../core/context.js';
 import type { WorktreeRepo } from '../../core/repo.js';
 import { GitArgumentError } from '../../core/types.js';
 import { diff } from '../diff.js';
-import { init } from '../git/init.js';
 import { raw } from '../repository.js';
 import { diffEx } from './diff.js';
 
@@ -44,7 +44,7 @@ describe('diffEx', () => {
         GIT_COMMITTER_EMAIL: 'a@example.com',
       },
     };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'a.txt'), 'one\ntwo\nthree\n');
     await writeFile(join(repo.workdir, 'old name.txt'), 'line 1\nline 2\nline 3\nline 4\n');
     await run(['add', '.']);
@@ -95,7 +95,7 @@ describe('diffEx', () => {
   });
 
   it('refuses a combined diff of a merge commit against all its parents', async () => {
-    const merged = (await init(git, join(tempDir, 'combined'), {
+    const merged = (await initRepo(git, join(tempDir, 'combined'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const runIn = async (argv: string[]): Promise<void> => {
@@ -163,7 +163,7 @@ describe('diffEx', () => {
   });
 
   it('pairs the records of an unmerged path by position, and counts an uncounted path as zero', async () => {
-    const other = (await init(git, join(tempDir, 'conflict'), {
+    const other = (await initRepo(git, join(tempDir, 'conflict'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const runIn = async (argv: string[]): Promise<void> => {

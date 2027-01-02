@@ -1,4 +1,3 @@
-import { validInitialDepth } from '../constraints/git-scalars.js';
 import { validateOptions as checkOptions } from '../core/option-rules.js';
 /**
  * CLI Runner - Core execution engine for Git commands
@@ -10,7 +9,6 @@ import { validateOptions as checkOptions } from '../core/option-rules.js';
  */
 
 import process from 'node:process';
-import { reachedHelp } from '../constraints/help-probe.js';
 import type {
   CredentialBridgeAdapter,
   CredentialBridgeSession,
@@ -1106,7 +1104,7 @@ export class CliRunner {
   /**
    * Run a Git command
    */
-  /** Resolve environment-dependent filter constraints before convenience execution. */
+  /** Check filter, depth and other numeric options against every Git build, without running Git. */
   public async validateFilterOptions(
     context: ExecutionContext,
     name: 'clone' | 'submoduleUpdate',
@@ -1116,7 +1114,7 @@ export class CliRunner {
     await this.validateNativeOptions(context, name, options, opts);
   }
 
-  /** Resolve mainline narrowing against the executable used by the convenience call. */
+  /** Check `mainline` against every Git build, without running Git. */
   public async validateMainlineOptions(
     context: ExecutionContext,
     name: 'cherryPick' | 'revert',
@@ -1196,7 +1194,7 @@ export class CliRunner {
     }
   }
 
-  /** Resolve depth and other native constraints for a convenience fetch call. */
+  /** Check depth and other numeric options of a fetch against every Git build, without running Git. */
   public async validateFetchOptions(
     context: ExecutionContext,
     options: object | undefined,
@@ -1205,127 +1203,61 @@ export class CliRunner {
     await this.validateNativeOptions(context, 'fetch', options, opts);
   }
 
-  /** Check universally invalid input first, then only the native dimensions that affect validity. */
+  /**
+   * Check the options against every Git build this library supports: the width of `long`, whether
+   * a negative magnitude such as `-0` is read as a size, and the width that `clone --depth` reads.
+   * A value that some build refuses (for example a size of 4 GiB or more, which a 32-bit `long`
+   * cannot hold, or `blob:limit=-0`, which some builds read as 0) is refused, and so is a `depth`
+   * or `mainline` outside 1 to 2147483647, which builds read differently; no Git process is
+   * started to learn which build runs. Filters that
+   * either `char` signedness accepts pass, since Git checks them while parsing its options.
+   * `context` is kept for the callers' signatures.
+   */
   private async validateNativeOptions(
-    context: ExecutionContext,
+    _context: ExecutionContext,
     name: 'clone' | 'submoduleUpdate' | 'cherryPick' | 'revert' | 'fetch',
     options: object | undefined,
     opts?: RunOptions,
   ): Promise<void> {
     validateIO(opts);
     const depth =
-      name === 'clone' || name === 'fetch'
+      name === 'clone' || name === 'fetch' || name === 'submoduleUpdate'
         ? (options as { depth?: unknown } | undefined)?.depth
         : undefined;
-    const depthValid = ([32, 64] as const).filter(
-      (bits) => depth === undefined || validInitialDepth(depth, bits),
-    );
-    let depthAtoiBits: 32 | 64 = depthValid[0] ?? 64;
-    const valid: {
-      longBits: 32 | 64;
-      negativeMagnitudes: boolean;
-      unsignedChar: boolean;
-      depthAtoiBits: 32 | 64;
-    }[] = [];
-    let firstError: GitArgumentError | undefined;
-    for (const longBits of [32, 64] as const) {
-      for (const negativeMagnitudes of [false, true]) {
-        for (const unsignedChar of [false, true]) {
+    const depthBits: readonly (32 | 64)[] = depth === undefined ? [64] : [64, 32];
+    for (const depthAtoiBits of depthBits) {
+      for (const longBits of [64, 32] as const) {
+        for (const negativeMagnitudes of [false, true]) {
+          const profile = { longBits, negativeMagnitudes, depthAtoiBits };
           try {
-            checkOptions(name, options, {
-              longBits,
-              negativeMagnitudes,
-              unsignedChar,
-              depthAtoiBits,
-            });
-            valid.push({ longBits, negativeMagnitudes, unsignedChar, depthAtoiBits });
+            try {
+              checkOptions(name, options, { ...profile, unsignedChar: true });
+            } catch (error) {
+              // A filter byte that only an unsigned-char build accepts is left to Git, which
+              // refuses it while parsing its options, before any transfer; the other check still
+              // applies.
+              if (!(error instanceof GitArgumentError)) {
+                throw error;
+              }
+              checkOptions(name, options, { ...profile, unsignedChar: false });
+            }
           } catch (error) {
-            if (!(error instanceof GitArgumentError)) {
+            // A value a 64-bit `long` accepts (a size of 4 GiB or more) but a 32-bit one cannot
+            // hold is refused with that reason, since the light API does not probe Git. The other
+            // profiles only accept more than the first one, and the int range of depth and
+            // mainline is checked by their rules.
+            if (!(error instanceof GitArgumentError) || longBits === 64) {
               throw error;
             }
-            firstError ??= error;
+            throw new GitArgumentError(
+              `${error.message} Git builds with a 64-bit C long accept this value, but one with ` +
+                'a 32-bit C long (as on Windows) refuses it, so type-git refuses it on every ' +
+                'build; pass it with raw() or type-git/strict, which probe the build.',
+            );
           }
         }
       }
     }
-    if (valid.length === 0) {
-      throw firstError;
-    }
-    if (depth !== undefined && depthValid.length === 1) {
-      const observed = await this.observeDepthAtoi(context, opts);
-      if (observed.result?.aborted) {
-        throw this.mapError(observed.result, context, this.buildArgv(context, ['clone']));
-      }
-      if (observed.bits !== undefined) {
-        depthAtoiBits = observed.bits;
-        // Reject native-invalid depth while retaining all relational option checks.
-        checkOptions(name, options, { ...valid[0]!, depthAtoiBits });
-      }
-    }
-    const probeOptions = {
-      ...(opts?.env ? { env: opts.env } : {}),
-      ...(opts?.signal ? { signal: opts.signal } : {}),
-    };
-    // Filters whose validity depends on the Git build (empty combined components, which Git 2.54+
-    // skips, and raw high bytes, which a signed-char build refuses) are not probed: Git checks
-    // them while parsing its options, before any transfer, so it refuses them itself.
-    if (valid.length === 8) {
-      return;
-    }
-    // Take the C char profile that accepts the value, if any; Git refuses it otherwise.
-    const unsignedChar = valid.some((e) => e.unsignedChar);
-    const charValid = valid.filter((e) => e.unsignedChar === unsignedChar);
-    let negativeMagnitudes = false;
-    const signDependent = [32, 64].some(
-      (candidateLongBits) =>
-        charValid.some(
-          (e) => e.longBits === candidateLongBits && e.negativeMagnitudes === false,
-        ) !==
-        charValid.some((e) => e.longBits === candidateLongBits && e.negativeMagnitudes === true),
-    );
-    if (signDependent) {
-      const args = ['pack-objects', '--max-pack-size=-0', '-h'];
-      const sign = await this.runRepositoryProbe(context, args, probeOptions);
-      if (sign.aborted) {
-        throw this.mapError(sign, context, this.buildArgv(context, args));
-      }
-      if (sign.exitCode === 129 && /expects .*non-negative|not in range/.test(sign.stderr)) {
-        negativeMagnitudes = false;
-      } else if (reachedHelp(sign)) {
-        negativeMagnitudes = true;
-      } else {
-        return;
-      }
-    }
-    const selected = charValid.filter((e) => e.negativeMagnitudes === negativeMagnitudes);
-    if (selected.length === 0) {
-      checkOptions(name, options, {
-        longBits: 64,
-        negativeMagnitudes,
-        unsignedChar,
-        depthAtoiBits,
-      });
-      throw firstError;
-    }
-    let longBits = selected[0]!.longBits;
-    if (selected.length !== 2) {
-      const args = ['version', '--build-options'];
-      const widths = await this.probe(context, args, probeOptions);
-      if (widths.aborted) {
-        throw this.mapError(widths, context, this.buildArgv(context, args));
-      }
-      const bytes = /^sizeof-long: ([48])\r?$/m.exec(widths.stdout)?.[1];
-      if (widths.exitCode !== 0 || !bytes) {
-        if (name === 'cherryPick' || name === 'revert') {
-          return;
-        }
-        throw new GitArgumentError(
-          'Cannot determine integer widths of the selected Git executable',
-        );
-      }
-      longBits = bytes === '4' ? 32 : 64;
-    }
-    checkOptions(name, options, { longBits, negativeMagnitudes, unsignedChar, depthAtoiBits });
   }
 
   /** Text execution remains independent of extra command output-mode options. */

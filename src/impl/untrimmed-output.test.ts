@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { ExecAdapter } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
@@ -32,7 +33,7 @@ describe('values that end in whitespace', () => {
   beforeAll(async () => {
     base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-untrimmed-')));
     git = { runtime: createNodeAdapters(), env };
-    repo = await tg.init(git, join(base, 'work'), { initialBranch: 'main' });
+    repo = await initRepo(git, join(base, 'work'), { initialBranch: 'main' });
     await tg.raw(repo, ['commit', '--allow-empty', '-m', 'first']);
   }, 60_000);
 
@@ -82,7 +83,7 @@ describe('values that end in whitespace', () => {
   });
 
   it('lists pruned remote branches that end in U+3000', async () => {
-    const origin = await tg.init(git, join(base, 'origin'), { initialBranch: 'main' });
+    const origin = await initRepo(git, join(base, 'origin'), { initialBranch: 'main' });
     await tg.raw(origin, ['commit', '--allow-empty', '-m', 'o']);
     await tg.raw(origin, ['branch', 'gone\u3000']);
     await tg.raw(origin, ['branch', 'line\u2028']);
@@ -97,13 +98,13 @@ describe('values that end in whitespace', () => {
   it.runIf(trailingSpacePaths)('reads a top-level path that ends in a space', async () => {
     const dir = join(base, 'spaced ');
     await mkdir(dir);
-    const spaced = await tg.init(git, dir, { initialBranch: 'main' });
+    const spaced = await initRepo(git, dir, { initialBranch: 'main' });
     expect(await tg.revParse(spaced, { showToplevel: true })).toBe(dir);
   });
 
   it.runIf(trailingSpacePaths)('lists cleaned paths that end in a space', async () => {
     const dir = join(base, 'clean');
-    const work = await tg.init(git, dir, { initialBranch: 'main' });
+    const work = await initRepo(git, dir, { initialBranch: 'main' });
     await writeFile(join(dir, 'file '), 'x\n');
     expect(await tg.clean(work, { force: true, dryRun: true })).toEqual(['file ']);
   });

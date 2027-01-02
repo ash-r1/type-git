@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { compareVersions } from '../internal/version.js';
@@ -34,7 +35,7 @@ describe('column configuration and quoted paths', () => {
   });
 
   it('lists tags and branches one per entry with column.ui=always', async () => {
-    const repo = await tg.init(git, join(base, 'column'), { initialBranch: 'main' });
+    const repo = await initRepo(git, join(base, 'column'), { initialBranch: 'main' });
     await tg.raw(repo, ['commit', '-q', '--allow-empty', '-m', 'x']);
     for (const name of ['a', 'b', 'c']) {
       await tg.raw(repo, ['tag', name]);
@@ -55,7 +56,7 @@ describe('column configuration and quoted paths', () => {
   });
 
   it('decodes the paths that clean reports C-quoted', async () => {
-    const repo = await tg.init(git, join(base, 'clean'), { initialBranch: 'main' });
+    const repo = await initRepo(git, join(base, 'clean'), { initialBranch: 'main' });
     const work = join(base, 'clean');
     // Windows refuses a tab or a double quote in a file name.
     const special = process.platform === 'win32' ? [] : ['d\tx', 'q"z'];
@@ -76,7 +77,7 @@ describe('column configuration and quoted paths', () => {
   it.skipIf(process.platform !== 'linux')(
     'keeps the quoted form of a cleaned name that is not valid UTF-8',
     async () => {
-      const repo = await tg.init(git, join(base, 'latin1'), { initialBranch: 'main' });
+      const repo = await initRepo(git, join(base, 'latin1'), { initialBranch: 'main' });
       for (const byte of [0xe8, 0xe9]) {
         const name = Buffer.concat([
           Buffer.from(`${join(base, 'latin1')}/caf`),
@@ -99,7 +100,7 @@ describe('column configuration and quoted paths', () => {
     'reads the commit subject when log.showSignature is set',
     async () => {
       const work = join(base, 'signed');
-      const repo = await tg.init(git, work, { initialBranch: 'main' });
+      const repo = await initRepo(git, work, { initialBranch: 'main' });
       // SSH signatures need Git 2.34. A stub signer gives the commit a gpgsig header, so Git
       // prints the result of checking it ("No signature" here) above the subject.
       if (compareVersions(await tg.version(git), '2.34.0') < 0) {

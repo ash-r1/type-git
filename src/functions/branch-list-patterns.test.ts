@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withoutRepositoryEnv } from '../../test/support/git-env.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { branchList } from './branch.js';
-import { init } from './git/init.js';
 
 describe('branchList patterns', () => {
   let root: string;
@@ -43,7 +43,7 @@ describe('branchList patterns', () => {
 
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-branch-patterns-'));
-    repo = (await init(
+    repo = (await initRepo(
       { runtime: createNodeAdapters(), home: join(root, 'home'), env: identity },
       join(root, 'repo'),
       { initialBranch: 'main' },

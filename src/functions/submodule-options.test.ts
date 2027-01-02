@@ -9,12 +9,12 @@ import { access, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { SubmoduleSetBranchOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { clone } from './git/clone.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { raw } from './repository.js';
 import {
@@ -89,11 +89,11 @@ describe('submodule options', () => {
     );
     git = { runtime: createNodeAdapters(), env };
 
-    upstream = (await init(git, path('upstream'), { initialBranch: 'main' })) as WorktreeRepo;
+    upstream = (await initRepo(git, path('upstream'), { initialBranch: 'main' })) as WorktreeRepo;
     for (const message of ['one', 'two', 'three']) {
       await run(upstream, ['commit', '--allow-empty', '-m', message]);
     }
-    superproject = (await init(git, path('super'), { initialBranch: 'main' })) as WorktreeRepo;
+    superproject = (await initRepo(git, path('super'), { initialBranch: 'main' })) as WorktreeRepo;
     await run(superproject, ['submodule', 'add', `file://${upstream.workdir}`, 'sub']);
     await run(superproject, ['commit', '-m', 'add sub']);
   });
@@ -122,7 +122,7 @@ describe('submodule options', () => {
   });
 
   it('paths updates only the submodules named', async () => {
-    const two = (await init(git, path('two'), { initialBranch: 'main' })) as WorktreeRepo;
+    const two = (await initRepo(git, path('two'), { initialBranch: 'main' })) as WorktreeRepo;
     for (const name of ['a', 'b']) {
       await run(two, ['submodule', 'add', `file://${upstream.workdir}`, name]);
     }
@@ -233,7 +233,7 @@ describe('submodule options', () => {
   });
 
   it('add with dissociate does not keep the reference as an alternate', async () => {
-    const repo = (await init(git, path('add'), { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, path('add'), { initialBranch: 'main' })) as WorktreeRepo;
     await submoduleAdd(repo, `file://${upstream.workdir}`, 'sub', {
       reference: upstream.workdir,
       dissociate: true,
@@ -247,7 +247,7 @@ describe('submodule options', () => {
   });
 
   it.runIf(atLeast(2, 47))('add with refFormat clones the submodule with that format', async () => {
-    const repo = (await init(git, path('add'), { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, path('add'), { initialBranch: 'main' })) as WorktreeRepo;
     await submoduleAdd(repo, `file://${upstream.workdir}`, 'sub', { refFormat: 'reftable' });
     expect(await run(repo, ['-C', 'sub', 'rev-parse', '--show-ref-format'])).toBe('reftable');
   });
@@ -298,7 +298,7 @@ describe('submodule options', () => {
   });
 
   it('add refuses an unknown refFormat before running Git', async () => {
-    const repo = (await init(git, path('add'), { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, path('add'), { initialBranch: 'main' })) as WorktreeRepo;
     await expect(
       submoduleAdd(repo, `file://${upstream.workdir}`, 'sub', { refFormat: 'packed' as never }),
     ).rejects.toBeInstanceOf(GitArgumentError);
@@ -314,7 +314,7 @@ describe('submodule options', () => {
   });
 
   it('absorbGitDirs paths absorbs only the named submodules', async () => {
-    const repo = (await init(git, path('absorb'), { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, path('absorb'), { initialBranch: 'main' })) as WorktreeRepo;
     for (const name of ['one', 'two']) {
       await run(repo, ['clone', '-q', `file://${upstream.workdir}`, name]);
       await run(repo, ['submodule', 'add', `file://${upstream.workdir}`, name]);

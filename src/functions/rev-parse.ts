@@ -15,6 +15,7 @@ import type {
   RevParseRefOpts,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { checkedCInt } from '../internal/c-int.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLine } from '../parsers/index.js';
 
@@ -132,7 +133,7 @@ export async function revParse(
     }
     if (opts?.short !== undefined) {
       if (typeof opts.short === 'number') {
-        args.push(`--short=${opts.short}`);
+        args.push(`--short=${checkedCInt('revParse', 'short', opts.short)}`);
       } else if (opts.short) {
         args.push('--short');
       }

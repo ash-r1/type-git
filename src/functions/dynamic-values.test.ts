@@ -9,6 +9,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -17,7 +18,6 @@ import { clean } from './clean.js';
 import { diff } from './diff.js';
 import { fetch } from './fetch.js';
 import { clone } from './git/clone.js';
-import { init } from './git/init.js';
 import { log } from './log.js';
 import { merge } from './merge.js';
 import { pull } from './pull.js';
@@ -54,7 +54,7 @@ describe('dynamic values outside the light option types', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'a.txt'), 'a\n');
     await run(['add', '--', '.']);
     await run(['commit', '-m', 'first']);

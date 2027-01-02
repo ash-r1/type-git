@@ -298,7 +298,7 @@
       ]
     },
     "total": "174332139367181201280",
-    "accepted": "809840544976260000",
+    "accepted": "501329861175780000",
     "nodes": 287,
     "isolatedRuleWitnesses": {
       "clone.filter-grammar": "{\"filter\":\"\"}",
@@ -1462,7 +1462,13 @@
       "filter": [
         "undefined",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"invalid\"",
+        "\"blob:none\"",
+        "\"auto\"",
+        "\"tree:0\"",
+        "\"tree:-1\"",
+        "\"combine:+\""
       ],
       "showForcedUpdates": [
         "undefined",
@@ -1500,10 +1506,11 @@
         "true"
       ]
     },
-    "total": "24793904265554659737600",
-    "accepted": "17650716311916576000",
-    "nodes": 308,
+    "total": "74381712796663979212800",
+    "accepted": "24542298260225222400",
+    "nodes": 344,
     "isolatedRuleWitnesses": {
+      "fetch.filter-grammar": "{\"filter\":\"\"}",
       "fetch.depth-unshallow": "{\"depth\":1,\"unshallow\":true}",
       "fetch.deepen-depth": "{\"deepen\":1,\"depth\":1}",
       "fetch.deepen-unshallow": "{\"deepen\":1,\"unshallow\":true}",
@@ -3706,12 +3713,12 @@
       ]
     },
     "total": "45457337376",
-    "accepted": "2995688448",
+    "accepted": "1799801856",
     "nodes": 221,
     "isolatedRuleWitnesses": {
       "cherryPick.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "cherryPick.unsupported": null,
-      "cherryPick.mainline": null,
+      "cherryPick.mainline": "{\"mainline\":-4294967295}",
       "cherryPick.mainline-range": "{\"mainline\":-1}",
       "cherryPick.abort-options": "{\"abort\":true,\"strategyOption\":\"\"}",
       "cherryPick.quit-options": "{\"quit\":true,\"strategyOption\":\"\"}",
@@ -4175,12 +4182,12 @@
       ]
     },
     "total": "140300424",
-    "accepted": "12845952",
+    "accepted": "7807104",
     "nodes": 110,
     "isolatedRuleWitnesses": {
       "revert.abort-continue-skip": "{\"quit\":true,\"skip\":true}",
       "revert.unsupported": null,
-      "revert.mainline": null,
+      "revert.mainline": "{\"mainline\":-4294967295}",
       "revert.mainline-range": "{\"mainline\":-1}",
       "revert.abort-options": "{\"abort\":true,\"strategyOption\":\"\"}",
       "revert.quit-options": "{\"quit\":true,\"strategyOption\":\"\"}",

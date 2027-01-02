@@ -7,11 +7,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
 import { withoutRepositoryEnv } from '../../test/support/git-env.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { init } from './git/init.js';
 import { show } from './show.js';
 
 describe('show bytes', () => {
@@ -52,7 +52,7 @@ describe('show bytes', () => {
         GIT_CONFIG_PARAMETERS: `${quoted(`diff.conv.textconv=${driver}`)} 'core.autocrlf=true'`,
       },
     };
-    repo = (await init(git, join(root, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(root, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'image.bin'), binary);
     await writeFile(join(repo.workdir, 'crlf.txt'), 'line\r\n');
     await writeFile(join(repo.workdir, '.gitattributes'), '*.bin diff=conv\n');

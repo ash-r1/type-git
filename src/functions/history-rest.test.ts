@@ -5,12 +5,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { cherry } from './cherry.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { nameRev } from './name-rev.js';
 import { raw } from './repository.js';
@@ -42,7 +42,7 @@ describe('shortlog and nameRev', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await commitAs('Ann', 'ann@example.com', 'one');
     await commitAs('Bob', 'bob@example.com', 'two');
     await run(['tag', 'v1']);

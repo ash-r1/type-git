@@ -33,6 +33,7 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts, LfsMode } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
+import { checkedCInt } from '../internal/c-int.js';
 import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
 import { lfsLocksFailure, splitTrace } from '../internal/lfs-locks-failure.js';
 import {
@@ -1032,6 +1033,9 @@ export async function lfsMigrateInfo(
   validateOptions('lfsMigrateInfo', opts);
   const args = ['lfs', 'migrate', 'info'];
   appendMigrateArgs('lfsMigrateInfo', args, opts);
+  if (typeof opts?.top === 'number') {
+    checkedCInt('lfsMigrateInfo', 'top', opts.top);
+  }
   for (const key of ['above', 'top', 'unit', 'pointers'] as const) {
     if (opts?.[key] !== undefined) {
       args.push(`--${key}=${opts[key]}`);

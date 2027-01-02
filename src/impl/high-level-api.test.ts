@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -36,7 +37,7 @@ describe('High-level API', () => {
   });
 
   async function initRepoWithCommit(path: string): Promise<WorktreeRepo> {
-    const repo = await tg.init(git, path);
+    const repo = await initRepo(git, path);
     if ('workdir' in repo) {
       await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
       await tg.raw(repo, ['config', 'user.name', 'Test User']);
@@ -51,7 +52,7 @@ describe('High-level API', () => {
   describe('add', () => {
     it('should add a single file', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         await writeFile(join(repoPath, 'test.txt'), 'hello');
@@ -64,7 +65,7 @@ describe('High-level API', () => {
 
     it('should add multiple files', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         await writeFile(join(repoPath, 'file1.txt'), 'hello1');
@@ -79,7 +80,7 @@ describe('High-level API', () => {
 
     it('should add all files with --all', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         await writeFile(join(repoPath, 'file1.txt'), 'hello1');
@@ -104,7 +105,7 @@ describe('High-level API', () => {
 
     it('should get current branch', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
+      const repo = await initRepo(git, repoPath, { initialBranch: 'main' });
 
       if ('workdir' in repo) {
         await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
@@ -395,7 +396,7 @@ describe('High-level API', () => {
         GitError,
       );
       // Nothing to amend on an unborn branch: Git dies (exit 128).
-      const unborn = await tg.init(git, join(tempDir, 'unborn'));
+      const unborn = await initRepo(git, join(tempDir, 'unborn'));
       if (!('workdir' in unborn)) {
         throw new Error('Expected worktree repo');
       }
@@ -517,7 +518,7 @@ describe('High-level API', () => {
 
     it('should create a commit', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
@@ -1099,7 +1100,7 @@ describe('High-level API', () => {
 
     it('should get branch name with abbrevRef', async () => {
       const repoPath = join(tempDir, 'repo');
-      await tg.init(git, repoPath, { initialBranch: 'main' });
+      await initRepo(git, repoPath, { initialBranch: 'main' });
       const repo = await tg.openRepo(git, repoPath);
 
       if ('workdir' in repo) {
@@ -1168,7 +1169,7 @@ describe('High-level API', () => {
 
     it('should get symbolic full name', async () => {
       const repoPath = join(tempDir, 'repo');
-      await tg.init(git, repoPath, { initialBranch: 'main' });
+      await initRepo(git, repoPath, { initialBranch: 'main' });
       const repo = await tg.openRepo(git, repoPath);
 
       if ('workdir' in repo) {

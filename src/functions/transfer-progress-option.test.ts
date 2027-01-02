@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters, SpawnOptions, StreamHandler } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
@@ -15,7 +16,6 @@ import type { WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts, GitProgress } from '../core/types.js';
 import { fetch } from './fetch.js';
 import { clone } from './git/clone.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { pull } from './pull.js';
 import { push } from './push.js';
@@ -56,14 +56,14 @@ describe('progress option of clone, fetch, pull and push', () => {
 
   /** An empty repository with `origin` as its remote, so fetch and pull transfer every object. */
   async function emptyClone(): Promise<WorktreeRepo> {
-    const repo = (await init(git, next(), { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, next(), { initialBranch: 'main' })) as WorktreeRepo;
     await run(repo, ['remote', 'add', 'origin', origin]);
     return repo;
   }
 
   /** A repository holding commits `origin` lacks, so a push transfers objects. */
   async function ahead(): Promise<WorktreeRepo> {
-    const repo = (await init(git, next(), { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, next(), { initialBranch: 'main' })) as WorktreeRepo;
     for (let i = 1; i <= FILES; i++) {
       await writeFile(join(repo.workdir, `p${i}`), `push ${counter} ${i}\n`);
     }
@@ -89,7 +89,7 @@ describe('progress option of clone, fetch, pull and push', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    const source = (await init(git, join(tempDir, 'source'), {
+    const source = (await initRepo(git, join(tempDir, 'source'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     for (let i = 1; i <= FILES; i++) {

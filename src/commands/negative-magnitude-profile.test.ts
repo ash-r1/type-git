@@ -51,7 +51,7 @@ describe('native unsigned magnitude sign profiles', () => {
       await expect(result).resolves.toMatchObject({ exitCode: native.status });
     }
   });
-  it('matches native negative-zero filtering through a real file clone and convenience API', async () => {
+  it('refuses native-dependent negative-zero filtering in the convenience API', async () => {
     const root = await mkdtemp(join(tmpdir(), 'type-git-negative-filter-'));
     try {
       const source = join(root, 'source');
@@ -85,24 +85,13 @@ describe('native unsigned magnitude sign profiles', () => {
       expect(native.signal).toBeNull();
       const git = createContext({ inheritEnv: false, env });
       const result = tg.clone(git, url, libraryPath, { noCheckout: true, filter: 'blob:limit=-0' });
+      // Builds differ (a native that reads -0 as a size accepts it), so the light API refuses
+      // it on every build instead of probing which one runs.
+      await expect(result).rejects.toBeInstanceOf(GitArgumentError);
       if (native.stderr.includes('invalid filter-spec')) {
         expect(native.status).toBe(128);
-        await expect(result).rejects.toBeInstanceOf(GitArgumentError);
       } else {
         expect(native.status, native.stderr).toBe(0);
-        await expect(result).resolves.toMatchObject({ workdir: libraryPath });
-        for (const args of [
-          ['rev-parse', 'HEAD'],
-          ['config', '--get', 'remote.origin.partialclonefilter'],
-        ]) {
-          const expected = spawnSync('git', ['-C', nativePath, ...args], { env, encoding: 'utf8' });
-          const actual = spawnSync('git', ['-C', libraryPath, ...args], { env, encoding: 'utf8' });
-          expect(expected.error).toBeUndefined();
-          expect(actual.error).toBeUndefined();
-          expect(expected.status).toBe(0);
-          expect(actual.status).toBe(0);
-          expect(actual.stdout).toBe(expected.stdout);
-        }
       }
     } finally {
       await rm(root, { recursive: true, force: true });

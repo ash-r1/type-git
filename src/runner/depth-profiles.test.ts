@@ -238,25 +238,37 @@ describe('independent initial depth atoi profile', () => {
       ['end', ['git', 'fetch', '--all', '--depth=2147483648']],
     ]);
   });
-  it('validates convenience depth against the observed saturation profile', async () => {
+  it('refuses a depth that only a saturating 32-bit atoi reads as positive, without starting Git', async () => {
     const adapters = createNodeAdapters();
-    adapters.fs.createTempFile = vi.fn().mockResolvedValue('/fixture/depth-profile');
-    adapters.fs.deleteFile = vi.fn().mockResolvedValue(undefined);
-    adapters.fs.writeFile = vi.fn().mockResolvedValue(undefined);
-    adapters.exec.spawn = vi
-      .fn()
-      .mockResolvedValue(
-        result(
-          128,
-          "fatal: destination path '/fixture/depth-profile' already exists and is not an empty directory.\n",
-        ),
-      );
+    adapters.exec.spawn = vi.fn();
+    adapters.fs.createTempFile = vi.fn();
+    const runner = new CliRunner(adapters);
     await expect(
-      new CliRunner(adapters).validateFilterOptions({ type: 'global' }, 'clone', {
-        depth: 2147483648,
-      }),
+      runner.validateFilterOptions({ type: 'global' }, 'clone', { depth: 2147483648 }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      runner.validateFetchOptions({ type: 'global' }, { depth: 2147483648 }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      runner.validateFilterOptions({ type: 'global' }, 'clone', { depth: 2147483647 }),
     ).resolves.toBeUndefined();
-    expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    expect(adapters.fs.createTempFile).not.toHaveBeenCalled();
+  });
+  it('refuses a depth valid on every build that builds read differently', async () => {
+    // A 64-bit long narrows 4294967297 to 1; a 32-bit one saturates it.
+    const adapters = createNodeAdapters();
+    adapters.exec.spawn = vi.fn();
+    const runner = new CliRunner(adapters);
+    for (const name of ['clone', 'submoduleUpdate'] as const) {
+      await expect(
+        runner.validateFilterOptions({ type: 'global' }, name, { depth: 4294967297 }),
+      ).rejects.toThrow(`${name}: [${name}.depth]`);
+    }
+    await expect(
+      runner.validateFetchOptions({ type: 'global' }, { depth: 4294967297 }),
+    ).rejects.toThrow('fetch: [fetch.depth]');
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
   it('preserves native fallback for unknown output and cleans up the observation file', async () => {
     const adapters = createNodeAdapters();

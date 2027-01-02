@@ -11,6 +11,7 @@
  */
 
 export { checkIgnore } from '../functions/check-ignore.js';
+export { mergeBaseForkPointEx } from '../functions/extended/merge-base.js';
 export { lsFiles } from '../functions/ls-files.js';
 export { lsTree } from '../functions/ls-tree.js';
 export {

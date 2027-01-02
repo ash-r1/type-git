@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters, SpawnOptions } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
@@ -55,7 +56,7 @@ describe('options given as undefined', () => {
     env = { HOME: tempDir, XDG_CONFIG_HOME: join(tempDir, 'xdg'), GIT_CONFIG_NOSYSTEM: '1' };
     await writeFile(join(tempDir, '.gitconfig'), '[user]\n\tname = T\n\temail = t@example.com\n');
     const git: GitContext = { runtime: createNodeAdapters(), env };
-    const repo = await tg.init(git, join(tempDir, 'repo'), { initialBranch: 'main' });
+    const repo = await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' });
     workdir = (repo as tg.WorktreeRepo).workdir;
     await writeFile(join(workdir, 'f'), 'one\n');
   });

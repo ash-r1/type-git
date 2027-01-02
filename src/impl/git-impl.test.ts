@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { AuditEvent } from '../core/types.js';
@@ -221,7 +222,7 @@ describe('context functions', () => {
   describe('init', () => {
     it('should initialize a new repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       expect(repo).toBeDefined();
       expect('workdir' in repo).toBe(true);
@@ -232,7 +233,7 @@ describe('context functions', () => {
 
     it('should initialize a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      const repo = await tg.init(git, repoPath, { bare: true });
+      const repo = await initRepo(git, repoPath, { bare: true });
 
       expect(repo).toBeDefined();
       expect('gitDir' in repo).toBe(true);
@@ -243,7 +244,7 @@ describe('context functions', () => {
 
     it('should set initial branch', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
+      const repo = await initRepo(git, repoPath, { initialBranch: 'main' });
 
       expect('workdir' in repo).toBe(true);
       if ('workdir' in repo) {
@@ -255,7 +256,7 @@ describe('context functions', () => {
     it('should use separate git directory', async () => {
       const repoPath = join(tempDir, 'test-repo');
       const gitDirPath = join(tempDir, 'git-dir');
-      const repo = await tg.init(git, repoPath, { separateGitDir: gitDirPath });
+      const repo = await initRepo(git, repoPath, { separateGitDir: gitDirPath });
 
       expect('workdir' in repo).toBe(true);
       if ('workdir' in repo) {
@@ -288,7 +289,9 @@ describe('context functions', () => {
       const controller = new AbortController();
       controller.abort(); // Already aborted
 
-      await expect(tg.init(git, repoPath, { signal: controller.signal })).rejects.toThrow(GitError);
+      await expect(initRepo(git, repoPath, { signal: controller.signal })).rejects.toThrow(
+        GitError,
+      );
 
       // Directory should be cleaned up
       expect(await exists(repoPath)).toBe(false);
@@ -300,7 +303,7 @@ describe('context functions', () => {
       controller.abort(); // Already aborted
 
       await expect(
-        tg.init(git, repoPath, { signal: controller.signal, cleanupOnAbort: false }),
+        initRepo(git, repoPath, { signal: controller.signal, cleanupOnAbort: false }),
       ).rejects.toThrow(GitError);
 
       // Directory may or may not exist depending on how much git created before abort
@@ -311,7 +314,7 @@ describe('context functions', () => {
   describe('openRepo', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await tg.init(git, repoPath);
+      await initRepo(git, repoPath);
 
       const repo = await tg.openRepo(git, repoPath);
       expect(repo).toBeDefined();
@@ -320,7 +323,7 @@ describe('context functions', () => {
 
     it('should throw for bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await tg.init(git, repoPath, { bare: true });
+      await initRepo(git, repoPath, { bare: true });
 
       await expect(tg.openRepo(git, repoPath)).rejects.toThrow(GitError);
       await expect(tg.openRepo(git, repoPath)).rejects.toMatchObject({ kind: 'NotWorktreeRepo' });
@@ -334,7 +337,7 @@ describe('context functions', () => {
   describe('openBareRepo', () => {
     it('should open a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await tg.init(git, repoPath, { bare: true });
+      await initRepo(git, repoPath, { bare: true });
 
       const repo = await tg.openBareRepo(git, repoPath);
       expect(repo).toBeDefined();
@@ -343,7 +346,7 @@ describe('context functions', () => {
 
     it('should return undefined for a missing commit with verify and quiet', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await tg.init(git, repoPath, { bare: true });
+      await initRepo(git, repoPath, { bare: true });
 
       const repo = await tg.openBareRepo(git, repoPath);
       await expect(
@@ -354,7 +357,7 @@ describe('context functions', () => {
 
     it('should throw for worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await tg.init(git, repoPath);
+      await initRepo(git, repoPath);
 
       await expect(tg.openBareRepo(git, repoPath)).rejects.toThrow(GitError);
       await expect(tg.openBareRepo(git, repoPath)).rejects.toMatchObject({ kind: 'NotBareRepo' });
@@ -368,7 +371,7 @@ describe('context functions', () => {
   describe('openAnyRepo', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await tg.init(git, repoPath);
+      await initRepo(git, repoPath);
 
       const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
@@ -377,7 +380,7 @@ describe('context functions', () => {
 
     it('should open a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await tg.init(git, repoPath, { bare: true });
+      await initRepo(git, repoPath, { bare: true });
 
       const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
@@ -419,7 +422,7 @@ describe('repository functions', () => {
   describe('status', () => {
     it('should return empty status for new repo', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         const status = await tg.status(repo);
@@ -429,7 +432,7 @@ describe('repository functions', () => {
 
     it('should detect untracked files', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         // Create an untracked file
@@ -446,7 +449,7 @@ describe('repository functions', () => {
   describe('log', () => {
     it('should return empty log for repo without commits', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         // Git log on empty repo will fail, so we expect an error
@@ -456,7 +459,7 @@ describe('repository functions', () => {
 
     it('should return commits', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         // Configure user
@@ -479,7 +482,7 @@ describe('repository functions', () => {
 
     it('should limit commits with maxCount', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         // Configure user
@@ -506,7 +509,7 @@ describe('repository functions', () => {
   describe('raw', () => {
     it('should execute commands in repo context', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         const result = await tg.raw(repo, ['rev-parse', '--show-toplevel']);
@@ -522,7 +525,7 @@ describe('repository functions', () => {
   describe('worktree', () => {
     it('should list worktrees', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       if ('workdir' in repo) {
         // Configure user and create initial commit
@@ -565,7 +568,7 @@ describe('openAnyRepo and type guards', () => {
   describe('openAnyRepo', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await tg.init(git, repoPath);
+      await initRepo(git, repoPath);
 
       const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
@@ -575,7 +578,7 @@ describe('openAnyRepo and type guards', () => {
 
     it('should open a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await tg.init(git, repoPath, { bare: true });
+      await initRepo(git, repoPath, { bare: true });
 
       const repo = await tg.openAnyRepo(git, repoPath);
       expect(repo).toBeDefined();
@@ -591,7 +594,7 @@ describe('openAnyRepo and type guards', () => {
   describe('isWorktree type guard', () => {
     it('should return true for worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await tg.init(git, repoPath);
+      await initRepo(git, repoPath);
 
       const repo = await tg.openAnyRepo(git, repoPath);
       const isWorktree = await tg.isWorktree(repo);
@@ -607,7 +610,7 @@ describe('openAnyRepo and type guards', () => {
 
     it('should return false for bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await tg.init(git, repoPath, { bare: true });
+      await initRepo(git, repoPath, { bare: true });
 
       const repo = await tg.openAnyRepo(git, repoPath);
       expect(await tg.isWorktree(repo)).toBe(false);
@@ -617,7 +620,7 @@ describe('openAnyRepo and type guards', () => {
   describe('isBare type guard', () => {
     it('should return true for bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      await tg.init(git, repoPath, { bare: true });
+      await initRepo(git, repoPath, { bare: true });
 
       const repo = await tg.openAnyRepo(git, repoPath);
       const isBare = await tg.isBare(repo);
@@ -632,7 +635,7 @@ describe('openAnyRepo and type guards', () => {
 
     it('should return false for worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      await tg.init(git, repoPath);
+      await initRepo(git, repoPath);
 
       const repo = await tg.openAnyRepo(git, repoPath);
       expect(await tg.isBare(repo)).toBe(false);
@@ -642,7 +645,7 @@ describe('openAnyRepo and type guards', () => {
   describe('type guards on handles from init()', () => {
     it('should work with a WorktreeRepo from init()', async () => {
       const repoPath = join(tempDir, 'test-repo');
-      const repo = await tg.init(git, repoPath);
+      const repo = await initRepo(git, repoPath);
 
       // The type guards work on any handle type-git creates
       expect(await tg.isWorktree(repo)).toBe(true);
@@ -651,7 +654,7 @@ describe('openAnyRepo and type guards', () => {
 
     it('should work with a BareRepo from init()', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
-      const repo = await tg.init(git, repoPath, { bare: true });
+      const repo = await initRepo(git, repoPath, { bare: true });
 
       // The type guards work on any handle type-git creates
       expect(await tg.isWorktree(repo)).toBe(false);
@@ -671,7 +674,7 @@ describe('openAnyRepo and type guards', () => {
 
       // Initialize a repository
       const repoPath = join(tempDir, 'audit-test-repo');
-      await tg.init(gitWithAudit, repoPath);
+      await initRepo(gitWithAudit, repoPath);
 
       // Open and run status
       const repo = await tg.openRepo(gitWithAudit, repoPath);
@@ -710,7 +713,7 @@ describe('openAnyRepo and type guards', () => {
       };
 
       const repoPath = join(tempDir, 'audit-repo-test');
-      const repo = await tg.init(gitWithAudit, repoPath);
+      const repo = await initRepo(gitWithAudit, repoPath);
 
       // Clear events from init
       auditEvents.length = 0;

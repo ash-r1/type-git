@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createContext } from '../adapters/node/index.js';
 import type { CommitOpts, SwitchOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, type NonEmptyString } from '../core/types.js';
@@ -40,7 +41,7 @@ describe('literal values Git refuses in every repository', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     const git = createContext({ home: root, inheritEnv: false, env });
-    repo = await tg.init(git, join(root, 'repo'), { initialBranch: 'main' });
+    repo = await initRepo(git, join(root, 'repo'), { initialBranch: 'main' });
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await tg.add(repo, 'tracked');
     await tg.commit(repo, { message: 'one' });

@@ -168,39 +168,23 @@ describe('numeric callback probe transport', () => {
   });
 });
 
-describe('selected executable width for convenience mainline checks', () => {
-  for (const width of [4, 8] as const) {
-    it(`uses reported C long ${width * 8} independently of the Node platform`, async () => {
+describe('convenience mainline checks across C long widths', () => {
+  for (const name of ['cherryPick', 'revert'] as const) {
+    it(`${name} refuses a mainline whose meaning depends on the width, without starting Git`, async () => {
       const adapters = createNodeAdapters();
-      adapters.exec.spawn = vi
-        .fn()
-        .mockResolvedValue(result(0, '', `sizeof-long: ${width}\nsizeof-size_t: 8\n`));
-      const promise = new CliRunner(adapters, {
-        gitBinary: '/selected/git',
-      }).validateMainlineOptions({ type: 'worktree', workdir: '/selected/repo' }, 'cherryPick', {
-        mainline: 2147483648,
-      });
-      if (width === 4) {
-        await expect(promise).resolves.toBeUndefined();
-      } else {
-        await expect(promise).rejects.toBeInstanceOf(GitArgumentError);
-      }
-      expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
-      expect(adapters.exec.spawn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          argv: ['/selected/git', '-C', '/selected/repo', 'version', '--build-options'],
-        }),
-        undefined,
-      );
+      adapters.exec.spawn = vi.fn();
+      const runner = new CliRunner(adapters, { gitBinary: '/selected/git' });
+      const context = { type: 'worktree', workdir: '/selected/repo' } as const;
+      await expect(
+        runner.validateMainlineOptions(context, name, { mainline: 2147483648 }),
+      ).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(
+        runner.validateMainlineOptions(context, name, { mainline: 2147483647 }),
+      ).resolves.toBeUndefined();
+      await expect(
+        runner.validateMainlineOptions(context, name, { mainline: 4294967297 }),
+      ).rejects.toThrow(`${name}: [${name}.mainline]`);
+      expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
   }
-  it('retains native validation when the executable cannot report its C long width', async () => {
-    const adapters = createNodeAdapters();
-    adapters.exec.spawn = vi.fn().mockResolvedValue(result(0, '', 'git version custom\n'));
-    await expect(
-      new CliRunner(adapters).validateMainlineOptions({ type: 'global' }, 'revert', {
-        mainline: 2147483648,
-      }),
-    ).resolves.toBeUndefined();
-  });
 });

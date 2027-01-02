@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
@@ -63,7 +64,7 @@ describe('convenience APIs keep empty revisions and option values', () => {
       inheritEnv: false,
       env,
     });
-    repo = await tg.init(git, join(root, 'repo'));
+    repo = await initRepo(git, join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await tg.add(repo, 'tracked');
     await tg.commit(repo, { message: 'one' });
@@ -396,14 +397,14 @@ describe('convenience APIs keep empty revisions and option values', () => {
   it('forwards an empty init template and refuses an empty initial branch', async () => {
     const git = createContext({ home: root, inheritEnv: false, env });
     // `git init --template=` copies no templates, so no description file appears.
-    const plain = await tg.init(git, join(root, 'init-template'), { template: '' });
+    const plain = await initRepo(git, join(root, 'init-template'), { template: '' });
     expect(spawnSync('git', ['-C', plain.workdir, 'rev-parse', '--git-dir']).status).toBe(0);
     expect(existsSync(join(plain.workdir, '.git', 'description'))).toBe(false);
     expect(
       spawnSync('git', ['init', '--initial-branch', '', join(root, 'init-native')]).status,
     ).not.toBe(0);
     await expect(
-      tg.init(git, join(root, 'init-branch'), { initialBranch: '' }),
+      initRepo(git, join(root, 'init-branch'), { initialBranch: '' }),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(existsSync(join(root, 'init-branch'))).toBe(false);
   });

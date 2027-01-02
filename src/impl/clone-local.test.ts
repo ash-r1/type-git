@@ -9,13 +9,13 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters, SpawnOptions, StreamHandler } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import type { CloneOpts } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { clone } from '../functions/git/clone.js';
-import { init } from '../functions/git/init.js';
 import { raw } from '../functions/repository.js';
 
 describe('clone local option', () => {
@@ -76,7 +76,7 @@ describe('clone local option', () => {
     );
     git = { runtime: recording(), env };
     source = join(tempDir, 'source');
-    const repo = (await init(git, source, { initialBranch: 'main' })) as WorktreeRepo;
+    const repo = (await initRepo(git, source, { initialBranch: 'main' })) as WorktreeRepo;
     // Two commits of loose objects: a local clone copies them as they are, a transport packs them.
     for (const n of [1, 2]) {
       await writeFile(join(source, `f${n}`), `file ${n}\n`);

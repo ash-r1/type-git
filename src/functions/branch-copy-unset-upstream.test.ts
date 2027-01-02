@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
@@ -37,7 +38,7 @@ beforeEach(async () => {
   const env = { GIT_CONFIG_GLOBAL: join(tempDir, 'global'), GIT_CONFIG_NOSYSTEM: '1' };
   await writeFile(env.GIT_CONFIG_GLOBAL, '');
   ctx = createContext({ env });
-  repo = await tg.init(ctx, join(tempDir, 'repo'), { initialBranch: 'main' });
+  repo = await initRepo(ctx, join(tempDir, 'repo'), { initialBranch: 'main' });
   await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
   await tg.raw(repo, ['config', 'user.name', 'Test User']);
   await tg.commit(repo, { message: 'seed', allowEmpty: true });

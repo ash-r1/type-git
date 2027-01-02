@@ -162,6 +162,7 @@ const CALLS: { [K in ExecNames]: Call } = {
   merge: ({ repo, o }) => tg.merge(repo, 'main', o),
   mergeBase: ({ repo, o }) => tg.mergeBase(repo, ['main', 'HEAD'], o),
   mergeBaseForkPoint: ({ repo, o }) => tg.mergeBaseForkPoint(repo, 'main', undefined, o),
+  mergeBaseForkPointEx: ({ repo, o }) => tg.mergeBaseForkPointEx(repo, 'main', undefined, o),
   mergeBaseIndependent: ({ repo, o }) => tg.mergeBaseIndependent(repo, ['main'], o),
   mergeBaseOctopus: ({ repo, o }) => tg.mergeBaseOctopus(repo, ['main'], o),
   mergeEx: ({ repo, o }) => tg.mergeEx(repo, 'main', o),
@@ -321,7 +322,7 @@ const VARIANTS: Record<string, Call> = {
 
 /**
  * The calls that start more than one Git process, with the runtime that gets them there: `real`
- * runs Git on the fixture repository, `old` answers like Git before 2.28 and Git LFS before 3.2.
+ * runs Git on the fixture repository, `old` answers like Git LFS before 3.2.
  * Each must reach a second process, so the later processes are checked too.
  */
 const MULTI: Record<string, 'real' | 'old'> = {
@@ -333,10 +334,8 @@ const MULTI: Record<string, 'real' | 'old'> = {
   lfsPreUploadEx: 'real',
   'commitEx allowEmpty': 'real',
   'branchDeleteEx bare': 'real',
-  'init initialBranch': 'old',
   lfsLsFiles: 'old',
   lfsTrackList: 'old',
-  'remoteGetUrl allowMissing': 'old',
 };
 
 /**
@@ -386,16 +385,9 @@ const ASKS_FOR_PROGRESS = new Set([
 ]);
 
 /**
- * Answers of Git before 2.28 (no --initial-branch), Git before 2.30 (`remote get-url` exits 128 for
- * a missing remote) and Git LFS before 3.2 (no --json).
+ * Answers of Git LFS before 3.2 (no --json).
  */
 function oldAnswer(argv: string[]): { exitCode: number; stderr: string } | undefined {
-  if (argv.includes('--initial-branch')) {
-    return { exitCode: 129, stderr: "error: unknown option `initial-branch'\n" };
-  }
-  if (argv.includes('get-url')) {
-    return { exitCode: 128, stderr: "fatal: No such remote 'missing'\n" };
-  }
   if (argv.includes('lfs') && argv.includes('--json')) {
     return { exitCode: 1, stderr: 'Error: unknown flag: --json\n' };
   }

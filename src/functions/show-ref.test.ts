@@ -6,11 +6,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { init } from './git/init.js';
 import { raw } from './repository.js';
 import { showRef } from './show-ref.js';
 
@@ -39,7 +39,7 @@ describe('showRef', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await run(['commit', '--allow-empty', '-m', 'one']);
     await run(['branch', 'domain']);
     await run(['tag', '-a', 'v1', '-m', 'annotated']);
@@ -111,7 +111,7 @@ describe('showRef', () => {
   });
 
   it('returns an empty array in a repository with no refs, even with head', async () => {
-    const empty = (await init(git, join(tempDir, 'empty'), {
+    const empty = (await initRepo(git, join(tempDir, 'empty'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     expect(await showRef(empty)).toEqual([]);
@@ -149,7 +149,7 @@ describe('showRef', () => {
   });
 
   it('throws when a listed ref points at a missing object', async () => {
-    const broken = (await init(git, join(tempDir, 'broken'), {
+    const broken = (await initRepo(git, join(tempDir, 'broken'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const commit = await raw(broken, ['commit', '--allow-empty', '-m', 'one']);
@@ -166,7 +166,9 @@ describe('showRef', () => {
   });
 
   it('reads broken ref names that hold Unicode line separators', async () => {
-    const odd = (await init(git, join(tempDir, 'odd'), { initialBranch: 'main' })) as WorktreeRepo;
+    const odd = (await initRepo(git, join(tempDir, 'odd'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
     const commit = await raw(odd, ['commit', '--allow-empty', '-m', 'one']);
     expect(commit.exitCode).toBe(0);
     await writeFile(join(odd.workdir, '.git/refs/heads/t\u2028x'), `${'1'.repeat(40)}\n`);
@@ -177,7 +179,7 @@ describe('showRef', () => {
   });
 
   it('a stale alternates entry does not turn the listed refs into an error', async () => {
-    const stale = (await init(git, join(tempDir, 'stale'), {
+    const stale = (await initRepo(git, join(tempDir, 'stale'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     const commit = await raw(stale, ['commit', '--allow-empty', '-m', 'one']);

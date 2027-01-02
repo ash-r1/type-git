@@ -6,11 +6,11 @@ import { mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { raw } from './repository.js';
 import { stashBranch, stashCreate, stashList, stashStore } from './stash.js';
@@ -41,7 +41,7 @@ describe('stashCreate, stashStore and stashBranch', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'f'), 'one\n');
     await run(['add', 'f']);
     await run(['commit', '-m', 'first']);
@@ -113,11 +113,15 @@ describe('stashCreate, stashStore and stashBranch', () => {
   });
 
   it('ignores a dirty submodule, as Git does', async () => {
-    const sub = (await init(git, join(tempDir, 'sub'), { initialBranch: 'main' })) as WorktreeRepo;
+    const sub = (await initRepo(git, join(tempDir, 'sub'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
     await writeFile(join(sub.workdir, 's'), 's\n');
     await raw(sub, ['add', 's']);
     await raw(sub, ['commit', '-m', 's']);
-    const sup = (await init(git, join(tempDir, 'sup'), { initialBranch: 'main' })) as WorktreeRepo;
+    const sup = (await initRepo(git, join(tempDir, 'sup'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
     const add = await raw(sup, [
       '-c',
       'protocol.file.allow=always',
@@ -135,7 +139,7 @@ describe('stashCreate, stashStore and stashBranch', () => {
   });
 
   it('throws when Git fails, such as on an unborn branch', async () => {
-    const empty = (await init(git, join(tempDir, 'empty'))) as WorktreeRepo;
+    const empty = (await initRepo(git, join(tempDir, 'empty'))) as WorktreeRepo;
     await writeFile(join(empty.workdir, 'f'), 'x\n');
     await raw(empty, ['add', 'f']);
     await expect(stashCreate(empty)).rejects.toBeInstanceOf(GitError);

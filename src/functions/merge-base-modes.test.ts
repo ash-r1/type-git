@@ -8,11 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { init } from './git/init.js';
+import { mergeBaseForkPointEx } from './extended/merge-base.js';
 import { openRepo } from './git/open.js';
 import {
   mergeBase,
@@ -38,7 +39,7 @@ describe('merge-base modes', () => {
 
   async function repository(): Promise<WorktreeRepo> {
     counter += 1;
-    const repo = (await init(git, join(tempDir, `repo-${counter}`), {
+    const repo = (await initRepo(git, join(tempDir, `repo-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await run(repo, ['commit', '--allow-empty', '-m', 'root']);
@@ -273,7 +274,7 @@ describe('merge-base modes', () => {
     expect(await mergeBaseForkPoint(repo, 'lw', 'topic')).toBe(fork);
   });
 
-  it('mergeBaseForkPoint throws when Git cannot read commit or a commit in the walk', async () => {
+  it('mergeBaseForkPointEx throws when Git cannot read commit or a commit in the walk', async () => {
     const repo = await repository();
     await commitOn(repo, 'main', 'b');
     await run(repo, ['branch', 'topic']);
@@ -283,9 +284,28 @@ describe('merge-base modes', () => {
     await run(repo, ['checkout', '-q', 'main']);
     const objects = join(repo.workdir, '.git', 'objects');
     await unlink(join(objects, t1.slice(0, 2), t1.slice(2)));
-    await expect(mergeBaseForkPoint(repo, 'main', 'topic')).rejects.toBeInstanceOf(GitError);
+    await expect(mergeBaseForkPointEx(repo, 'main', 'topic')).rejects.toBeInstanceOf(GitError);
     await unlink(join(objects, t2.slice(0, 2), t2.slice(2)));
-    await expect(mergeBaseForkPoint(repo, 'main', 'topic')).rejects.toBeInstanceOf(GitError);
+    await expect(mergeBaseForkPointEx(repo, 'main', 'topic')).rejects.toBeInstanceOf(GitError);
+    // The plain function returns Git's answer, which reads like "no fork point".
+    expect(await mergeBaseForkPoint(repo, 'main', 'topic')).toBeUndefined();
+  });
+
+  it('mergeBaseForkPointEx answers as the plain function where Git finds a fork point or none', async () => {
+    const repo = await repository();
+    const root = await run(repo, ['rev-parse', 'HEAD']);
+    await run(repo, ['branch', 'topic']);
+    await commitOn(repo, 'topic', 't');
+    expect(await mergeBaseForkPointEx(repo, 'main', 'topic')).toBe(root);
+    await run(repo, ['checkout', '-q', '--orphan', 'other']);
+    await run(repo, ['commit', '--allow-empty', '-m', 'other root']);
+    expect(await mergeBaseForkPointEx(repo, 'main', 'other')).toBeUndefined();
+    await run(repo, ['branch', '1234567890123456789012345678901234567890', 'main']);
+    expect(
+      await mergeBaseForkPointEx(repo, '1234567890123456789012345678901234567890', 'other'),
+    ).toBeUndefined();
+    await expect(mergeBaseForkPointEx(repo, 'missing', 'other')).rejects.toBeInstanceOf(GitError);
+    await expect(mergeBaseForkPointEx(repo, '-x')).rejects.toThrow('mergeBaseForkPointEx: ref');
   });
 
   it('mergeBaseForkPoint returns undefined without a fork point and throws for a missing ref', async () => {

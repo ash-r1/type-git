@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -32,7 +33,7 @@ describe('revParse list queries with an empty pattern', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     const git: GitContext = { runtime: createNodeAdapters(), env };
-    repo = (await tg.init(git, join(base, 'work'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(base, 'work'), { initialBranch: 'main' })) as WorktreeRepo;
     await tg.raw(repo, ['commit', '--allow-empty', '-m', 'first']);
     await tg.raw(repo, ['commit', '--allow-empty', '-m', 'second']);
     await tg.raw(repo, ['branch', 'other', 'HEAD~1']);

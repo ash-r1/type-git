@@ -8,13 +8,13 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { initRepo } from '../../../test/support/init-repo.js';
 import { createNodeAdapters } from '../../adapters/node/index.js';
 import type { GitContext } from '../../core/context.js';
 import type { WorktreeRepo } from '../../core/repo.js';
 import { GitArgumentError, GitError } from '../../core/types.js';
 import { branchCreate, branchSetUpstream } from '../branch.js';
 import { commit } from '../commit.js';
-import { init } from '../git/init.js';
 import { openRepo } from '../git/open.js';
 import { merge } from '../merge.js';
 import { raw } from '../repository.js';
@@ -72,7 +72,7 @@ describe('plain commit and merge, and their Ex versions', () => {
       },
     };
     count++;
-    repo = (await init(git, join(tempDir, `repo-${count}`), {
+    repo = (await initRepo(git, join(tempDir, `repo-${count}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'f'), 'base\n');

@@ -185,7 +185,16 @@ describe('final scalar constraints', () => {
     }
     expect(native.status, native.stderr).toBe(0);
     expect(native.stderr).not.toContain('--depth is ignored');
-    await tg.clone(git, source, destination, { depth });
+    // A depth outside 1 to 2147483647 is read differently by some builds, so the light API,
+    // which does not probe the build, refuses it; Git's own reading is still checked below.
+    const cloned = await tg.clone(git, source, destination, { depth }).then(
+      () => true,
+      (error: unknown) => {
+        expect(error).toBeInstanceOf(GitArgumentError);
+        return false;
+      },
+    );
+    expect(cloned).toBe(depth >= 1 && depth <= 2147483647);
     // transport.c uses strtol (not atoi), then stores the value in an int.
     // LLP64 can therefore fetch a different history after the initial check.
     const minimum = -(1n << BigInt(transportLongBits - 1));
@@ -195,7 +204,9 @@ describe('final scalar constraints', () => {
     const converted = Number(BigInt.asIntN(32, clamped));
     const expectedCount = converted > 0 ? String(Math.min(3, converted)) : '3';
     const expectedShallow = converted > 0 && converted < 3 ? 'true' : 'false';
-    for (const path of [`${destination}-native`, destination]) {
+    for (const path of cloned
+      ? [`${destination}-native`, destination]
+      : [`${destination}-native`]) {
       for (const [words, expected] of [
         [['rev-list', '--count', 'HEAD'], expectedCount],
         [['rev-parse', '--is-shallow-repository'], expectedShallow],

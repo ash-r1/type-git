@@ -61,7 +61,7 @@ const plain = {
 
 `checkVersion(ctx, { minimum: '2.38.0' })` で任意の最低バージョンを要求できます。条件を満たさないときは、クライアントのファクトリと同じく kind が `'UnsupportedGitVersion'` の `GitError` を投げます。
 
-`init(ctx, path, { initialBranch })` は、`--initial-branch` のないGit 2.28未満でも動作します。Gitがこのオプションを拒否した場合、type-gitはバージョンを事前に調べることなく、オプションなしで初期化してから `git symbolic-ref` で `HEAD` をそのブランチに向けます。
+`init(ctx, path, { initialBranch })` は、`--initial-branch` のないGit 2.28未満でも動作します（0.12 の後のリリースでこの回避は削除しました）。Gitがこのオプションを拒否した場合、type-gitはバージョンを事前に調べることなく、オプションなしで初期化してから `git symbolic-ref` で `HEAD` をそのブランチに向けます。
 
 ## リポジトリはハンドルになる
 

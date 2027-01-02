@@ -46,6 +46,7 @@ export const statusConstraints = [
     kind: 'integer',
     key: 'findRenames',
     min: 1,
+    max: 2147483647,
     allowBoolean: true,
     origin: 'type-git',
     reason: 'A rename threshold is a whole percentage.',

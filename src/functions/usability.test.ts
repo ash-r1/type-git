@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { commandArguments } from '../commands/build.js';
 import type { GitContext } from '../core/context.js';
@@ -15,7 +16,6 @@ import { GitArgumentError, GitError } from '../core/types.js';
 import { add } from './add.js';
 import { mergeEx as merge } from './extended/merge.js';
 import { clone } from './git/clone.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { log } from './log.js';
 import { merge as mergeOnce } from './merge.js';
@@ -40,7 +40,7 @@ describe('usability fixes', () => {
 
   async function fresh(): Promise<WorktreeRepo> {
     counter += 1;
-    const target = (await init(git, join(tempDir, `repo-${counter}`), {
+    const target = (await initRepo(git, join(tempDir, `repo-${counter}`), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await writeFile(join(target.workdir, 'f'), 'base\n');

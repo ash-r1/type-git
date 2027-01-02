@@ -647,7 +647,7 @@ The helpers require at least one literal argument, including an empty completion
 
 ## Object-filter grammar and parser history
 
-The shared `object-filter` scalar parser models `list-objects-filter-options.c`, `parse.c`, `object.c`, and `url.c` from Git 2.55. It validates blob limits, tree depths, object types, sparse object references, and nested combined filters. Base-0 numbers and k/m/g suffixes use the selected executable's 32- or 64-bit C long maximum. ABI-dependent values use the existing build-options probe; values valid on every supported width need no probe. `sparse:oid=` accepts even an empty name at this stage; object resolution remains Git's responsibility. Combined filters discard empty components (Git 2.54 and later), reject unescaped reserved bytes, and percent-decode each component before parsing it. Older Git parses each empty `+`-separated component and rejects it as `invalid filter-spec`; when a filter contains one, the strict `command()` runner selects the executable's behavior with a read-only `clone --filter=combine:blob:none+ -h` probe, and unrecognized probe output leaves validation to native execution. The convenience functions (`clone`, `fetch`, `submoduleUpdate`) do not probe: Git refuses such a filter itself while parsing its options, before any transfer. Malformed percent escapes and `%00` remain literal, as in Git.
+The shared `object-filter` scalar parser models `list-objects-filter-options.c`, `parse.c`, `object.c`, and `url.c` from Git 2.55. It validates blob limits, tree depths, object types, sparse object references, and nested combined filters. Base-0 numbers and k/m/g suffixes use the selected executable's 32- or 64-bit C long maximum. In the strict `command()` runner, ABI-dependent values use the existing build-options probe; values valid on every supported width need no probe. The convenience functions refuse ABI-dependent values instead of probing. `sparse:oid=` accepts even an empty name at this stage; object resolution remains Git's responsibility. Combined filters discard empty components (Git 2.54 and later), reject unescaped reserved bytes, and percent-decode each component before parsing it. Older Git parses each empty `+`-separated component and rejects it as `invalid filter-spec`; when a filter contains one, the strict `command()` runner selects the executable's behavior with a read-only `clone --filter=combine:blob:none+ -h` probe, and unrecognized probe output leaves validation to native execution. The convenience functions (`clone`, `fetch`, `submoduleUpdate`) do not probe: Git refuses such a filter itself while parsing its options, before any transfer. Malformed percent escapes and `%00` remain literal, as in Git.
 
 Clone and fetch enable `auto`. Their shared option group contains before-token constraints and ordered state effects. Auto cannot coexist with any other positive filter, including another auto. Clearing permits a new choice, but an implicit conversion from a simple filter to a combined filter clears Git's `allow_auto_filter` flag permanently. An explicitly supplied `combine:` does not make that conversion. The schema preserves this observable difference, including after `--no-filter`.
 
@@ -738,9 +738,10 @@ math and final scalar rules share that order. The newer backfill size_t binding
 has no observed older implementation (2.25/2.47 lack the command) and retains its
 strict sign policy instead of inventing an old-command alternative.
 
-Resolved scalar dimensions flow through transition and final-rule checks. Clone
-and submodule convenience filter validation similarly observes the selected
-sign/long profile when needed; an unknown frontend retains native validation.
+Resolved scalar dimensions flow through transition and final-rule checks. The
+convenience functions (clone, fetch, submodule update, cherry-pick, revert) do
+not observe the selected profile: they accept only values valid under every
+sign, long and atoi profile, and a depth or mainline from 1 to 2147483647.
 The old-profile clone regression uses a nonempty file:// repository and compares
 HEAD and the stored partial-clone filter against native Git. Each parser family
 and sign profile must validate the complete literal tuple, preserving known-bad

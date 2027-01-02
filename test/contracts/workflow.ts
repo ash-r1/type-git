@@ -45,7 +45,9 @@ export async function checkWorkflowContract(
   };
 
   // --- history on a single branch -------------------------------------------------------------
-  const repo = worktree(await tg.init(git, `${directory}/work`, { initialBranch: 'main' }));
+  // Two calls, so the contract holds on Git before 2.28, which has no --initial-branch.
+  const repo = worktree(await tg.init(git, `${directory}/work`));
+  await tg.symbolicRef(repo, 'HEAD', 'refs/heads/main');
   await identify(repo);
   await files.write(`${repo.workdir}/a.txt`, 'one\n');
   await tg.add(repo, 'a.txt');
@@ -135,7 +137,7 @@ export async function checkWorkflowContract(
 
   // --- remote round trip ----------------------------------------------------------------------
   const origin = `${directory}/origin.git`;
-  await tg.init(git, origin, { bare: true, initialBranch: 'main' });
+  await tg.symbolicRef(await tg.init(git, origin, { bare: true }), 'HEAD', 'refs/heads/main');
   await tg.remoteAdd(repo, 'origin', origin);
   await tg.push(repo, { remote: 'origin', refspec: 'main', setUpstream: true });
   await tg.push(repo, { remote: 'origin', tags: true });

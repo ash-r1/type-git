@@ -188,7 +188,14 @@ export type Constraint = Evidence & {
       }
     | { kind: 'range'; key: string; min: number; max?: number; when?: Predicate }
     | { kind: 'eachInteger'; key: string; min: number }
-    | { kind: 'integer'; key: string; min: number; allowBoolean?: boolean }
+    | {
+        kind: 'integer';
+        key: string;
+        min: number;
+        /** The light options set the range of a C `int`, which every Git build reads alike. */
+        max?: number;
+        allowBoolean?: boolean;
+      }
   );
 
 /** Evaluate one normalized-state predicate without invoking Git. */
@@ -528,7 +535,9 @@ function violates(
       return (
         value !== undefined &&
         !(rule.allowBoolean && typeof value === 'boolean') &&
-        (!Number.isSafeInteger(value) || (value as number) < rule.min)
+        (!Number.isSafeInteger(value) ||
+          (value as number) < rule.min ||
+          (rule.max !== undefined && (value as number) > rule.max))
       );
     }
   }

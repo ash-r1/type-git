@@ -228,10 +228,10 @@ export async function clone(
   // Validate and build from one snapshot: see snapshotOptions.
   const opts = snapshotOptions(options, CLONE_OPTION_KEYS);
   const runner = baseRunner.forCall(opts?.env);
-  // Check operands before option probes can spawn Git.
+  // Check operands before the option checks.
   const checkedUrl = checkedOperand('clone', 'url', url);
   const checkedPath = checkedOperand('clone', 'path', path);
-  // Config keys are checked here too, before any probe.
+  // Config keys are checked here too, before the option checks.
   const args = buildCloneArgs(opts);
   await runner.validateFilterOptions({ type: 'global' }, 'clone', opts, {
     signal: opts?.signal,

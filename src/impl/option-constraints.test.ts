@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { processEnv } from '../../test/support/env.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { COMMAND_CONSTRAINTS } from '../constraints/commands.js';
 import { type Assignment, assignments } from '../constraints/explore.js';
@@ -62,7 +63,7 @@ describe('option constraints against independent Git executions', () => {
       inheritEnv: false,
       env: environment,
     };
-    repo = await tg.init(git, join(root, 'source'));
+    repo = await initRepo(git, join(root, 'source'));
     await tg.raw(repo, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     await writeFile(join(repo.workdir, 'file'), 'initial\n');
     await tg.add(repo, 'file');
@@ -139,6 +140,10 @@ describe('option constraints against independent Git executions', () => {
       0o400,
       0o044,
       0o1600,
+      -1,
+      -0o177,
+      2 ** 31 - 1,
+      -(2 ** 31),
       1.5,
     ] as const) {
       const spelled =
@@ -152,12 +157,21 @@ describe('option constraints against independent Git executions', () => {
       const native = raw(['init', '-q', ...spelled, target()]);
       const label = `${String(shared)}: ${native.stderr}`;
       if (native.status === 0) {
-        await expect(tg.init(git, target(), { shared }), label).resolves.toBeDefined();
+        await expect(initRepo(git, target(), { shared }), label).resolves.toBeDefined();
       } else {
-        await expect(tg.init(git, target(), { shared }), label).rejects.toBeInstanceOf(
+        await expect(initRepo(git, target(), { shared }), label).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
+    }
+    // Outside the C int range, a 64-bit long keeps the low 32 bits of the mode and a 32-bit one
+    // saturates it, so the same value means different modes: refused before Git runs.
+    for (const shared of [2 ** 31 + 0o600, 2 ** 32 + 0o660, -(2 ** 31) - 1]) {
+      const directory = target();
+      await expect(tg.init(git, directory, { shared }), String(shared)).rejects.toThrow(
+        'init: shared must be from',
+      );
+      expect(existsSync(directory)).toBe(false);
     }
     // check_refname_format of refs/heads/<name> decides the initial branch; Git refuses a bad
     // name only after creating the repository files, so type-git refuses it before running.
@@ -165,8 +179,12 @@ describe('option constraints against independent Git executions', () => {
       const valid = raw(['check-ref-format', `refs/heads/${name}`]).status === 0;
       const directory = target();
       if (valid) {
-        await expect(tg.init(git, directory, { initialBranch: name }), name).resolves.toBeDefined();
+        await expect(
+          initRepo(git, directory, { initialBranch: name }),
+          name,
+        ).resolves.toBeDefined();
       } else {
+        // Refused before Git runs, so on every Git version.
         await expect(tg.init(git, directory, { initialBranch: name }), name).rejects.toBeInstanceOf(
           GitArgumentError,
         );
@@ -175,7 +193,45 @@ describe('option constraints against independent Git executions', () => {
     }
     expect(raw(['-C', root, 'init', '-q', '']).status).not.toBe(0);
     // @ts-expect-error -- the empty literal is a type error; this checks the runtime refusal
-    await expect(tg.init(git, '')).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(initRepo(git, '')).rejects.toBeInstanceOf(GitArgumentError);
+  });
+
+  it('refuses numbers outside the C int range, which Git builds read differently', async () => {
+    // A 64-bit long narrows 4294967297 to 1 where a 32-bit one saturates it.
+    const head = await tg.revParse(repo, 'HEAD');
+    const refused: [string, () => Promise<unknown>][] = [
+      ['fetch.deepen', () => tg.fetch(repo, { remote: 'origin', deepen: 4294967297 })],
+      ['fetch.deepen', () => tg.fetch(repo, { remote: 'origin', deepen: 2147483648 })],
+      ['pull.deepen', () => tg.pull(repo, { remote: 'origin', deepen: 2147483648 })],
+      ['pull.depth', () => tg.pull(repo, { remote: 'origin', depth: 4294967297 })],
+      ['fetch.jobs', () => tg.fetch(repo, { remote: 'origin', jobs: 4294967297 })],
+      ['log.maxCount', () => tg.log(repo, { maxCount: 4294967297 })],
+      ['log.skip', () => tg.log(repo, { skip: -4294967295 })],
+      ['diff.context', () => tg.diff(repo, 'HEAD', { context: 2147483648 })],
+      ['diff.renameLimit', () => tg.diff(repo, 'HEAD', { renameLimit: 4294967297 })],
+      ['lsTree.abbrev', () => tg.lsTree(repo, head, { abbrev: 4294967297 })],
+    ];
+    for (const [id, call] of refused) {
+      await expect(call(), id).rejects.toThrow(`[${id}]`);
+    }
+    // Checked in the functions themselves, with the same range.
+    const checked: [string, () => Promise<unknown>][] = [
+      ['tagList: lines', () => tg.tagList(repo, { lines: 4294967297 })],
+      ['merge: log', () => tg.merge(repo, 'HEAD', { log: 2147483648 })],
+      ['pull: log', () => tg.pull(repo, { remote: 'origin', log: 4294967297 })],
+      ['submoduleSummary: limit', () => tg.submoduleSummary(repo, { limit: 4294967297 })],
+      ['revParse: short', () => tg.revParse(repo, 'HEAD', { short: 2 ** 32 + 40 })],
+      ['lfsMigrateInfo: top', () => tg.lfsMigrateInfo(repo, { top: 2 ** 32 + 1 })],
+    ];
+    for (const [prefix, call] of checked) {
+      await expect(call(), prefix).rejects.toThrow(`${prefix} must be an integer from -2147483648`);
+    }
+    await expect(tg.fetch(repo, { remote: 'origin', filter: 'blob:limit=4g' })).rejects.toThrow(
+      '[fetch.filter-grammar]',
+    );
+    // The bounds themselves pass the check (Git may still refuse them).
+    expect(await tg.revParse(repo, 'HEAD', { short: 2147483647 })).toMatch(/^[0-9a-f]{40,64}$/);
+    expect((await tg.log(repo, { maxCount: 2147483647 })).length).toBeGreaterThan(0);
   });
 
   it('preserves boolean ls-tree abbreviation for worktree and bare repositories', async () => {
@@ -1844,7 +1900,7 @@ describe('option constraints against independent Git executions', () => {
   });
 
   it('passes accepted force/lease and tag combinations through to Git', async () => {
-    const remote = await tg.init(git, join(root, 'remote'), { bare: true });
+    const remote = await initRepo(git, join(root, 'remote'), { bare: true });
     await tg.remoteAdd(repo, 'origin', remote.gitDir);
     await tg.push(repo, {
       remote: 'origin',

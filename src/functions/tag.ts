@@ -11,6 +11,7 @@ import {
 import { validateOptions } from '../core/option-rules.js';
 import type { Repo, TagCreateOpts, TagInfo, TagListOpts, TagObjectType } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { checkedCInt } from '../internal/c-int.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { outputLines, parseLines } from '../parsers/index.js';
 
@@ -34,7 +35,7 @@ export async function tagList(repo: Repo, opts?: TagListOpts & ExecOpts): Promis
 
   // New options
   if (opts?.lines !== undefined) {
-    args.push(`-n${opts.lines}`);
+    args.push(`-n${checkedCInt('tagList', 'lines', opts.lines)}`);
   }
 
   if (opts?.contains !== undefined) {

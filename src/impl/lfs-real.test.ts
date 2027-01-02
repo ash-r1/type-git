@@ -21,6 +21,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { type LfsTestServer, startLfsServer } from '../../test/support/lfs-server.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
@@ -110,10 +111,10 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
     await tg.globalLfsInstall(git, { skipRepo: true });
 
     const originPath = join(tempDir, 'origin.git');
-    await tg.init(git, originPath, { bare: true, initialBranch: 'main' });
+    await initRepo(git, originPath, { bare: true, initialBranch: 'main' });
     originUrl = pathToFileURL(originPath).href;
 
-    source = asWorktree(await tg.init(git, join(tempDir, 'source'), { initialBranch: 'main' }));
+    source = asWorktree(await initRepo(git, join(tempDir, 'source'), { initialBranch: 'main' }));
     await tg.configSet(source, 'user.name', 'LFS test');
     await tg.configSet(source, 'user.email', 'lfs@example.com');
     await tg.lfsInstall(source);
@@ -347,7 +348,7 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
         : ['st*r.bin', 'q?.bin', 'back\\slash.bin', 'trail.bin ', 'tab.bin\t']),
     ];
     const work = asWorktree(
-      await tg.init(git, join(tempDir, 'special'), { initialBranch: 'main' }),
+      await initRepo(git, join(tempDir, 'special'), { initialBranch: 'main' }),
     );
     await tg.configSet(work, 'user.name', 'LFS test');
     await tg.configSet(work, 'user.email', 'lfs@example.com');
@@ -364,7 +365,7 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
     await tg.add(work, ['.']);
     await tg.commit(work, { message: 'Add special LFS paths' });
     const specialOrigin = join(tempDir, 'special.git');
-    await tg.init(git, specialOrigin, { bare: true, initialBranch: 'main' });
+    await initRepo(git, specialOrigin, { bare: true, initialBranch: 'main' });
     await tg.remoteAdd(work, 'origin', pathToFileURL(specialOrigin).href);
     await tg.push(work, { remote: 'origin', refspec: 'main' });
 

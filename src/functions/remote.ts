@@ -191,7 +191,11 @@ export async function remoteRename(
  * Wraps: `git remote get-url <name>`
  *
  * Resolves with the first URL, or with `all: true` with every URL (`--all`). Throws `GitError`
- * when the remote does not exist, unless `allowMissing` is `true`.
+ * when the remote does not exist, unless `allowMissing` is `true`: then Git's exit code 2, which
+ * Git 2.30 and later give only for a remote that is not configured, resolves with `undefined`.
+ * Older Git exits with 128 for a missing remote as for any other failure, so there `allowMissing`
+ * still throws; `remoteList` lists the configured remotes there (also one defined only in global or
+ * system configuration, which `get-url` does not find).
  */
 export function remoteGetUrl(
   repo: Repo,
@@ -259,18 +263,6 @@ export async function remoteGetUrl(
     // Git 2.30+ exits with 2 only for a remote that is not configured in the repository.
     if (result.exitCode === 2) {
       return undefined;
-    }
-    // Older Git dies with 128 for it too. Tell that apart from other failures by whether
-    // `git remote` knows the name, without depending on the (translated) message.
-    if (result.exitCode === 128) {
-      const remotes = await runner.run(context, ['remote'], { signal: opts.signal });
-      if (
-        remotes.exitCode === 0 &&
-        !remotes.aborted &&
-        !remotes.stdout.split(/\r?\n/).includes(name)
-      ) {
-        return undefined;
-      }
     }
   }
   runner.checkResult(context, args, result);

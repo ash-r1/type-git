@@ -5,7 +5,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
+import { StrictCommandRunner } from '../strict/command-runner.js';
 import { CliRunner } from './cli-runner.js';
+
+/** The strict runner probes the build; the light functions refuse build-dependent values instead. */
+const strictSign = (runner: CliRunner, opts?: Parameters<StrictCommandRunner['runCommand']>[4]) =>
+  new StrictCommandRunner(runner).runCommand(
+    { type: 'global' },
+    'pack-objects',
+    [['--max-pack-size', '-0'], ['-h']],
+    true,
+    opts,
+  );
 
 describe('repository-requiring probes in global contexts', () => {
   const originalCwd = process.cwd();
@@ -27,17 +38,13 @@ describe('repository-requiring probes in global contexts', () => {
       adapters.fs as Required<typeof adapters.fs>,
       'createTempDirectory',
     );
-    const outcome = await new CliRunner(adapters)
-      .validateFilterOptions(
-        { type: 'global' },
-        'clone',
-        { filter: 'blob:limit=-1' },
-        { env: { GIT_CEILING_DIRECTORIES: root } },
-      )
-      .then(
-        () => 'accepted',
-        (error: Error) => error.name,
-      );
+    const outcome = await strictSign(new CliRunner(adapters), {
+      env: { GIT_CEILING_DIRECTORIES: root },
+    }).then(
+      () => 'accepted',
+      (error: Error) => error.name,
+    );
+    expect(createTempDirectory).toHaveBeenCalled();
     for (const result of createTempDirectory.mock.results) {
       expect(existsSync(await (result.value as Promise<string>))).toBe(false);
     }
@@ -71,12 +78,10 @@ describe('repository-requiring probes in global contexts', () => {
     );
     const signal = new AbortController().signal;
     await expect(
-      new CliRunner(adapters, { gitBinary: 'selected-git' }).validateFilterOptions(
-        { type: 'global' },
-        'clone',
-        { filter: 'blob:limit=-1' },
-        { env: { PATH: '/selected' }, signal },
-      ),
+      strictSign(new CliRunner(adapters, { gitBinary: 'selected-git' }), {
+        env: { PATH: '/selected' },
+        signal,
+      }),
     ).rejects.toThrow();
     const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
     expect(calls.map((options) => options.argv)).toEqual([
@@ -114,12 +119,9 @@ describe('repository-requiring probes in global contexts', () => {
     const onAudit = vi.fn();
     const onTrace = vi.fn();
     await expect(
-      new CliRunner(adapters, { audit: { onAudit, onTrace } }).validateFilterOptions(
-        { type: 'global' },
-        'clone',
-        { filter: 'blob:limit=-1' },
-        { env: { GIT_TRACE_SETUP: '1' } },
-      ),
+      strictSign(new CliRunner(adapters, { audit: { onAudit, onTrace } }), {
+        env: { GIT_TRACE_SETUP: '1' },
+      }),
     ).rejects.toThrow();
     const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
     expect(calls).toHaveLength(2);

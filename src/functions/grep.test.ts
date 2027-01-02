@@ -7,11 +7,11 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { GrepLinesOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { init } from './git/init.js';
 import { grep, grepFiles, parseGrepOutput } from './grep.js';
 import { raw } from './repository.js';
 
@@ -38,7 +38,7 @@ describe('grep', () => {
       '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
     );
     git = { runtime: createNodeAdapters(), env };
-    repo = (await init(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
+    repo = (await initRepo(git, join(tempDir, 'repo'), { initialBranch: 'main' })) as WorktreeRepo;
     await writeFile(join(repo.workdir, 'a'), 'foo bar\nbaz Foo\nnothing\n');
     await writeFile(join(repo.workdir, 'bin'), 'x\0foo\n');
     await mkdir(join(repo.workdir, 'd', 'e'), { recursive: true });
@@ -187,7 +187,9 @@ describe('grep', () => {
   });
 
   it('leaves submodules out unless asked, whatever submodule.recurse says', async () => {
-    const sub = (await init(git, join(tempDir, 'sub'), { initialBranch: 'main' })) as WorktreeRepo;
+    const sub = (await initRepo(git, join(tempDir, 'sub'), {
+      initialBranch: 'main',
+    })) as WorktreeRepo;
     await writeFile(join(sub.workdir, 'sf'), 'foo in sub\n');
     await raw(sub, ['add', 'sf']);
     await raw(sub, ['commit', '-m', 'sub']);
@@ -265,7 +267,7 @@ describe('grep', () => {
   });
 
   it('throws when Git cannot read an object instead of returning a partial result', async () => {
-    const broken = (await init(git, join(tempDir, 'unreadable'), {
+    const broken = (await initRepo(git, join(tempDir, 'unreadable'), {
       initialBranch: 'main',
     })) as WorktreeRepo;
     await writeFile(join(broken.workdir, 'f.txt'), 'needle\n');

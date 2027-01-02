@@ -9,6 +9,7 @@ import {
 import { validateOptions } from '../core/option-rules.js';
 import type { PullOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
+import { checkedCInt } from '../internal/c-int.js';
 import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { negotiationTipArgs, serverOptionArgs } from '../internal/transport.js';
 
@@ -133,7 +134,7 @@ export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Prom
     } else if (opts.log === true) {
       args.push('--log');
     } else if (typeof opts.log === 'number') {
-      args.push(`--log=${opts.log}`);
+      args.push(`--log=${checkedCInt('pull', 'log', opts.log)}`);
     }
   }
 

@@ -15,10 +15,11 @@ export const lsTreeConstraints = [
     kind: 'integer',
     key: 'abbrev',
     allowBoolean: true,
-    min: Number.MIN_SAFE_INTEGER,
+    min: -2147483648,
+    max: 2147483647,
     origin: 'type-git',
     reason:
-      'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
+      'Numeric options use integers from -2147483648 to 2147483647: Git reads them into an int, and builds read a larger value differently.',
     source: contract,
   },
 ] as const satisfies readonly Constraint[];

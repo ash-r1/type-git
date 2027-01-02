@@ -58,7 +58,7 @@ export async function isAncestor(
 const DAMAGED_COMMIT =
   /^error: (?:(?:Could not read|could not parse commit|bogus commit object|bad parents in commit|bad tree pointer(?: [0-9a-f]+)? in commit) [0-9a-f]+|Object [0-9a-f]+ not a commit)$/m;
 
-async function mergeBaseList(
+export async function mergeBaseList(
   repo: Repo,
   args: string[],
   opts: ExecOpts | undefined,
@@ -183,16 +183,16 @@ export async function mergeBaseIndependent(
 /**
  * The point where `commit` forked from `ref`, using the reflog of `ref`
  *
- * Wraps: `git merge-base --fork-point <ref> [<commit>]`
+ * Wraps: `git merge-base --fork-point <ref> [<commit>]`, one Git process
  *
- * `commit` defaults to `HEAD`. Returns `undefined` when Git finds no fork point (exit 1): when
- * neither `ref` nor its reflog holds an ancestor of `commit`. A `ref` that names no ref or is
- * ambiguous, or a `commit` that does not resolve to a commit, throws `GitError`. Reflog entries
- * whose commit is gone (after a history rewrite and gc) are skipped, as Git skips them. Before
- * answering `undefined`, plain `merge-base` checks that `commit` and the history between `ref`
- * and `commit` can be read. Git before 2.56 reports a commit it cannot read in the walk from an
- * older reflog entry, or a parent there that is not a commit, like a skipped entry, so in a
- * damaged repository it can still answer `undefined` there; Git 2.56 fails.
+ * `commit` defaults to `HEAD`. Returns Git's answer as it is: the fork point, or `undefined` when
+ * Git exits with 1, which it does both when neither `ref` nor its reflog holds an ancestor of
+ * `commit` and when it cannot read `commit` or a commit in its walk (Git prints nothing, or only a
+ * line this function treats as a skipped entry). So `undefined` cannot tell "no fork point" from a
+ * damaged repository; `mergeBaseForkPointEx` asks Git again to tell them apart. A `ref` that
+ * names no ref or is ambiguous, or a `commit` that Git reports as not a commit, throws `GitError`.
+ * Reflog entries whose commit is gone (after a history rewrite and gc) are skipped, as Git skips
+ * them.
  *
  * @example
  * ```typescript
@@ -205,42 +205,22 @@ export async function mergeBaseForkPoint(
   commit?: string,
   opts?: ExecOpts,
 ): Promise<string | undefined> {
-  const args = ['merge-base', '--fork-point', checkedRevision('mergeBaseForkPoint', 'ref', ref)];
-  if (commit !== undefined) {
-    args.push(checkedRevision('mergeBaseForkPoint', 'commit', commit));
-  }
-  const [point] = await mergeBaseList(repo, args, opts, { skipsUnreadable: true });
-  if (point === undefined) {
-    // Git also answers "none" when it cannot read `commit` (with nothing on stderr) or a commit
-    // in the walk (with the line skipped above, before Git 2.56). Plain merge-base fails on both
-    // and exits 1 only for unrelated histories. A ref named like an object id would be read as
-    // that object here, so then only `commit` is checked.
-    const { runner: repoRunner, context } = repoStateOf(repo);
-    const runner = repoRunner.forCall(opts?.env);
-    const commitArg = commit === undefined ? 'HEAD' : (args[3] as string);
-    const check = [
-      'merge-base',
-      /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(ref) ? commitArg : (args[2] as string),
-      commitArg,
-    ];
-    const result = await runner.run(context, check, {
-      signal: opts?.signal,
-      env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() },
-    });
-    if (
-      result.aborted ||
-      result.signal ||
-      (result.exitCode !== 0 &&
-        !(result.exitCode === 1 && !reportsGitError(withoutStaleAlternates(result.stderr))))
-    ) {
-      runner.checkResult(context, check, result);
-      throw new GitError('NonZeroExit', `git merge-base failed: ${result.stderr.trim()}`, {
-        argv: ['git', ...check],
-        exitCode: result.exitCode,
-        stdout: result.stdout,
-        stderr: result.stderr,
-      });
-    }
-  }
+  const [point] = await mergeBaseList(
+    repo,
+    forkPointArgv('mergeBaseForkPoint', ref, commit),
+    opts,
+    {
+      skipsUnreadable: true,
+    },
+  );
   return point;
+}
+
+/** `merge-base --fork-point <ref> [<commit>]`, with both checked for the named function. */
+export function forkPointArgv(fn: string, ref: string, commit: string | undefined): string[] {
+  const args = ['merge-base', '--fork-point', checkedRevision(fn, 'ref', ref)];
+  if (commit !== undefined) {
+    args.push(checkedRevision(fn, 'commit', commit));
+  }
+  return args;
 }

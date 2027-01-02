@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withoutRepositoryEnv } from '../../test/support/git-env.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { init } from './git/init.js';
 import { openRepo } from './git/open.js';
 import { log } from './log.js';
 import { logFiles } from './log-files.js';
@@ -48,7 +48,7 @@ describe('logFiles', () => {
 
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-log-files-'));
-    repo = (await init(
+    repo = (await initRepo(
       { runtime: createNodeAdapters(), home: join(root, 'home'), env: identity },
       join(root, 'repo'),
       { initialBranch: 'main' },

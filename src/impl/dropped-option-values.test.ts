@@ -200,7 +200,7 @@ describe('option values outside the type', () => {
       'merge: cleanup must not',
     ],
     ['pull cleanup', (r) => tg.pull(r, { cleanup: '' }), 'pull: cleanup must not be empty'],
-    ['fetch filter', (r) => tg.fetch(r, { filter: '' }), 'fetch: filter must not be empty'],
+    ['fetch filter', (r) => tg.fetch(r, { filter: '' }), 'fetch: [fetch.filter-grammar]'],
     ['fetch shallowExclude', (r) => tg.fetch(r, { shallowExclude: '' }), 'fetch: shallowExclude'],
     [
       'pull shallowExclude item',
@@ -236,7 +236,7 @@ describe('option values outside the type', () => {
     [
       'fetch null filter',
       (r) => tg.fetch(r, { filter: null as never }),
-      'fetch: filter must be a string',
+      'fetch: [fetch.filter-grammar]',
     ],
     [
       'rebase whitespace',

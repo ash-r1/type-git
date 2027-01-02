@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
+import { initRepo } from '../../test/support/init-repo.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { DiffOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
@@ -30,7 +31,7 @@ describe('diff mergeBase', () => {
       runtime: createNodeAdapters(),
       home: root,
     };
-    const opened = await tg.init(git, join(root, 'work'), { initialBranch: 'main' });
+    const opened = await initRepo(git, join(root, 'work'), { initialBranch: 'main' });
     if (!('workdir' in opened)) {
       throw new Error('expected a worktree');
     }
