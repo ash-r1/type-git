@@ -27,20 +27,30 @@ function withRetry<T>(options: T): T {
   return options;
 }
 
-const rmPromise = fs.promises.rm;
-fs.promises.rm = (path, options) => rmPromise(path, withRetry(options));
+// A worker that runs several test files runs this setup again; patch the functions only once.
+const PATCHED = Symbol.for('type-git.test.retry-rm');
+const patched = fs as typeof fs & { [PATCHED]?: true };
+if (patched[PATCHED] !== true) {
+  patched[PATCHED] = true;
+  patch();
+}
 
-const rmSync = fs.rmSync;
-fs.rmSync = (path, options) => rmSync(path, withRetry(options));
+function patch(): void {
+  const rmPromise = fs.promises.rm;
+  fs.promises.rm = (path, options) => rmPromise(path, withRetry(options));
 
-const rmCallback = fs.rm;
-fs.rm = ((path: fs.PathLike, options: unknown, callback?: fs.NoParamCallback) =>
-  typeof options === 'function'
-    ? rmCallback(path, options as fs.NoParamCallback)
-    : rmCallback(
-        path,
-        withRetry(options as fs.RmOptions),
-        callback as fs.NoParamCallback,
-      )) as typeof fs.rm;
+  const rmSync = fs.rmSync;
+  fs.rmSync = (path, options) => rmSync(path, withRetry(options));
 
-syncBuiltinESMExports();
+  const rmCallback = fs.rm;
+  fs.rm = ((path: fs.PathLike, options: unknown, callback?: fs.NoParamCallback) =>
+    typeof options === 'function'
+      ? rmCallback(path, options as fs.NoParamCallback)
+      : rmCallback(
+          path,
+          withRetry(options as fs.RmOptions),
+          callback as fs.NoParamCallback,
+        )) as typeof fs.rm;
+
+  syncBuiltinESMExports();
+}
