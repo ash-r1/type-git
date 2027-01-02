@@ -164,7 +164,7 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS transfer error categories', ()
 
   it('names the objects a push is missing locally', async () => {
     const lonely = asWorktree(
-      await tg.init(git, join(tempDir, 'lonely'), { initialBranch: 'main' }),
+      await initRepo(git, join(tempDir, 'lonely'), { initialBranch: 'main' }),
     );
     await tg.configSet(lonely, 'user.name', 'LFS test');
     await tg.configSet(lonely, 'user.email', 'lfs@example.com');
