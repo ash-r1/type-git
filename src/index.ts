@@ -63,6 +63,10 @@ export {
   type DiffExResult,
   diffEx,
   mergeEx,
+  openAnyRepoEx,
+  openUntrustedAnyRepo,
+  openUntrustedBareRepo,
+  openUntrustedRepo,
 } from './functions/extended/index.js';
 export { fetch } from './functions/fetch.js';
 // Context-level commands (no repository yet, or none needed)

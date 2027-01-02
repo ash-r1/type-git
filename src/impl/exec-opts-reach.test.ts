@@ -172,6 +172,14 @@ const CALLS: { [K in ExecNames]: Call } = {
   openBareRepo: ({ ctx, o, p }) =>
     tg.openBareRepo(ctx, p('origin.git'), { env: o.env, signal: o.signal }),
   openRepo: ({ ctx, o, p }) => tg.openRepo(ctx, p('repo'), { env: o.env, signal: o.signal }),
+  openAnyRepoEx: ({ ctx, o, p }) =>
+    tg.openAnyRepoEx(ctx, p('repo'), { env: o.env, signal: o.signal }),
+  openUntrustedAnyRepo: ({ ctx, o, p }) =>
+    tg.openUntrustedAnyRepo(ctx, p('repo'), { env: o.env, signal: o.signal }),
+  openUntrustedBareRepo: ({ ctx, o, p }) =>
+    tg.openUntrustedBareRepo(ctx, p('origin.git'), { env: o.env, signal: o.signal }),
+  openUntrustedRepo: ({ ctx, o, p }) =>
+    tg.openUntrustedRepo(ctx, p('repo'), { env: o.env, signal: o.signal }),
   pull: ({ repo, o }) => tg.pull(repo, o),
   push: ({ repo, o }) => tg.push(repo, o),
   raw: ({ repo, o }) => tg.raw(repo, ['status'], o),

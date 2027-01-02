@@ -59,6 +59,11 @@ describe('the signal of openRepo, openBareRepo and openAnyRepo', () => {
     };
   }
 
+  const UNTRUSTED = {
+    openRepo: 'openUntrustedRepo',
+    openBareRepo: 'openUntrustedBareRepo',
+    openAnyRepo: 'openUntrustedAnyRepo',
+  } as const;
   const cases: [Open, () => string, boolean][] = [
     ['openRepo', () => worktree, false],
     ['openBareRepo', () => bare, false],
@@ -74,7 +79,8 @@ describe('the signal of openRepo, openBareRepo and openAnyRepo', () => {
         const signals: (AbortSignal | undefined)[] = [];
         const ctx: GitContext = { runtime: recording(signals) };
         const controller = new AbortController();
-        const repo = await tg[name](ctx, path(), { signal: controller.signal, untrusted });
+        const open = untrusted ? tg[UNTRUSTED[name]] : tg[name];
+        const repo = await open(ctx, path(), { signal: controller.signal });
         expect(signals.length).toBeGreaterThan(0);
         controller.abort();
         expect(signals.map((signal) => signal?.aborted)).toEqual(signals.map(() => true));

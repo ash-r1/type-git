@@ -278,13 +278,24 @@ export interface FsAdapter {
   /**
    * List the names of a directory's entries
    *
-   * Used by `openRepo(ctx, path, { untrusted: true })`, which fails with `CapabilityMissing` when the
-   * adapter does not provide it.
+   * Used by the untrusted open functions (`openUntrustedRepo`, ...), which fail with
+   * `CapabilityMissing` when the adapter does not provide it.
    *
    * @param dirPath - Path to the directory
    * @returns Entry names, or an empty array when the directory does not exist
    */
   readDirectory?(dirPath: string): Promise<string[]>;
+
+  /**
+   * Tell whether a path is a directory, following symbolic links, without reading it
+   *
+   * Used to tell a rooted path that is a file from a directory when an open cannot start Git in
+   * it. Without it, such an open rejects with the spawn failure.
+   *
+   * @param path - Path to check
+   * @returns `true` for a directory, `false` for anything else, including a missing path
+   */
+  isDirectory?(path: string): Promise<boolean>;
 
   /**
    * Read a file's contents

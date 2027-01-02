@@ -247,7 +247,7 @@ Your local changes to the following files would be overwritten by merge:
 
 ### メインエントリー（`type-git`）
 
-- **コンテキストとリポジトリ：** `openRepo`、`openBareRepo`、`openAnyRepo`、`clone`、`init`、`version`、`checkVersion`、`raw`、`lsRemote`（コンテキストならURL、リポジトリならそのリモートを指定）、`diffNoIndex`（リポジトリなしで2つのパスを比べる）、`isWorktree`、`isBare`（ハンドルが今どちらかをGitに問い合わせる）
+- **コンテキストとリポジトリ：** `openRepo`、`openBareRepo`、`openAnyRepo`、`openAnyRepoEx`（`safe.bareRepository=explicit` で拒否された bare リポジトリを聞き直して開く）、`openUntrustedRepo`、`openUntrustedBareRepo`、`openUntrustedAnyRepo`（信頼しないリポジトリを開く）、`clone`、`init`、`version`、`checkVersion`、`raw`、`lsRemote`（コンテキストならURL、リポジトリならそのリモートを指定）、`diffNoIndex`（リポジトリなしで2つのパスを比べる）、`isWorktree`、`isBare`（ハンドルが今どちらかをGitに問い合わせる）
 - **作業ツリーとインデックス：** `status`、`add`、`rm`、`mv`、`restore`、`reset`、`clean`、`switch`
 - **コミットと履歴：** `commit`、`commitEx`、`commitDryRun`、`log`、`logFiles`、`logLineRange`、`show`、`diff`、`diffEx`、`hasDiff`、`blame`、`grep`、`grepFiles`、`describe`、`shortlog`、`nameRev`、`cherry`
 - **マージと書き換え：** `merge`、`mergeEx`、`rebase`、`cherryPick`、`revert`

@@ -361,7 +361,7 @@ export type GitErrorKind =
   | 'NotBareRepo'
   /** Git version is below minimum supported version */
   | 'UnsupportedGitVersion'
-  /** A repository opened with `untrusted: true` has configuration that can run a program */
+  /** A repository opened with an untrusted open function has configuration that can run a program */
   | 'UnsafeRepoConfig'
   /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
   | 'StdinWriteFailed'
@@ -954,10 +954,19 @@ export type ExecutionContext =
 // =============================================================================
 
 /**
+ * An option that was removed: no value but `undefined` fits its type, and the type error names
+ * the replacement.
+ */
+export type RemovedOpenOption<Message extends string> =
+  | { readonly [K in Message]: never }
+  | undefined;
+
+/**
  * Options for opening a repository with environment isolation (§6.3)
  *
  * Provides declarative environment configuration for Git operations.
  */
+
 export type GitOpenOptions = {
   /** Custom HOME directory (~/.gitconfig source) */
   home?: string | undefined;
@@ -1020,72 +1029,25 @@ export type GitOpenOptions = {
   /** LFS mode configuration */
   lfs?: LfsMode | undefined;
   /**
-   * Treat the repository directory as written by someone else.
+   * Removed: open an untrusted repository with `openUntrustedRepo`, `openUntrustedBareRepo` or
+   * `openUntrustedAnyRepo`, which make the checks this option made. Any value but `undefined`
+   * throws `GitArgumentError`, so the checks are never skipped silently.
    *
-   * Git takes hooks and configuration from the repository itself, and many configuration keys
-   * name a program (`core.fsmonitor`, `diff.<driver>.textconv`, `filter.<driver>.smudge`,
-   * `remote.<name>.uploadpack`, ...). With `untrusted: true`:
-   *
-   * - every command runs with `-c` overrides that point `core.hooksPath` at a path that cannot
-   *   hold hooks, turn off `core.fsmonitor`, refuse the `ext::` transport and set
-   *   `safe.bareRepository=explicit`;
-   * - opening fails with `GitError` kind `'UnsafeRepoConfig'` when the repository's own
-   *   configuration (`local` and `worktree` scopes, with the files they include) holds any key
-   *   outside a closed list of data-only keys, such as core format settings,
-   *   `branch.<name>.merge` and the `filter.lfs.*` values that `git lfs install` writes. Remote
-   *   and submodule URLs must be `https`, `http`, `ssh`, `git` or scp-style URLs: a local path
-   *   would point Git at another repository whose hooks and configuration are not checked.
-   *   Every populated submodule's configuration, the Git directories below `modules` (checked
-   *   out or not) and the `config.worktree` file of every worktree are checked the same way;
-   * - opening also fails with `'UnsafeRepoConfig'` when the `rebase-merge`, `rebase-apply` or
-   *   `sequencer` directory of the repository, of any of its linked worktrees or of a populated
-   *   submodule is not empty, since `--continue` would carry out the instructions kept there.
-   *   Remove that directory to open the repository again; finishing or aborting the operation
-   *   without `untrusted` would run Git with the repository's own configuration and hooks.
-   *   It also fails when the path of the Git directory or a linked worktree's name contains
-   *   U+FFFD (as a name that is not valid UTF-8 reads), or the Git directory cannot be read.
-   *
-   * A value other than `true`, `false` or `undefined` throws `GitArgumentError`.
-   *
-   * The configuration is checked once, when the repository is opened, so the directory must not
-   * be changed by anyone else while it is in use. Your own global and system configuration and
-   * any `credential` or `env` options are trusted as usual, and so is a local path that you pass
-   * yourself as a remote. Open a worktree by its top-level directory, not its `.git` directory.
-   * Requires Git 2.38 or later (`UnsupportedGitVersion` otherwise).
-   *
-   * @default false
+   * @deprecated Use `openUntrustedRepo`, `openUntrustedBareRepo` or `openUntrustedAnyRepo`.
    */
-  untrusted?: boolean | undefined;
+  untrusted?: RemovedOpenOption<'untrusted was removed: use openUntrustedRepo, openUntrustedBareRepo or openUntrustedAnyRepo'>;
   /**
-   * Whether `openRepo` / `openAnyRepo` / `openBareRepo` may fall back to opening `path` as a Git directory.
+   * Removed: `openRepo`, `openBareRepo` and `openAnyRepo` run one Git process and never ask
+   * again. `openBareRepo` opens a bare repository also under `safe.bareRepository=explicit`, and
+   * `openAnyRepoEx` asks Git again for one it refused. Any value but `undefined` throws `GitArgumentError`.
    *
-   * Opening first runs `git -C <path> rev-parse --is-bare-repository`, where Git discovers the
-   * repository and applies `safe.directory` and `safe.bareRepository`. Only when that refuses a
-   * bare repository under `safe.bareRepository=explicit` does it run the same probe with
-   * `-c safe.bareRepository=all` (Git checks that rule before others, such as the owner's) and,
-   * if that succeeds, `git --git-dir <path> rev-parse --is-bare-repository`, the explicit form
-   * that Git asks for. Any other refusal, such as `detected dubious ownership` (see
-   * `safe.directory`), fails with `Not a git repository: <path> (<first fatal: line>)`. Under
-   * `sudo`, Git trusts repositories owned by `SUDO_UID`; add it to `inheritEnv` to keep that.
-   * The default `inheritEnv` also leaves out other variables that can carry `safe.directory`,
-   * such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
-   * `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>`; add the ones you need.
-   *
-   * With `probeBare: false`, the fallback is skipped: a path the first probe refuses fails
-   * with `GitError` kind `NonZeroExit` (`Not a git repository: <path> (<first fatal: line>)`),
-   * and only a repository that Git itself would open from inside `path` is opened. A bare
-   * repository that Git discovers from inside is still opened as bare. With `untrusted: true`,
-   * which sets `safe.bareRepository=explicit`, only a bare repository that Git still accepts
-   * under that setting opens (newer Git, for example, accepts one whose directory is named
-   * `.git`); `probeBare: false` only removes the `--git-dir` fallback.
-   * A value other than `true`, `false` or `undefined` throws `GitArgumentError`.
-   *
-   * @default true
+   * @deprecated Delete `probeBare: false`, which is now how the functions behave. Replace
+   * `probeBare: true` with `openBareRepo`, or `openAnyRepoEx` for the retry.
    */
-  probeBare?: boolean | undefined;
+  probeBare?: RemovedOpenOption<'probeBare was removed: delete probeBare: false (now the default); for true, use openBareRepo or openAnyRepoEx'>;
   /**
-   * Stop opening the repository: every Git process the open starts (the `rev-parse` probes, and
-   * with `untrusted: true` the version, configuration and index checks) gets this signal, and
+   * Stop opening the repository: every Git process the open starts (the `rev-parse` probe, and
+   * in the untrusted open functions the version, configuration and index checks) gets this signal, and
    * once it is aborted the open throws `GitError` with kind `Aborted`. The open's filesystem
    * reads are not interrupted; the signal is checked again after them. Opening changes nothing,
    * so there is nothing to clean up.

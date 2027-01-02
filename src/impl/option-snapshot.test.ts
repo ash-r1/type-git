@@ -15,6 +15,7 @@ import type { WorktreeRepo } from '../core/repo.js';
 import { UNTRUSTED_REPO_MIN_GIT_VERSION } from '../core/untrusted-repo.js';
 import { branchCreate } from '../functions/branch.js';
 import { cherryPick } from '../functions/cherry-pick.js';
+import { openUntrustedRepo } from '../functions/extended/open.js';
 import { fetch } from '../functions/fetch.js';
 import { clone } from '../functions/git/clone.js';
 import { init } from '../functions/git/init.js';
@@ -156,13 +157,13 @@ describe('options are read once', () => {
   });
 
   it.runIf(compareVersions(GIT_VERSION, UNTRUSTED_REPO_MIN_GIT_VERSION) >= 0)(
-    'openRepo keeps the untrusted checks it was asked for',
+    'openUntrustedRepo keeps its checks when the options change after the call',
     async () => {
       const repo = await withMerge();
       await run(repo, ['config', 'core.fsmonitor', 'false']);
-      const opts: { untrusted?: boolean } = { untrusted: true };
-      const pending = openRepo(git, repo.workdir, opts);
-      opts.untrusted = false;
+      const opts: { env?: Record<string, string> } = {};
+      const pending = openUntrustedRepo(git, repo.workdir, opts);
+      opts.env = { GIT_CONFIG_PARAMETERS: "'core.fsmonitor'=''" };
       await expect(pending).rejects.toThrow(/core\.fsmonitor/);
     },
   );

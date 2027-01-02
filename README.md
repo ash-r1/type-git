@@ -57,7 +57,7 @@ This library wraps Git CLI with a focus on:
 | Partial clone (`--filter`) | 2.18.0 |
 | Sparse checkout (`--sparse`) | 2.25.0 |
 | SHA-256 repositories | 2.29.0 |
-| Untrusted repositories (`untrusted: true`) | 2.38.0 |
+| Untrusted repositories (`openUntrustedRepo()` and its bare and any variants) | 2.38.0 |
 
 ### `type-git/strict` on older Git
 
@@ -159,8 +159,8 @@ helpers such as `revParse` and `lsTree` in `type-git/plumbing`, and `checkout` i
 ### Checking the Git version
 
 type-git does not check the Git version at startup: commands simply run, and an older Git
-fails with its own error. The one exception is `{ untrusted: true }`: `openRepo`, `openBareRepo` and
-`openAnyRepo` then check for Git 2.38.0 or later themselves and throw a `GitError` of kind
+fails with its own error. The one exception is the untrusted opens: `openUntrustedRepo`,
+`openUntrustedBareRepo` and `openUntrustedAnyRepo` check for Git 2.38.0 or later themselves and throw a `GitError` of kind
 `UnsupportedGitVersion` on an older Git. Call `checkVersion()` once at startup for a clear error elsewhere:
 
 ```typescript
@@ -692,12 +692,14 @@ lists what each API level checks and what stays the caller's responsibility.
   message (for `git lfs filter-process` started by hand) and no translation of the messages
   `category` is read from.
 
-**Untrusted repositories** (`openRepo(ctx, path, { untrusted: true })`)
+**Untrusted repositories** (`openUntrustedRepo(ctx, path)`)
 
 - Git runs whatever a repository's own configuration and hooks name, such as `core.fsmonitor`,
   hooks, and clean, smudge or diff filters. By default, opening a repository directory that
   someone else controls is as dangerous with type-git as running `git status` in it yourself.
-- With `untrusted: true` (also on `openBareRepo()` and `openAnyRepo()`), every command runs with `-c`
+- Open such a directory with `openUntrustedRepo()` (or `openUntrustedBareRepo()` /
+  `openUntrustedAnyRepo()`; before, `openRepo(ctx, path, { untrusted: true })`, which is now
+  refused). Every command of the handle runs with `-c`
   overrides that point `core.hooksPath` at a path that cannot hold hooks, turn off
   `core.fsmonitor`, refuse the `ext::` transport and set `safe.bareRepository=explicit`.
   Opening fails with `GitError` kind `'UnsafeRepoConfig'` when the repository's own
@@ -714,7 +716,7 @@ lists what each API level checks and what stays the caller's responsibility.
   repository's configuration sets, and a repository with legacy `.git/remotes/` or
   `.git/branches/` files is refused: Git reads those for remotes the configuration does not
   define, and a name without a URL is read as a path. A custom file system adapter needs
-  `readDirectory` for untrusted mode.
+  `readDirectory` for the untrusted opens.
 - Remote and submodule URLs in that configuration must be `https`, `http`, `ssh`, `git` or
   scp-style URLs. A local path or `file://` URL would make Git run `upload-pack` or
   `receive-pack` in another repository without the overrides, so its hooks and configuration
@@ -733,17 +735,17 @@ lists what each API level checks and what stays the caller's responsibility.
   whose `.git` entry leads back to the Git directory of the repository that contains it.
 - The check runs once, when the repository is opened, so nobody else may change the directory
   while you use it. Your own global and system configuration is still trusted. Open a worktree
-  by its top-level directory, not its `.git` directory. Untrusted mode needs Git 2.38 or later.
-- Opening falls back to `git --git-dir <path>` only when `git -C <path>` refuses a bare
-  repository under `safe.bareRepository=explicit` and accepts it once that rule is set aside, so
-  such a repository still opens. Any other refusal, such as one by `safe.directory` for the
-  owner (`detected dubious ownership`), fails the open. The default `inheritEnv` leaves out the
-  variables that can carry `safe.directory`, such as `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
+  by its top-level directory, not its `.git` directory. The untrusted opens need Git 2.38 or
+  later, and run several Git processes (the version, the configuration of the repository and of
+  each submodule and worktree).
+- The untrusted opens fall back to `git --git-dir <path>` only when `git -C <path>` refuses a
+  bare repository under `safe.bareRepository=explicit` and accepts it once that rule is set aside,
+  so such a repository still opens (as `openAnyRepoEx()` does). Any other refusal, such as one by
+  `safe.directory` for the owner (`detected dubious ownership`), fails the open. The default
+  `inheritEnv` leaves out the variables that can carry `safe.directory`, such as
+  `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
   `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>` (which of them Git reads depends
   on its version), and the `SUDO_UID` that `sudo` sets; add the ones you need to `inheritEnv`.
-  Pass `probeBare: false` as well to skip that fallback; with `untrusted: true` a bare
-  repository then opens only when Git itself accepts it under `safe.bareRepository=explicit`
-  (newer Git accepts one whose directory is named `.git`).
 
 **Not covered**
 - A cloned repository does not carry the remote's configuration or hooks. Its `.gitattributes`

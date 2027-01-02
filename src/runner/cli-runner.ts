@@ -1844,21 +1844,17 @@ export class CliRunner {
   }
 
   /**
-   * Whether `path`, which `exists()` and `exists(path + '/.')` both report, is a file: a listing
-   * finds nothing (as for an empty directory) and it can be read as a file. Used on Windows,
-   * where a trailing `.` does not tell the two apart.
+   * Whether `path`, which `exists()` and `exists(path + '/.')` both report, is a file, asked of the
+   * adapter's `isDirectory` without reading `path`. Used on Windows, where a trailing `.` does not
+   * tell the two apart. `false` when the adapter has no `isDirectory`.
    */
   private async isFile(path: string): Promise<boolean> {
-    const { readDirectory, readFile } = this.fs;
-    if (readDirectory === undefined || readFile === undefined) {
+    const { isDirectory } = this.fs;
+    if (isDirectory === undefined) {
       return false;
     }
     try {
-      if ((await readDirectory.call(this.fs, path)).length > 0) {
-        return false;
-      }
-      await readFile.call(this.fs, path);
-      return true;
+      return !(await isDirectory.call(this.fs, path));
     } catch {
       return false;
     }

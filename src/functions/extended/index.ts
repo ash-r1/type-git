@@ -7,3 +7,9 @@ export {
   diffEx,
 } from './diff.js';
 export { mergeEx } from './merge.js';
+export {
+  openAnyRepoEx,
+  openUntrustedAnyRepo,
+  openUntrustedBareRepo,
+  openUntrustedRepo,
+} from './open.js';

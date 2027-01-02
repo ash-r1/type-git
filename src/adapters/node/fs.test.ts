@@ -65,6 +65,17 @@ describe('NodeFsAdapter', () => {
     });
   });
 
+  describe('isDirectory', () => {
+    it('is true only for a directory', async () => {
+      await writeFile(join(testDir, 'a.txt'), 'a');
+      await mkdir(join(testDir, 'sub'));
+      expect(await adapter.isDirectory(testDir)).toBe(true);
+      expect(await adapter.isDirectory(join(testDir, 'sub'))).toBe(true);
+      expect(await adapter.isDirectory(join(testDir, 'a.txt'))).toBe(false);
+      expect(await adapter.isDirectory(join(testDir, 'missing'))).toBe(false);
+    });
+  });
+
   describe('exists', () => {
     it('should return true for existing file', async () => {
       const filePath = join(testDir, 'exists.txt');
