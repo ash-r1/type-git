@@ -713,7 +713,7 @@ const PERMISSION_DENIED_CHDIR_PATTERN = /^fatal: cannot change to '.*': Permissi
 /**
  * The message of a failed open. It starts `Not a git repository: <path> (<fatal: line>)` only
  * when Git said so (see `GitError.isNotRepository()`); otherwise Git's reason leads, without
- * `fatal: `, followed by `(opening <path>)` when the reason does not name `path`
+ * `fatal: `, followed by `(opening <path>)` unless it is `cannot change to '<path>': ...`
  * (`bad boolean config value 'x' for 'core.filemode' (opening /srv/repo)`). Without a `fatal:`
  * line, it names the exit code or the signal. A `label` replaces that choice.
  */
@@ -732,7 +732,9 @@ function openFailureMessage(path: string, result: RawResult, label: string | und
     return `Not a git repository: ${path} (${cause})`;
   }
   const reason = cause.slice('fatal: '.length);
-  return reason.includes(path) ? reason : `${reason} (opening ${path})`;
+  // Only `cannot change to '<path>'` is known to quote `path` as given: elsewhere a short path
+  // can appear by chance (`bad boolean config value 'core' for ...`).
+  return reason.startsWith(`cannot change to '${path}': `) ? reason : `${reason} (opening ${path})`;
 }
 
 /**
@@ -980,9 +982,10 @@ const BARE_REFUSAL_HINT: Partial<Record<OpenFunctionName, string>> = {
  *   directory
  * @throws GitError with kind 'NonZeroExit' if Git cannot open `path`. The message is
  *   `Not a git repository: <path> (<fatal: line>)` when Git says so (`isNotRepository()` is
- *   `true`); otherwise it is Git's reason without `fatal: `, with `(opening <path>)` when the
- *   reason does not name `path`: a path that does not exist, is not a directory or may not be
- *   entered (`cannot change to '<path>': ...`, `category` `permission` for `Permission denied`),
+ *   `true`); otherwise it is Git's reason without `fatal: `, followed by `(opening <path>)`
+ *   except after `cannot change to '<path>'`: a path that does not exist, is not a directory or
+ *   may not be entered (`cannot change to '<path>': ...`, `category` `permission` for
+ *   `Permission denied`),
  *   a repository Git refuses for its owner (`detected dubious ownership`), an unsupported
  *   repository format, a broken configuration file or configuration value, or a refusal under
  *   `safe.bareRepository=explicit` (`cannot use bare repository`, which Git 2.38 to 2.44 also

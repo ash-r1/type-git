@@ -60,7 +60,8 @@ describe('open probe failures', () => {
     expect(error).toBeInstanceOf(GitError);
     expect(error).toMatchObject({
       kind: 'NonZeroExit',
-      message: "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit')",
+      message:
+        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit') (opening /srv/repo)",
       context: {
         gitDir: '/srv/repo',
         exitCode: 128,
@@ -91,14 +92,14 @@ describe('open probe failures', () => {
     await expect(tg.openRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit'); if this is a bare repository, open it with openBareRepo (if it is the .git directory of a worktree, open the worktree directory)",
+        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit') (opening /srv/repo); if this is a bare repository, open it with openBareRepo (if it is the .git directory of a worktree, open the worktree directory)",
       context: { gitDir: '/srv/repo', exitCode: 128, stderr: BARE_REFUSAL },
     });
     // openAnyRepo retried by default before 0.12, so its message names the functions that open it.
     await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
       message:
-        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit'); if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all (if it is the .git directory of a worktree, open the worktree directory)",
+        "cannot use bare repository '/srv/repo' (safe.bareRepository is 'explicit') (opening /srv/repo); if this is a bare repository, open it with openBareRepo, or with openAnyRepoEx, which asks Git again with safe.bareRepository=all (if it is the .git directory of a worktree, open the worktree directory)",
     });
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(2);
   });
@@ -111,7 +112,7 @@ describe('open probe failures', () => {
 
     await expect(tg.openAnyRepo(git, '/srv/repo')).rejects.toMatchObject({
       kind: 'NonZeroExit',
-      message: "detected dubious ownership in repository at '/srv/repo'",
+      message: "detected dubious ownership in repository at '/srv/repo' (opening /srv/repo)",
       context: { stderr: DUBIOUS, firstProbe: { exitCode: 128, stderr: DUBIOUS } },
     });
     expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
@@ -160,7 +161,7 @@ describe('open probe failures', () => {
       },
       {
         stderr: 'fatal: gitfile does not point to a valid repository: /srv/repo/.git\n',
-        message: 'gitfile does not point to a valid repository: /srv/repo/.git',
+        message: 'gitfile does not point to a valid repository: /srv/repo/.git (opening /srv/repo)',
         notRepository: false,
       },
     ];
@@ -173,6 +174,15 @@ describe('open probe failures', () => {
         expect((error as GitError).isNotRepository()).toBe(notRepository);
       }
     }
+  });
+
+  it('names a short relative path that the reason holds by chance', async () => {
+    const stderr = "fatal: bad boolean config value 'core' for 'core.filemode'\n";
+    const git = { runtime: fakeAdapters(() => ({ exitCode: 128, stderr })) };
+
+    await expect(tg.openRepo(git, 'core')).rejects.toMatchObject({
+      message: "bad boolean config value 'core' for 'core.filemode' (opening core)",
+    });
   });
 
   it('gives a refusal to enter the directory the permission category', async () => {
@@ -288,7 +298,7 @@ describe('openAnyRepo runs one probe; openAnyRepoEx asks again', () => {
     expect(error).toBeInstanceOf(GitError);
     expect(error).toMatchObject({
       kind: 'NonZeroExit',
-      message: "detected dubious ownership in repository at '/srv/repo'",
+      message: "detected dubious ownership in repository at '/srv/repo' (opening /srv/repo)",
       context: {
         gitDir: '/srv/repo',
         exitCode: 128,

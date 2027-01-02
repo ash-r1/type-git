@@ -230,7 +230,7 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   `stderr`, and `context.firstProbe` carries step 1's `argv`, `exitCode` and `stderr`; step 3
   only says `not a git repository`, so the message comes from step 1's first `fatal:` line: `Not a git
   repository: <path> (<fatal: line>)` when Git said it found no repository, and otherwise Git's reason
-  without `fatal: `, followed by `(opening <path>)` when it does not name `<path>` (for example
+  without `fatal: `, followed by `(opening <path>)` unless it is `cannot change to '<path>': ...` (for example
   `bad boolean config value 'x' for 'core.filemode' (opening <path>)`).
   When step 1 or step 2 fails, the top-level `exitCode` and `stderr` are that step's.
   When step 1 fails but step 3 reports a non-bare Git directory (for example `<worktree>/.git`

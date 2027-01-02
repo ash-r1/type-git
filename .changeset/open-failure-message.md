@@ -5,8 +5,8 @@
 Behavior change: the open functions (`openRepo`, `openBareRepo`, `openAnyRepo`, `openAnyRepoEx`
 and the untrusted ones) start their error message with `Not a git repository: <path>` only when Git
 says it found no repository. For any other refusal the message is Git's reason without `fatal: `,
-followed by `(opening <path>)` when the reason does not name the path: for example
-`detected dubious ownership in repository at '<path>'`, `bad boolean config value 'x' for
+followed by `(opening <path>)` unless it is Git's `cannot change to '<path>': ...`: for example
+`detected dubious ownership in repository at '<path>' (opening <path>)`, `bad boolean config value 'x' for
 'core.filemode' (opening <path>)`, `Expected git repo version <= 1, found 99 (opening <path>)`, or
 `cannot change to '<path>': No such file or directory` for a path that does not exist. A probe that
 printed no `fatal:` line gives `Could not open <path> (Git exited with code <n>)`. `kind` stays
