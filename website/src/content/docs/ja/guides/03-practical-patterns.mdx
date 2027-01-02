@@ -263,7 +263,7 @@ HTTP(S) では、最初の要求が失敗すると Git は最後に `fatal: unab
 
 | 判定 | `true` になるもの | 直し方 |
 |------|------------------|--------|
-| `isCertificateProblem()` | Git がサーバーの証明書を確かめられなかった（`SSL certificate problem: ...` で自己署名・発行者不明・期限切れなど、証明書にないホスト名、GnuTLS の `server certificate verification failed.`、Schannel の信頼の失敗）、またはサーバーの鍵が `http.pinnedPubkey` に合わない | 発行者の証明書を入れるか `http.sslCAInfo` を設定する、または URL を直す |
+| `isCertificateProblem()` | Git がサーバーの証明書を確かめられなかった（`SSL certificate problem: ...` で自己署名・発行者不明・期限切れなど、証明書にないホスト名、GnuTLS の `server certificate verification failed.` や `SSL certificate verification failed: ...`、Schannel の信頼の失敗）、またはサーバーの鍵が `http.pinnedPubkey` に合わない | 発行者の証明書を入れるか `http.sslCAInfo` を設定する、または URL を直す |
 | `isRemoteRepositoryNotFound()` | `repository '<url>' not found`（HTTP 404） | URL と認証情報を確かめる。多くのホスティングサービスは、認証情報から見えないリポジトリにも 401・403 ではなく 404 を返す |
 
 対象は Git 自身の HTTP(S) の転送だけです。ssh のホスト鍵の失敗や、ssh でのホスティングサービスの「リポジトリがない」は下で説明します。git-lfs 自身の TLS のエラー（`x509: ...`）や見つからないオブジェクトは `false` です。curl がクライアント証明書を読めなかった場合も証明書の問題には含めません。サーバー自身の文（`remote: ...`）は読みません。複数のリモートに行くコマンド（`fetch({ all: true })`、submodule まで行く clone や fetch）では、どれか1つがその失敗なら `true` になり、どれかは分かりません。submodule の 404 は、親の clone が成功していても `true` です。

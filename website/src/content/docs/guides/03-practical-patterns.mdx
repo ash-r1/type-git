@@ -281,7 +281,7 @@ those lines; both leave `category` `unknown` and `isRetryable()` `false`:
 
 | Check | `true` for | What helps |
 |-------|------------|------------|
-| `isCertificateProblem()` | A server certificate Git could not verify (`SSL certificate problem: ...` such as a self-signed certificate, an unknown issuer or an expired certificate; a host name the certificate does not name; GnuTLS's `server certificate verification failed.`; Schannel's trust errors), or a server key `http.pinnedPubkey` does not name | Install the issuer's certificate or set `http.sslCAInfo`, or fix the URL |
+| `isCertificateProblem()` | A server certificate Git could not verify (`SSL certificate problem: ...` such as a self-signed certificate, an unknown issuer or an expired certificate; a host name the certificate does not name; GnuTLS's `server certificate verification failed.` or `SSL certificate verification failed: ...`; Schannel's trust errors), or a server key `http.pinnedPubkey` does not name | Install the issuer's certificate or set `http.sslCAInfo`, or fix the URL |
 | `isRemoteRepositoryNotFound()` | `repository '<url>' not found` (HTTP 404) | Check the URL, and the credentials: many hosting services answer 404, not 401 or 403, for a repository the credentials may not see |
 
 Only Git's own HTTP(S) transport is covered. ssh's host key failures and a hosting service's

@@ -23,6 +23,10 @@ describe('hasCertificateProblem', () => {
     "SSL: certificate subject name 'other.example' does not match target host name 'example.com'",
     'SSL: public key does not match pinned public key',
     'server certificate verification failed. CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none',
+    'SSL certificate verification failed: certificate signer not trusted. (CAfile: /etc/ssl/certs/ca-certificates.crt CRLfile: none)',
+    "SSL: certificate subject name (type-git test) does not match target hostname 'localhost'",
+    'server certificate expiration date has passed.',
+    'server certificate not activated yet.',
     'schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.',
     'schannel: CertGetCertificateChain trust error CERT_TRUST_IS_UNTRUSTED_ROOT',
   ])('recognizes %s', (reason) => {

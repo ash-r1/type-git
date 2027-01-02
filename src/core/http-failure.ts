@@ -14,13 +14,16 @@ const PINNED_PUBKEY = /^fatal: unable to access '.*' with http\.pinnedPubkey con
 // Transport (`SSL certificate problem: self-signed certificate`, `... unable to get local issuer
 // certificate`, `... certificate has expired`), a host name the certificate does not name (OpenSSL
 // `SSL: no alternative certificate subject name matches target host name '<host>'` and
-// `SSL: certificate subject name '<name>' does not match target host name '<host>'`), GnuTLS
-// (`server certificate verification failed. CAfile: ...`) and Schannel (`schannel: ...
+// `SSL: certificate subject name '<name>' does not match target host name '<host>'`, GnuTLS
+// `SSL: certificate subject name (<name>) does not match target hostname '<host>'`), GnuTLS
+// (`server certificate verification failed. CAfile: ...`, then in later curl
+// `SSL certificate verification failed: <cause>. (CAfile: ...)`, `server certificate expiration
+// date has passed.`, `server certificate not activated yet.`) and Schannel (`schannel: ...
 // SEC_E_UNTRUSTED_ROOT ...`, `schannel: CertGetCertificateChain trust error CERT_TRUST_...`,
 // `schannel: ... CERT_E_...`), and a key that http.pinnedPubkey does not name. A client certificate
 // curl could not load is not one of them.
 const CERTIFICATE_REASON =
-  /^(?:SSL certificate problem: |SSL: public key does not match pinned public key|SSL: no alternative certificate subject name matches |SSL: certificate subject name .* does not match target host name |server certificate verification failed\.|schannel: .*\b(?:SEC_E_UNTRUSTED_ROOT|SEC_E_CERT_EXPIRED|SEC_E_WRONG_PRINCIPAL|CERT_E_\w+|CERT_TRUST_\w+))/;
+  /^(?:SSL certificate problem: |SSL: public key does not match pinned public key|SSL: no alternative certificate subject name matches |SSL: certificate subject name .* does not match target host ?name |server certificate verification failed\.|SSL certificate verification failed: |server certificate expiration date has passed\.|server certificate not activated yet\.|schannel: .*\b(?:SEC_E_UNTRUSTED_ROOT|SEC_E_CERT_EXPIRED|SEC_E_WRONG_PRINCIPAL|CERT_E_\w+|CERT_TRUST_\w+))/;
 // remote-curl.c discover_refs(), for HTTP 404 on `info/refs`: `die(_("repository '%s' not
 // found"), url)`.
 const REPOSITORY_NOT_FOUND = /^fatal: repository '.*' not found$/;
