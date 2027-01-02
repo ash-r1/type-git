@@ -63,6 +63,8 @@ import {
   parseGitProgress,
   parseLfsStderrProgress,
 } from '../parsers/index.js';
+import { withMessageDetails } from './message-details.js';
+import { sshFailureMessage } from './ssh-failure.js';
 
 /**
  * Regex patterns for error message extraction
@@ -1733,20 +1735,29 @@ export class CliRunner {
 
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
-      const message = this.extractErrorMessage(result, argv);
+      // Read from the lines Git and git-lfs wrote as messages: trace output (GIT_TRACE, onTrace,
+      // GIT_CURL_VERBOSE, ...) quotes requests, answers and bodies that would change the category.
+      // Worked out once, since stderr can be long (a hook's report).
+      const ownLines = messageLines(result.stderr);
+      const message = withMessageDetails(
+        this.extractErrorMessage(result, argv, ownLines),
+        result.stdout,
+        // Git's own lines only: not a trace line's echo of an argument, nor a traced body.
+        ownLines.join('\n'),
+      );
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
-      const detected = detectErrorCategory(result.stderr);
+      const messages = ownLines.join('\n');
+      const detected = detectErrorCategory(messages);
       const fromStderr =
         detected === 'unknown' &&
         lfsSubcommand(argv) === 'unlock' &&
-        LFS_UNLOCK_REQUEST_NETWORK.test(result.stderr)
+        LFS_UNLOCK_REQUEST_NETWORK.test(messages)
           ? 'network'
           : detected;
       // A lock server's refusal of `git lfs lock` or `unlock` is worded by the server, so only the
       // command tells it apart (see GitError.lfsLockFailure).
-      const lockFailure =
-        fromStderr === 'unknown' ? lfsLockFailure(argv, result.stderr) : undefined;
+      const lockFailure = fromStderr === 'unknown' ? lfsLockFailure(argv, messages) : undefined;
       const category =
         fromStderr === 'unknown' &&
         // `rebase --continue` with unmerged paths prints its refusal on stdout.
@@ -1813,9 +1824,12 @@ export class CliRunner {
   /**
    * Extract user-friendly error message from stderr
    */
-  private extractErrorMessage(result: RawResult, argv: readonly string[] = []): string {
+  private extractErrorMessage(
+    result: RawResult,
+    argv: readonly string[] = [],
     // Trace lines and the commands they echo are not messages.
-    const ownLines = messageLines(result.stderr);
+    ownLines: readonly string[] = messageLines(result.stderr),
+  ): string {
     const stderr = ownLines.join('\n').trim();
     // A refusal to overwrite local changes keeps the paths Git lists after it, also where a later
     // line (`fatal: cherry-pick failed`, rebase's `Could not detach HEAD`) would be the message.
@@ -1872,6 +1886,7 @@ export class CliRunner {
     if (fatalMessage) {
       // `fatal: Exiting because of an unresolved conflict.` follows the line naming the step.
       return (
+        sshFailureMessage(ownLines, fatalMessage, result.stderr) ??
         unresolvedConflictReason(ownLines) ??
         continuedMessage(ownLines, (line) => FATAL_ERROR_PATTERN.test(line), fatalMessage)
       );
@@ -1891,6 +1906,17 @@ export class CliRunner {
     const firstLine = lines.find(
       (line) => !(FETCH_REPORT_LINE.test(line) || LFS_NOT_A_REASON.test(line)),
     );
+    if (
+      firstLine &&
+      (runsCommand(argv, 'commit') ||
+        (runsCommand(argv, 'merge') && NOT_COMMITTING_MERGE.test(lines.at(-1) ?? '')))
+    ) {
+      // A commit hook that refused (pre-commit, commit-msg, and pre-merge-commit for a merge)
+      // leaves Git silent: builtin/commit.c returns 1 without a message, and builtin/merge.c's
+      // abort_commit() adds only `Not committing merge; ...` after the hook's lines. So every line
+      // is the hook's report (a linter's list of problems), kept as it was printed.
+      return limitedList(lines.map((line) => line.trimEnd())).join('\n');
+    }
     if (firstLine) {
       return continuedMessage(
         ownLines,
@@ -2026,6 +2052,9 @@ export class CliRunner {
  * others lose their trailing spaces (a remote pads its lines; a listed path keeps its indent); the
  * lines are joined by line feeds.
  */
+/** builtin/merge.c abort_commit()'s last line, after a pre-merge-commit or commit-msg hook refused. */
+const NOT_COMMITTING_MERGE = /^Not committing merge; use 'git commit' to complete the merge\.\s*$/;
+
 function continuedMessage(
   lines: readonly string[],
   starts: (line: string) => boolean,

@@ -273,6 +273,53 @@ try {
 Categories are detected from Git's English messages. If Git runs in another language, see the
 `localizedMessages` context option.
 
+#### ssh failures
+
+When ssh cannot connect, log in or verify the server, or the hosting service refuses the
+repository, Git ends with `Could not read from remote repository.`, which alone does not say why.
+The `message` then starts with the lines ssh or the server printed for the reason, followed by
+that line:
+
+| ssh's reason | `category` | `isRetryable()` |
+|--------------|------------|-----------------|
+| `<user>@<host>: Permission denied (publickey).` | `auth` | `false` |
+| `ssh: connect to host <host> port <port>: Connection refused`, `ssh: Could not resolve hostname <host>: ...` | `network` | `true` |
+| `Host key for <host> has changed and you have requested strict checking.` or `No <type> host key is known for <host> and you have requested strict checking.`, then `Host key verification failed.` | `unknown` | `false` |
+| The server's refusal: `ERROR: Repository not found.` (GitHub), `ERROR: The project you were looking for could not be found or you don't have permission to view it.` (GitLab), `The requested repository either does not exist or you do not have access.` (Bitbucket), `TF401019: ...` (Azure DevOps) | `unknown` | `false` |
+| The server's refusal of the key or user: `ERROR: Permission to <repo> denied to <user>.` (GitHub), `You are not allowed to push code to this project.` (GitLab) | `auth` | `false` |
+
+A host key ssh cannot verify (changed, or not known while ssh may not ask) is `unknown`, not
+`auth` or `network`: someone has to check the server's key and record it in `known_hosts`, and
+neither new credentials nor a retry helps. Tell it apart by `Host key verification failed.` in
+`message` (or `context.stderr`). PuTTY's `plink` says `FATAL ERROR: Cannot confirm a host key in
+batch mode` instead. ssh's warnings, other `remote:` lines and a server's banner are not taken
+for the reason: ssh's own lines count only as ssh writes them (from the start of the line, ending
+with CRLF), which a banner written with CRLF line ends can still imitate.
+
+#### Pulling divergent branches
+
+Git 2.33.1 and later refuse to pull when the branches have diverged and neither `pull.rebase` nor
+`pull.ff` is configured. The `message` is `Need to specify how to reconcile divergent branches.`
+followed by the settings Git suggests. Each has a `pull()` option that chooses the same for one
+call:
+
+| Git's setting | `pull()` option |
+|---------------|-----------------|
+| `git config pull.rebase false` (merge) | `rebase: 'no'` |
+| `git config pull.rebase true` (rebase) | `rebase: true` |
+| `git config pull.ff only` (fast-forward only) | `ff: 'only'` |
+
+`rebase: false` passes nothing and leaves the choice to the configuration, so it does not avoid the
+refusal.
+
+#### Commit hooks
+
+When a `pre-commit` or `commit-msg` hook refuses a commit (or `pre-merge-commit` a merge), Git
+itself prints nothing more, so the `message` is every line the hook printed (up to 20, then
+`... and N more lines`), followed for a merge by Git's `Not committing merge; ...`. The error has
+no check of its own: Git does not say that a hook refused, and a hook may print anything, even
+lines that start with `error:` or `fatal:` (then the `message` is read from those as from Git's).
+
 ## Advanced LFS Patterns
 
 For large repositories, you may want more control over when LFS objects are transferred.

@@ -26,7 +26,7 @@ import {
   parsePorcelainPushRejections,
   parsePushRejections,
 } from './push-rejection.js';
-import { commandIndex, redactArgv, redactMessageUrls, redactText } from './redact.js';
+import { commandIndex, messageLines, redactArgv, redactMessageUrls, redactText } from './redact.js';
 import {
   type FetchRefUpdate,
   type PushRefUpdate,
@@ -593,7 +593,10 @@ export class GitError extends Error {
       return undefined;
     }
     const subcommand = LFS_LOCK_SUBCOMMAND.get(this);
-    return subcommand ? lfsLockFailure(['git', 'lfs', subcommand], rawStderr(this)) : undefined;
+    // Read from the lines git-lfs wrote as messages, as the category is (trace output left out).
+    return subcommand
+      ? lfsLockFailure(['git', 'lfs', subcommand], messageLines(rawStderr(this)).join('\n'))
+      : undefined;
   }
 
   /**
