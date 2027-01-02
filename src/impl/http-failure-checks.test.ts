@@ -98,6 +98,19 @@ describe('HTTP failure checks against real Git', () => {
   let httpsPort = 0;
   let proxy: TcpServer;
   let proxyUrl: string;
+  /** Why the test certificate could not be made, which skips the HTTPS tests. */
+  let certificateProblem: string | undefined;
+
+  /** An HTTPS test, skipped when the test certificate could not be made. */
+  function httpsTest(name: string, run: () => Promise<void>): void {
+    httpsIt(name, async (ctx) => {
+      if (certificateProblem !== undefined) {
+        console.warn(`skipped: ${certificateProblem}`);
+        ctx.skip();
+      }
+      await run();
+    });
+  }
 
   function context(home: string, env: Record<string, string> = {}): GitContext {
     return {
@@ -106,7 +119,22 @@ describe('HTTP failure checks against real Git', () => {
       // Proxies would answer for the server, and a prompt would hang.
       inheritEnv: { remove: INHERITED_TO_REMOVE },
       // The checks read Git's English messages.
-      env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C', ...env },
+      env: {
+        GIT_TERMINAL_PROMPT: '0',
+        GIT_CONFIG_NOSYSTEM: '1',
+        LC_ALL: 'C',
+        // Git for Windows can also use Schannel, which reads the certificates of the Windows
+        // store instead of http.sslCAInfo and words failures its own way: ask for OpenSSL, which
+        // it ships. Elsewhere Git refuses a backend its libcurl was not built with.
+        ...(process.platform === 'win32'
+          ? {
+              GIT_CONFIG_COUNT: '1',
+              GIT_CONFIG_KEY_0: 'http.sslBackend',
+              GIT_CONFIG_VALUE_0: 'openssl',
+            }
+          : {}),
+        ...env,
+      },
     };
   }
 
@@ -139,27 +167,33 @@ describe('HTTP failure checks against real Git', () => {
       // A self-signed certificate for 127.0.0.1 only, which Git trusts only with http.sslCAInfo.
       const keyFile = join(tempDir, 'key.pem');
       certFile = join(tempDir, 'cert.pem');
-      execFileSync(
-        'openssl',
-        [
-          'req',
-          '-x509',
-          '-newkey',
-          'rsa:2048',
-          '-nodes',
-          '-keyout',
-          keyFile,
-          '-out',
-          certFile,
-          '-days',
-          '2',
-          '-subj',
-          '/CN=type-git test',
-          '-addext',
-          'subjectAltName=IP:127.0.0.1',
-        ],
-        { stdio: 'ignore' },
-      );
+      try {
+        execFileSync(
+          'openssl',
+          [
+            'req',
+            '-x509',
+            '-newkey',
+            'rsa:2048',
+            '-nodes',
+            '-keyout',
+            keyFile,
+            '-out',
+            certFile,
+            '-days',
+            '2',
+            '-subj',
+            '/CN=type-git test',
+            '-addext',
+            'subjectAltName=IP:127.0.0.1',
+          ],
+          { stdio: 'ignore' },
+        );
+      } catch (error) {
+        // An openssl without -addext (LibreSSL before 3.1) cannot name the address.
+        certificateProblem = `openssl could not make the test certificate: ${String(error)}`;
+        return;
+      }
       httpsServer = createHttpsServer(
         { key: await readFile(keyFile), cert: await readFile(certFile) },
         answerStatus,
@@ -173,7 +207,7 @@ describe('HTTP failure checks against real Git', () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  httpsIt('recognizes a certificate Git does not trust', async () => {
+  httpsTest('recognizes a certificate Git does not trust', async () => {
     const error = await failure(
       context(join(tempDir, 'home')),
       `https://127.0.0.1:${httpsPort}/404/repo.git`,
@@ -182,7 +216,7 @@ describe('HTTP failure checks against real Git', () => {
     expect(error.category).toBe('unknown');
   });
 
-  httpsIt('recognizes a trusted certificate that names another host', async () => {
+  httpsTest('recognizes a trusted certificate that names another host', async () => {
     const git = context(join(tempDir, 'home'), { GIT_SSL_CAINFO: certFile });
     const error = await failure(git, `https://localhost:${httpsPort}/404/repo.git`);
     expect(error.context.stderr).toMatch(/localhost/);
@@ -190,7 +224,7 @@ describe('HTTP failure checks against real Git', () => {
     expectChecks(error, true, false);
   });
 
-  httpsIt('recognizes a server key that http.pinnedPubkey does not name', async () => {
+  httpsTest('recognizes a server key that http.pinnedPubkey does not name', async () => {
     const home = join(tempDir, 'pinned');
     await mkdir(home, { recursive: true });
     await writeFile(
@@ -203,7 +237,7 @@ describe('HTTP failure checks against real Git', () => {
     expectChecks(error, true, false);
   });
 
-  httpsIt('recognizes no repository behind a trusted HTTPS server', async () => {
+  httpsTest('recognizes no repository behind a trusted HTTPS server', async () => {
     const git = context(join(tempDir, 'home'), { GIT_SSL_CAINFO: certFile });
     const error = await failure(git, `https://127.0.0.1:${httpsPort}/404/repo.git`);
     expectChecks(error, false, true);
