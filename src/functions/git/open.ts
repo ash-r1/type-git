@@ -1,5 +1,6 @@
 import type { FsAdapter, RuntimeAdapters } from '../../core/adapters.js';
 import type { GitContext } from '../../core/context.js';
+import { hasNotRepository } from '../../core/error-states.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import {
   type ExecutionContext,
@@ -75,6 +76,9 @@ const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory|no such cwd/i;
  * Deno says `cwd is not a directory`, on Windows too.
  */
 const NOT_A_DIRECTORY_PATTERN = /ENOTDIR|not a directory/i;
+
+/** Spawn error codes for a working directory the process may not enter (Node, Bun, Deno). */
+const PERMISSION_DENIED_PATTERN = /EACCES|permission denied/i;
 
 /** A `/` or `\\` in a program name. */
 const PATH_SEPARATOR_PATTERN = /[\\/]/;
@@ -602,12 +606,13 @@ function gitDirRefusal(path: string, exitCode: number, stderr: string, untrusted
 }
 
 /**
- * A rooted `path` is also the first probe's working directory, so when it is missing or is not
- * a directory the process cannot start, and the adapter reports it the way it reports a missing
- * Git binary (`spawn git ENOENT`). Report it as Git does for a relative path, which runs without
- * a working directory: `Not a git repository`, with the reason Git's `-C` would give. Returns
- * `undefined` for any other failure (the directory is usable, permission errors, an unknown
- * error code), which then propagates unchanged as `SpawnFailed`.
+ * A rooted `path` is also the first probe's working directory, so when it is missing, is not
+ * a directory, or may not be entered, the process cannot start, and the adapter reports it the
+ * way it reports a missing Git binary (`spawn git ENOENT`) or one it may not run
+ * (`spawn git EACCES`). Report it as Git does for a relative path, which runs without a working
+ * directory: `cannot change to '<path>': <reason>`, the reason Git's `-C` would give (`category`
+ * `permission` for `Permission denied`). Returns `undefined` for any other failure (the directory
+ * is usable, an unknown error code), which then propagates unchanged as `SpawnFailed`.
  */
 async function unopenablePath(
   error: unknown,
@@ -623,44 +628,58 @@ async function unopenablePath(
   let message = error.message;
   if (program && !PATH_SEPARATOR_PATTERN.test(program)) {
     // On Windows the Node and Bun adapters spawn the absolute path they found on PATH, which the
-    // message names instead (`spawn C:\...\git.exe ENOENT`): remove that path first.
+    // message names instead (`spawn C:\\...\\git.exe ENOENT`): remove that path first.
     const name = program.replace(REGEXP_SPECIAL_PATTERN, '\\$&');
     const resolved = new RegExp(`(?:[A-Za-z]:|\\\\\\\\)[^'"]*\\\\${name}(?:\\.(?:com|exe))?`, 'i');
     message = message.replace(resolved, '');
   }
   message = program ? message.replace(program, '') : message;
   const notADirectory = NOT_A_DIRECTORY_PATTERN.test(message);
-  if (!(notADirectory || NO_SUCH_FILE_PATTERN.test(message))) {
+  const permissionDenied = !notADirectory && PERMISSION_DENIED_PATTERN.test(message);
+  if (!(notADirectory || permissionDenied || NO_SUCH_FILE_PATTERN.test(message))) {
     return undefined;
   }
   let reason: string | undefined;
   try {
-    // `<path>/.` is reachable only for a directory. A file along the path is ENOTDIR although
-    // `path` does not exist.
+    // `<path>/.` is reachable only for a directory that may be entered. A file along the path is
+    // ENOTDIR although `path` does not exist.
     if (!(await fs.exists(`${path}/.`))) {
-      reason = notADirectory
-        ? 'Not a directory'
-        : (await fs.exists(path))
-          ? undefined
-          : 'No such file or directory';
+      if (notADirectory) {
+        reason = 'Not a directory';
+      } else if (await fs.exists(path)) {
+        // A directory that may not be entered; a Git binary that may not run leaves `<path>/.`
+        // reachable and is not reported here.
+        reason = permissionDenied ? 'Permission denied' : undefined;
+      } else {
+        reason = permissionDenied ? undefined : 'No such file or directory';
+      }
     }
   } catch {
     return undefined;
   }
   if (reason !== undefined) {
-    return new GitError(
-      'NonZeroExit',
-      `Not a git repository: ${path} (cannot change to '${path}': ${reason})`,
-      {
-        ...(error.context.argv ? { argv: error.context.argv } : {}),
-        workdir: path,
-      },
-    );
+    return changeDirectoryError(error, path, reason);
+  }
+  if (permissionDenied) {
+    return undefined;
   }
   // `path` exists. Either Git itself could not start, or `path` is a file that the checks above
   // cannot tell from a directory: Windows reports a file used as the working directory as
   // ENOENT, and resolves `<path>/.` to `path` itself.
   return await changeDirectoryRefusal(error, path, fs);
+}
+
+/** `cannot change to '<path>': <reason>`, as Git's `-C` words it, for a spawn failure. */
+function changeDirectoryError(error: GitError, path: string, reason: string): GitError {
+  return new GitError(
+    'NonZeroExit',
+    `cannot change to '${path}': ${reason}`,
+    {
+      ...(error.context.argv ? { argv: error.context.argv } : {}),
+      workdir: path,
+    },
+    reason === 'Permission denied' ? 'permission' : 'unknown',
+  );
 }
 
 /**
@@ -685,38 +704,59 @@ async function changeDirectoryRefusal(
   } catch {
     return undefined;
   }
-  return new GitError(
-    'NonZeroExit',
-    `Not a git repository: ${path} (cannot change to '${path}': Not a directory)`,
-    {
-      ...(error.context.argv ? { argv: error.context.argv } : {}),
-      workdir: path,
-    },
-  );
+  return changeDirectoryError(error, path, 'Not a directory');
+}
+
+/** Git's refusal of a working directory it may not enter (`git -C <path>`). */
+const PERMISSION_DENIED_CHDIR_PATTERN = /^fatal: cannot change to '.*': Permission denied\r?$/m;
+
+/**
+ * The message of a failed open. It starts `Not a git repository: <path> (<fatal: line>)` only
+ * when Git said so (see `GitError.isNotRepository()`); otherwise Git's reason leads, without
+ * `fatal: `, followed by `(opening <path>)` when the reason does not name `path`
+ * (`bad boolean config value 'x' for 'core.filemode' (opening /srv/repo)`). Without a `fatal:`
+ * line, it names the exit code or the signal. A `label` replaces that choice.
+ */
+function openFailureMessage(path: string, result: RawResult, label: string | undefined): string {
+  const cause = result.stderr.match(FATAL_LINE_PATTERN)?.[0];
+  if (label !== undefined) {
+    return `${label}: ${path}${cause === undefined ? '' : ` (${cause})`}`;
+  }
+  if (cause === undefined) {
+    const how = result.signal
+      ? `Git was stopped by ${result.signal}`
+      : `Git exited with code ${result.exitCode}`;
+    return `Could not open ${path} (${how})`;
+  }
+  if (hasNotRepository(result.stderr)) {
+    return `Not a git repository: ${path} (${cause})`;
+  }
+  const reason = cause.slice('fatal: '.length);
+  return reason.includes(path) ? reason : `${reason} (opening ${path})`;
 }
 
 /**
  * Opening failed. The `-C` probe usually names the real cause (for example
  * `detected dubious ownership`), while the `--git-dir` probe only reports that `path` is not a
- * Git directory, so the message carries the first probe's `fatal:` line and `firstProbe` keeps
- * its full result. The top-level result is the `--git-dir` probe's when it ran and failed;
- * otherwise (no retry, a repository refused for its owner, or a Git directory that Git
- * refuses from inside) it is the first probe's.
+ * Git directory, so the message comes from the first probe (see {@link openFailureMessage}) and
+ * `firstProbe` keeps its full result. The top-level result is the `--git-dir` probe's when it
+ * ran and failed; otherwise (no retry, a repository refused for its owner, or a Git directory
+ * that Git refuses from inside) it is the first probe's. `category` is `permission` when Git may
+ * not enter `path` (`cannot change to '<path>': Permission denied`), else `unknown`.
  */
 function notARepository(
   path: string,
   worktreeArgv: string[],
   worktreeResult: RawResult,
   bareResult: RawResult | undefined,
-  label = 'Not a git repository',
+  label?: string,
   configArgv: readonly string[] = [],
 ): GitError {
-  const cause = worktreeResult.stderr.match(FATAL_LINE_PATTERN)?.[0];
   // Without a second probe, the top-level result is the first probe's.
   const last = bareResult ?? worktreeResult;
   return new GitError(
     'NonZeroExit',
-    `${label}: ${path}${cause === undefined ? '' : ` (${cause})`}`,
+    openFailureMessage(path, worktreeResult, label),
     {
       gitDir: path,
       exitCode: last.exitCode,
@@ -729,6 +769,7 @@ function notARepository(
         stderr: worktreeResult.stderr,
       },
     },
+    PERMISSION_DENIED_CHDIR_PATTERN.test(worktreeResult.stderr) ? 'permission' : 'unknown',
   );
 }
 
@@ -937,9 +978,13 @@ const BARE_REFUSAL_HINT: Partial<Record<OpenFunctionName, string>> = {
  * @throws GitError with kind 'NonZeroExit' if `path` is a worktree's Git directory
  *   (`<worktree>/.git` or a directory inside it) without `core.worktree`: open the worktree
  *   directory
- * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
- *   `path` is not a repository, including when it does not exist, or if Git refuses to use it
- *   from inside, for example for its owner (`detected dubious ownership`) or under
+ * @throws GitError with kind 'NonZeroExit' if Git cannot open `path`. The message is
+ *   `Not a git repository: <path> (<fatal: line>)` when Git says so (`isNotRepository()` is
+ *   `true`); otherwise it is Git's reason without `fatal: `, with `(opening <path>)` when the
+ *   reason does not name `path`: a path that does not exist, is not a directory or may not be
+ *   entered (`cannot change to '<path>': ...`, `category` `permission` for `Permission denied`),
+ *   a repository Git refuses for its owner (`detected dubious ownership`), an unsupported
+ *   repository format, a broken configuration file or configuration value, or a refusal under
  *   `safe.bareRepository=explicit` (`cannot use bare repository`, which Git 2.38 to 2.44 also
  *   say for `<worktree>/.git`; the message names `openBareRepo` for a bare repository and the
  *   worktree directory for a `.git` directory)
@@ -981,9 +1026,9 @@ export async function openRepo(
  *
  * @throws GitError with kind 'NotBareRepo' if the repository is not bare, also for a worktree's Git
  *   directory (`<worktree>/.git`), whose message says to open the worktree directory
- * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) if `path` is not
- *   a repository, including when it does not exist, or if Git refuses to use it, for example for
- *   its owner (`detected dubious ownership`)
+ * @throws GitError with kind 'NonZeroExit' if Git cannot open `path`, with the message
+ *   {@link openRepo} describes (`Not a git repository: <path> (...)` only when Git says so, else
+ *   Git's reason, such as `detected dubious ownership` or `cannot change to '<path>': ...`)
  * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
  *   `openUntrustedBareRepo` for an untrusted repository
  */
@@ -1023,8 +1068,8 @@ export async function openBareRepo(
  * @param path - Path to the repository (workdir or git-dir)
  * @param opts - Environment isolation and credential options
  * @returns WorktreeRepo or BareRepo depending on repository type
- * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) on the same
- *   conditions as {@link openRepo}, and for a bare repository refused under
+ * @throws GitError with kind 'NonZeroExit' on the same conditions and with the same message as
+ *   {@link openRepo}, and for a bare repository refused under
  *   `safe.bareRepository=explicit`, whose message names `openBareRepo` and `openAnyRepoEx`
  * @throws GitArgumentError if `opts.untrusted` or `opts.probeBare` is set: use
  *   `openUntrustedAnyRepo` for an untrusted repository

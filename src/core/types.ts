@@ -673,14 +673,14 @@ export class GitError extends Error {
    * that names no repository, on one of Git's own lines of `stderr`. `openRepo()` on
    * an existing directory outside any repository reports it this way.
    *
-   * `false` when the path does not exist or is not a directory (`openRepo()` then reports
-   * `Not a git repository: <path> (cannot change to ...)` in `message`, without `stderr`), and for
-   * a repository Git refuses to use (`detected dubious ownership` or an unsupported repository
-   * format). A `.git` file that points to no repository depends on the Git release: Git 2.56 and
-   * later report `gitfile does not point to a valid repository` and the check is `false`, while
-   * Git 2.55 and earlier report `fatal: not a git repository: <dir>` (`(null)` in place of the
-   * directory in 2.54 and 2.55) and the check is `true`. `category` is unchanged by this check
-   * (`unknown`). Git's English messages are read, so the check is `false` for errors of a context
+   * `false` when the path does not exist, is not a directory or may not be entered (`openRepo()`
+   * then reports `cannot change to '<path>': ...` in `message`, without `stderr` for an absolute
+   * path), and for a repository Git refuses to use (`detected dubious ownership` or an unsupported
+   * repository format); `openRepo()` then reports Git's reason, not `Not a git repository`. A
+   * `.git` file that points to no repository depends on the Git release: Git 2.56 and later report
+   * `gitfile does not point to a valid repository` and the check is `false`, while Git 2.55 and
+   * earlier report `fatal: not a git repository: <dir>` (`(null)` in place of the directory in
+   * 2.54 and 2.55) and the check is `true`. `category` is unchanged by this check (`unknown`). Git's English messages are read, so the check is `false` for errors of a context
    * with `localizedMessages: true` whose messages Git translated.
    */
   public isNotRepository(): boolean {

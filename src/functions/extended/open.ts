@@ -20,14 +20,14 @@ const RETRYING_OPEN: OpenMode = { untrusted: false, retryBare: true, bareProbe: 
  * `-c safe.bareRepository=all` (Git checks that rule before others, such as the owner's) and, if
  * that succeeds, `git --git-dir <path> rev-parse --is-bare-repository`, the explicit form that
  * Git asks for. Any other refusal, such as `detected dubious ownership` (see `safe.directory`),
- * fails with `Not a git repository: <path> (<first fatal: line>)`. Under `sudo`, Git trusts
+ * fails with Git's reason (its first `fatal:` line without `fatal: `). Under `sudo`, Git trusts
  * repositories owned by `SUDO_UID`; add it to `inheritEnv` to keep that. The default
  * `inheritEnv` also leaves out other variables that can carry `safe.directory`, such as
  * `XDG_CONFIG_HOME`, `GIT_CONFIG_GLOBAL` and
  * `GIT_CONFIG_COUNT`/`GIT_CONFIG_KEY_<n>`/`GIT_CONFIG_VALUE_<n>`; add the ones you need.
  *
- * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)`) as `openAnyRepo`
- *   does, or `Not an openable repository: <path> (...)` for a non-bare Git directory (such as
+ * @throws GitError with kind 'NonZeroExit' as `openAnyRepo` does, or
+ *   `Not an openable repository: <path> (...)` for a non-bare Git directory (such as
  *   `<worktree>/.git`) that Git refuses under `safe.bareRepository=explicit`
  */
 export async function openAnyRepoEx(
