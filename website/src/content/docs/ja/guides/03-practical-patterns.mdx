@@ -48,7 +48,7 @@ await lfs.lfsPush(repo, { remote: 'upstream', ref: 'main' });
 残します。「push 済み」はリモート追跡ブランチから判断し、サーバーには問い合わせないので、削除の前に確かめます。
 
 ```typescript
-// 消える件数を数え、リモートに各オブジェクトがあることを確かめさせる
+// 消える件数を数え、到達可能な各オブジェクトがリモートにあることを確かめさせる
 const plan = await lfs.lfsPrune(repo, { dryRun: true, verifyRemote: true });
 console.log(`${plan.localObjects} 件中 ${plan.pruned} 件（${plan.prunedSize}）`);
 if (plan.pruned !== 0) {

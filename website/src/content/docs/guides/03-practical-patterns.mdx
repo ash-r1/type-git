@@ -49,7 +49,7 @@ index (Git LFS 3.5 and later; older releases delete objects only the index holds
 "pushed" from the remote-tracking refs, without asking the server, so check before you delete:
 
 ```typescript
-// Count what would go, and make the remote confirm that it has each object
+// Count what would go, and make the remote confirm that it has each reachable object
 const plan = await lfs.lfsPrune(repo, { dryRun: true, verifyRemote: true });
 console.log(`${plan.pruned} of ${plan.localObjects} objects (${plan.prunedSize})`);
 if (plan.pruned !== 0) {
