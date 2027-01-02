@@ -98,6 +98,31 @@ Variables that select the repository are not refused and act as they do in Git:
 
 Leave these out of `env` unless the call is meant to work on that other location.
 
+### Inside a Git hook or another Git process
+
+Git sets some of these variables for the programs it starts, so a script that uses type-git from
+a hook, `git rebase --exec` or `git filter-branch` finds them in its own environment (checked with
+Git 2.43 and 2.98):
+
+| Started by | Variables Git sets |
+| --- | --- |
+| `pre-commit`, `commit-msg` (plain `git commit`) | `GIT_INDEX_FILE=.git/index`, `GIT_PREFIX` |
+| the same hooks under `git commit -a` or `git commit <paths>` | `GIT_INDEX_FILE` = an absolute path to a temporary index (`index.lock`, `next-index-*.lock`) |
+| `post-checkout`, `pre-rebase`, `post-rewrite`, `git rebase --exec` | no repository variables (`GIT_PREFIX` only) |
+| `git filter-branch` filters | `GIT_DIR` (absolute), `GIT_WORK_TREE=.`, `GIT_INDEX_FILE` (absolute) |
+
+With the default `inheritEnv`, none of them reaches type-git's Git processes, so every call works
+on the repository it was opened on, with that repository's own index. Two consequences:
+
+- Under `git commit -a` or `git commit <paths>`, `status()` in a `pre-commit` hook reports the
+  repository's `.git/index`, not the temporary index being committed (plain `git status` in the
+  same hook reports the temporary one). To see what is being committed, pass the hook's value for
+  that call, as in `git.status(repo, { env: { GIT_INDEX_FILE: process.env.GIT_INDEX_FILE } })`.
+- `inheritEnv: true` (or a list naming these variables) forwards them to every call, as plain
+  `git -C <path>` does. A call on another repository then reads the hook's index
+  (`fatal: unable to read <object>`) or, under `filter-branch`, the rewritten repository instead
+  of the one it was opened on. Pass them per call, only for the repository the hook runs in.
+
 ## Working directory
 
 Git commands select the repository with an explicit flag. Companion programs (`scalar`,
