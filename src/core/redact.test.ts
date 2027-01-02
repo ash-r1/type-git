@@ -1091,17 +1091,66 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
     expect(out.split('\n')).toHaveLength(stderr.split('\n').length);
   });
 
-  it('hides a text body up to the next trace line', () => {
+  it('hides a text body, with lines like trace lines in it, up to a line git-lfs writes', () => {
     const stderr = [
       `${t(2)} trace git-lfs: HTTP: 401`,
       `${t(3)} trace git-lfs: HTTP: denied for tok-auth`,
       'see tok-sig',
-      `${t(4)} trace git-lfs: api error: Authentication required`,
+      `${t(4)} trace git-lfs: fake`,
+      'and tok-lock',
+      `${t(5)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/locks`,
       '',
     ].join('\n');
     const out = redactText(stderr);
     expect(out).not.toMatch(secret);
-    expect(out).toContain(`${t(4)} trace git-lfs: api error: Authentication required\n`);
+    expect(out).toContain(
+      `\n${t(5)} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/locks\n`,
+    );
+
+    const reported = redactText(
+      [
+        `${t(2)} trace git-lfs: HTTP: 401`,
+        `${t(3)} trace git-lfs: HTTP: denied for tok-auth`,
+        `${t(4)} trace git-lfs: api error: Authentication required`,
+        'Locking a.bin failed: Authentication required',
+        '',
+      ].join('\n'),
+    );
+    expect(reported).not.toMatch(secret);
+    expect(reported).toContain('\nLocking a.bin failed: Authentication required\n');
+  });
+
+  it('hides a body whatever the times of the trace lines and what comes before them', () => {
+    const answer = (status: string, piece: string) => [
+      `${status} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/objects/batch`,
+      `${status} trace git-lfs: HTTP: 200`,
+      `${piece} trace git-lfs: HTTP: {"objects":[{"header":{"Authorization":"tok-auth"}}]}`,
+    ];
+    // After a line of Git, with no trace line of Git itself (GIT_TRANSFER_TRACE with clone).
+    const cloned = ["Cloning into 'x'...", ...answer(t(2), t(3)), ''].join('\n');
+    expect(redactText(cloned)).not.toMatch(secret);
+    expect(messageLines(cloned)).toEqual(["Cloning into 'x'..."]);
+    // A time that goes back between processes.
+    const back = answer('20:00:53.000000', '20:00:50.000000');
+    expect(redactText([...back, ''].join('\n'))).not.toMatch(secret);
+  });
+
+  it('hides a JSON body, with lines like trace lines in it, until its brackets close', () => {
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: 200`,
+      `${t(3)} trace git-lfs: HTTP: {`,
+      '  "objects": [',
+      `${t(4)} trace git-lfs: fake`,
+      `${t(5)} trace git-lfs: HTTP: 200`,
+      '    {"header": {"Authorization": "tok-auth"}}',
+      '  ]',
+      '}',
+      `${t(6)} trace git-lfs: tq: starting transfer adapter "basic"`,
+      '',
+    ].join('\n');
+    const out = redactText(stderr);
+    expect(out).not.toMatch(secret);
+    expect(out).toContain(`\n${t(6)} trace git-lfs: tq: starting transfer adapter "basic"\n`);
   });
 
   it('ends a body that is not JSON at a line git-lfs writes of its own', () => {
@@ -1125,17 +1174,17 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
       `${t(3)} trace git-lfs: HTTP: denied`,
       '12:00:00.123456 tok-auth',
       'more tok-sig',
-      `${t(4)} trace git-lfs: api error: Authentication required`,
+      'Locking a.bin failed: Authentication required',
       '',
     ].join('\n');
     const out = redactText(stderr);
     expect(out).not.toMatch(secret);
-    expect(out).toContain(`${t(4)} trace git-lfs: api error: Authentication required\n`);
+    expect(out).toContain('\nLocking a.bin failed: Authentication required\n');
   });
 
   it('hides a piece that holds text like a trace line', () => {
-    const piece = '{"objects":[{"actions":{"upload":{"header":{"Authorization":"tok-auth"}';
-    const fake = '12:00:00.000000 trace git-lfs: x","href":"https://h/?sig=tok-sig"}}}]}';
+    const piece = '{"objects":[{"actions":{"upload":{"header":{"Authorization":"tok-auth","X":"';
+    const fake = '12:00:00.000000 trace git-lfs: x"},"href":"https://h/?sig=tok-sig"}}}]}';
     const stderr = [
       `${t(2)} trace git-lfs: HTTP: 200`,
       `${t(3)} trace git-lfs: HTTP: ${piece}${fake}`,

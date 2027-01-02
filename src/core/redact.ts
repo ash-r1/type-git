@@ -301,37 +301,66 @@ const LFS_HTTP_STATUS = /^\d{3}\s*$/;
 const CURL_RESPONSE_STATUS = /^\s*< HTTP\/[\d.]+ \d{3}/;
 
 /**
- * `line` cut before each git-lfs trace line that follows other text on it, when `clock` takes its
- * time for a trace's (a body piece can hold text that looks like one).
+ * Where git-lfs trace lines start in `line`, a line that does not start with one, after other text:
+ * under GIT_CURL_VERBOSE git-lfs writes a body piece again with no line end, so its next trace line
+ * follows on the same line. Text in the piece can look like a trace line too, so a start counts
+ * only when `clock` takes its time.
  */
-function lfsTraceParts(line: string, clock: TraceClock): string[] {
-  const parts: string[] = [];
-  let start = 0;
+function lfsTraceStarts(line: string, clock: LineClock): number[] {
+  const starts: number[] = [];
   LFS_TRACE_PART.lastIndex = 0;
   for (let match = LFS_TRACE_PART.exec(line); match !== null; match = LFS_TRACE_PART.exec(line)) {
+    const from = starts.at(-1) ?? 0;
     if (
-      match.index > start &&
-      line.slice(start, match.index).trim() !== '' &&
-      clock.take(match[0])
+      match.index > from &&
+      line.slice(from, match.index).trim() !== '' &&
+      clock.follows(match[0])
     ) {
-      parts.push(line.slice(start, match.index));
-      start = match.index;
+      starts.push(match.index);
     }
   }
-  parts.push(line.slice(start));
-  return parts;
+  return starts;
+}
+
+/**
+ * The time of the last trace line, for cutting a line where a trace line follows other text
+ * (lfsTraceStarts): a cut needs a time that goes forward from it (less a little across processes,
+ * or back across midnight). Every line that starts like a trace moves it.
+ */
+class LineClock {
+  private last: number | undefined;
+
+  see(text: string): void {
+    const time = TRACE_TIME.exec(text);
+    if (time !== null) {
+      this.last = secondsOf(time);
+    }
+  }
+
+  follows(text: string): boolean {
+    const time = TRACE_TIME.exec(text);
+    if (time === null) {
+      return false;
+    }
+    const seconds = secondsOf(time);
+    if (this.last !== undefined && !forward(this.last, seconds)) {
+      return false;
+    }
+    this.last = seconds;
+    return true;
+  }
 }
 
 /**
  * Tells the git-lfs trace lines (and its GIT_TRACE_PERFORMANCE timings) that tracing wrote from
- * text that only looks like one: the message of a server, or a body piece, quoted as it is. The
- * first one comes before any message, or near the time of a trace line of Git itself, and the
- * times go forward from it (less a little across processes, or back across midnight); a line that
- * looks like a trace is taken for one only then.
+ * text that only looks like one, for the lines kept as messages (messageLines; what is hidden does
+ * not depend on it): a server's message that git-lfs prints as it is can hold such lines. Tracing
+ * writes its first line before git-lfs reports a failure (LFS_OWN_LINE), or near the time of a
+ * trace line of Git itself, and its times go forward from there (see `forward`).
  */
 class TraceClock {
   private last: number | undefined;
-  private message = false;
+  private reported = false;
 
   /** `gitTimes`: the times of Git's own trace lines in the text (seconds of the day). */
   constructor(private readonly gitTimes: readonly number[]) {}
@@ -345,7 +374,7 @@ class TraceClock {
     const seconds = secondsOf(time);
     if (
       this.last === undefined
-        ? this.message && !this.gitTimes.some((git) => near(git, seconds))
+        ? this.reported && !this.gitTimes.some((git) => near(git, seconds))
         : !forward(this.last, seconds)
     ) {
       return false;
@@ -358,15 +387,14 @@ class TraceClock {
   gitTrace(text: string): void {
     const time = TRACE_TIME.exec(text);
     if (time !== null) {
-      this.last = undefined;
-      this.message = false;
-      this.take(text);
+      this.last = secondsOf(time);
+      this.reported = false;
     }
   }
 
-  /** A line that is not a trace. */
-  sawMessage(): void {
-    this.message = true;
+  /** A line in which git-lfs reports a failure. */
+  sawReport(): void {
+    this.reported = true;
   }
 }
 
@@ -382,10 +410,14 @@ function near(a: number, b: number): boolean {
   return Math.min(gap, 24 * 3600 - gap) < 60;
 }
 
-/** Whether `next` can follow `last` (seconds of the day) in tracing. */
+/**
+ * Whether `next` can follow `last` (seconds of the day) in tracing: less than an hour later (across
+ * midnight too), or a little earlier from another process.
+ */
 function forward(last: number, next: number): boolean {
-  const step = next - last;
-  return step > -2 || step < -12 * 3600;
+  const day = 24 * 3600;
+  const step = (((next - last) % day) + day) % day;
+  return step < 3600 || step > day - 2;
 }
 
 /** A trace line of Git itself: a time and the source file that wrote it, or `trace:`. */
@@ -397,6 +429,8 @@ interface MaskedPart {
   hidden: number;
   /** For a traced body piece, where the piece starts: all of `text` after it is a body. */
   chunkStart?: number;
+  /** Whether the part is a trace line (see TraceClock), for messageLines. */
+  readonly trace: boolean;
 }
 
 interface MaskedLine {
@@ -414,10 +448,13 @@ interface MaskedLine {
  * which its lines carry no trace prefix; under GIT_CURL_VERBOSE (curl-style `< HTTP/1.1 200` lines)
  * it then writes the piece again as it is, with no line end, so the next trace line can follow it
  * on the same line. A body can carry secrets (the `header` and signed `href` of a batch answer's
- * actions), so every piece is hidden, with the lines it goes on in and the copy. Without that copy,
- * a JSON body goes on while its brackets are open and any other body up to the next trace line;
- * with it, the lines up to the next trace line are the rest of the piece and its copy, and when
- * they cannot be told from text that follows them, all of them are taken for the body.
+ * actions), so every piece is hidden, with the lines it goes on in and the copy. Every line that
+ * starts like a trace line is taken for one here, whatever its time. Without that copy, a JSON body
+ * goes on while its brackets are open, and any other body up to the next trace line that is not a
+ * request or status, either up to a line git-lfs writes of its own (LFS_OWN_LINE); lines like trace
+ * lines in it are hidden with it. With the copy, the lines up to the next line that starts with a
+ * trace are the rest of the piece and its copy, and when they cannot be told from text that
+ * follows them, all of them are taken for the body.
  */
 function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
   const gitTimes: number[] = [];
@@ -428,6 +465,7 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
     }
   }
   const clock = new TraceClock(gitTimes);
+  const lineClock = new LineClock();
   const masked: MaskedLine[] = lines.map(({ line, kind }) => {
     const end = LINE_END.exec(line)?.[0] ?? '';
     const body = line.slice(0, line.length - end.length);
@@ -437,53 +475,85 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
       trace = true;
     } else if (kind === 'trace') {
       trace = clock.take(body);
-    } else if (
-      kind === 'message' &&
-      body.trim() !== '' &&
-      !CURL_VERBOSE_LINE.test(body) &&
-      !CURL_VERBOSE_END_OF_REQUEST.test(body)
-    ) {
-      // (A line of curl-style verbose output is not taken for a message here.)
-      clock.sawMessage();
+    } else if (kind === 'message' && LFS_OWN_LINE.test(body)) {
+      clock.sawReport();
+    }
+    if (kind === 'echo' || kind === 'trace') {
+      lineClock.see(body);
     }
     if (kind === 'continuation' || kind === 'echo' || !line.includes(' trace git-lfs: ')) {
       // An untimed line can still be a body: it gets its parts below when it is one.
       return { parts: undefined, end, trace };
     }
-    const parts = lfsTraceParts(body, clock);
-    return { parts: parts.map((text) => ({ text, hidden: 0 })), end, trace };
+    if (kind === 'trace') {
+      // A line that starts with a trace is that trace to its end: a piece can hold text like one.
+      return { parts: [{ text: body, hidden: 0, trace }], end, trace };
+    }
+    const cuts = [0, ...lfsTraceStarts(body, lineClock), body.length];
+    const parts = cuts.slice(0, -1).map((from, at) => {
+      const text = body.slice(from, cuts[at + 1]);
+      return { text, hidden: 0, trace: at > 0 && clock.take(text) };
+    });
+    return { parts, end, trace };
   });
   // Every part in order, with the line it is in (a line without git-lfs trace is one part).
-  const flat: { line: number; part: MaskedPart; timed: boolean }[] = [];
+  // `lineStart`: the part starts a line that starts with a trace; `cut`: a trace line that follows
+  // other text on its line; `blank`: the stand-in for an echo or its continuation.
+  interface FlatPart {
+    readonly line: number;
+    readonly part: MaskedPart;
+    readonly timed: boolean;
+    readonly lineStart: boolean;
+    readonly cut: boolean;
+    readonly blank: boolean;
+  }
+  const flat: FlatPart[] = [];
   masked.forEach((entry, index) => {
     const classified = lines[index] as ClassifiedLine;
-    const parts =
-      entry.parts ??
-      (classified.kind === 'continuation' || classified.kind === 'echo'
-        ? undefined
-        : [
-            {
-              text: classified.line.slice(0, classified.line.length - entry.end.length),
-              hidden: 0,
-            },
-          ]);
-    if (parts === undefined) {
-      flat.push({ line: index, part: { text: '', hidden: 0 }, timed: true });
+    if (
+      entry.parts === undefined &&
+      (classified.kind === 'continuation' || classified.kind === 'echo')
+    ) {
+      flat.push({
+        line: index,
+        part: { text: '', hidden: 0, trace: true },
+        timed: true,
+        lineStart: true,
+        cut: false,
+        blank: true,
+      });
       return;
     }
+    const parts = entry.parts ?? [
+      {
+        text: classified.line.slice(0, classified.line.length - entry.end.length),
+        hidden: 0,
+        trace: entry.trace,
+      },
+    ];
     parts.forEach((part, at) => {
+      const lineStart = at === 0 && classified.kind === 'trace';
       flat.push({
         line: index,
         part,
-        timed: (at > 0 || entry.trace) && TRACE_LINE.test(part.text),
+        timed: lineStart || at > 0,
+        lineStart,
+        cut: at > 0,
+        blank: false,
       });
     });
   });
   let verbose = false;
   let body: JsonScan | undefined;
   const touched = new Map<number, MaskedPart>();
+  const hide = (entry: FlatPart, length: number): void => {
+    entry.part.hidden = length;
+    if (!entry.blank) {
+      touched.set(entry.line, entry.part);
+    }
+  };
   for (let index = 0; index < flat.length; index++) {
-    const { part, timed } = flat[index] as (typeof flat)[number];
+    const { part, timed } = flat[index] as FlatPart;
     if (!timed) {
       if (CURL_RESPONSE_STATUS.test(part.text)) {
         verbose = true;
@@ -507,41 +577,63 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
     part.chunkStart = (http[1] ?? '').length;
     body ??= new JsonScan();
     body.add(content);
-    // The untimed parts up to the next timed one.
-    let last = index;
-    while (last + 1 < flat.length && !(flat[last + 1] as (typeof flat)[number]).timed) {
-      last++;
-    }
-    const following = flat.slice(index + 1, last + 1);
     if (verbose) {
-      const hidden = copiedPiece(
-        content,
-        following.map(({ part: p }) => p.text),
-        body.complete,
-      );
-      let left = hidden;
-      for (const entry of following) {
-        const length = Math.min(entry.part.text.length, left);
-        entry.part.hidden = length;
-        touched.set(entry.line, entry.part);
-        left -= entry.part.text.length + 1;
-        if (left < 0) {
+      // The parts up to the next line that starts with a trace: the rest of the piece and its
+      // copy, and what follows the copy (a trace line cut from it, or more text).
+      let last = index;
+      while (last + 1 < flat.length && !(flat[last + 1] as FlatPart).lineStart) {
+        last++;
+      }
+      const following = flat.slice(index + 1, last + 1);
+      let text = '';
+      const starts: number[] = [];
+      const cuts = new Set<number>();
+      following.forEach((entry, at) => {
+        if (at > 0 && !entry.cut) {
+          text += '\n';
+        }
+        if (entry.cut) {
+          cuts.add(text.length);
+        }
+        starts.push(text.length);
+        text += entry.part.text;
+      });
+      const hidden = copiedPiece(content, text, cuts, body.complete);
+      let resume = last;
+      for (const [at, entry] of following.entries()) {
+        const from = starts[at] as number;
+        if (from + entry.part.text.length <= hidden) {
+          hide(entry, entry.part.text.length);
+        } else if (from < hidden) {
+          hide(entry, hidden - from);
+        } else {
+          resume = index + at;
           break;
         }
       }
-    } else {
-      for (const entry of following) {
-        // A JSON body goes on while its brackets are open; any other body up to a line that
-        // git-lfs writes of its own after one (the reason it failed, its progress).
-        if (body.complete || (!body.json && LFS_OWN_LINE.test(entry.part.text))) {
-          break;
-        }
-        body.add(`\n${entry.part.text}`);
-        entry.part.hidden = entry.part.text.length;
-        touched.set(entry.line, entry.part);
-      }
+      index = resume;
+      continue;
     }
-    index = last;
+    let next = index + 1;
+    for (; next < flat.length; next++) {
+      const entry = flat[next] as FlatPart;
+      if (body.complete || LFS_OWN_LINE.test(entry.part.text)) {
+        break;
+      }
+      if (entry.timed) {
+        const traced = LFS_HTTP_TRACE.exec(entry.part.text)?.[2];
+        const piece =
+          traced !== undefined && !LFS_HTTP_REQUEST.test(traced) && !LFS_HTTP_STATUS.test(traced);
+        // The next piece; after a body that is not JSON, the next trace of a request or status.
+        if (piece || (!body.json && traced !== undefined)) {
+          break;
+        }
+        // Otherwise a line like a trace line in a body that goes on: it is hidden with it.
+      }
+      body.add(`\n${entry.part.text}`);
+      hide(entry, entry.part.text.length);
+    }
+    index = next - 1;
   }
   // A line without git-lfs trace whose text is a body gets its one part.
   for (const [index, part] of touched) {
@@ -554,17 +646,18 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
 }
 
 /**
- * How many characters of `lines` (joined with line breaks) git-lfs wrote for a piece whose first
- * line is `first`, under GIT_CURL_VERBOSE: the rest of the piece, a line break, and the whole
- * piece again (`<rest>\n<first>\n<rest>`), or only `first` again for a piece without line
- * breaks (followed by more text only when the piece `closes` its JSON body). The longest such
- * run, and all of them when neither fits.
+ * How many characters of `text` git-lfs wrote for a piece whose first line is `first`, under
+ * GIT_CURL_VERBOSE: the rest of the piece, a line break, and the whole piece again
+ * (`<rest>\n<first>\n<rest>`), or only `first` again for a piece without line breaks, followed by
+ * nothing, by a trace line cut from it (`cuts`: where those start), or by more text only when the
+ * piece `closes` its JSON body. The longest such run, and all of `text` when none fits.
  */
-function copiedPiece(first: string, lines: readonly string[], closes: boolean): number {
-  const text = lines.join('\n');
-  if (text === first) {
-    return first.length;
-  }
+function copiedPiece(
+  first: string,
+  text: string,
+  cuts: ReadonlySet<number>,
+  closes: boolean,
+): number {
   // The longest decomposition: the body can repeat its first line inside, and a shorter one would
   // end the hidden run in the middle of the body.
   for (
@@ -578,21 +671,24 @@ function copiedPiece(first: string, lines: readonly string[], closes: boolean): 
       return copyStart + rest.length;
     }
   }
-  // A piece without line breaks that closes its JSON body, copied with git-lfs's next line after
-  // it (`{"message":"..."}Locking a.bin failed: ...`).
-  if (closes && first !== '' && text.startsWith(first)) {
+  // A piece without line breaks: copied with git-lfs's next trace line after it, or, when it
+  // closes its JSON body, with its next line (`{"message":"..."}Locking a.bin failed: ...`).
+  if (
+    text.startsWith(first) &&
+    (text.length === first.length || cuts.has(first.length) || (closes && first !== ''))
+  ) {
     return first.length;
   }
   return text.length;
 }
 
 /**
- * A line git-lfs writes of its own after a body it traced, which ends a body that is not JSON:
- * the reason a request failed (`batch response: ...`, `Locking <path> failed: ...`,
- * `unable to get lock ID: ...`), its log note and its progress.
+ * A line git-lfs writes of its own after a body it traced, which ends the body: the reason a
+ * request failed (`batch response: ...`, `Locking <path> failed: ...` or, before git-lfs 3,
+ * `Lock failed: ...`, `unable to get lock ID: ...`), its log note and its progress.
  */
 const LFS_OWN_LINE =
-  /^(?:batch response: |Locking .* failed: |unable to get lock (?:ID|id): |Errors logged to |Use `git lfs logs last`|(?:Uploading|Downloading) LFS objects: |Fatal error: |error: |fatal: |LFS: )/;
+  /^(?:batch response: |Locking .* failed: |Lock failed: |unable to get lock (?:ID|id): |Errors logged to |Use `git lfs logs last`|(?:Uploading|Downloading) LFS objects: |Fatal error: |error: |fatal: |LFS: )/;
 
 /**
  * Whether a traced body is whole, read as its pieces come: a JSON object or array whose brackets
@@ -788,9 +884,7 @@ export function messageLines(text: string): string[] {
         return;
       }
       const rest = part.text.slice(part.hidden);
-      // A part after the first is a trace line cut from the text before it (see lfsTraceParts).
-      const traced = (at > 0 || (part.hidden === 0 && trace)) && TRACE_LINE.test(rest);
-      add(rest, traced || TRACE_ECHO.test(rest), at < parts.length - 1);
+      add(rest, (part.hidden === 0 && part.trace) || TRACE_ECHO.test(rest), at < parts.length - 1);
     });
   });
   const verbose = curlVerboseEntries(entries);
