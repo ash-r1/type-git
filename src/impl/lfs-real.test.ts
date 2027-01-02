@@ -407,17 +407,20 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
     const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
     await tg.configSet(clone, 'user.name', 'LFS test');
     await tg.configSet(clone, 'user.email', 'lfs@example.com');
-    await mkdir(join(clonePath, 'dir => x'));
-    await writeFile(join(clonePath, 'dir => x', 'planned.bin'), payload(8_000, 0xd1d1));
-    await tg.add(clone, 'dir => x/planned.bin');
+    // Git LFS prints `<oid> => <path>`; a directory holding ` => ` stays in the path. Windows
+    // refuses `>` in a name, so the directory there only holds the spaces.
+    const dir = process.platform === 'win32' ? 'dir = x' : 'dir => x';
+    await mkdir(join(clonePath, dir));
+    await writeFile(join(clonePath, dir, 'planned.bin'), payload(8_000, 0xd1d1));
+    await tg.add(clone, `${dir}/planned.bin`);
     await tg.commit(clone, { message: 'Add planned LFS file' });
-    const entry = (await tg.lfsLsFiles(clone)).find((f) => f.path === 'dir => x/planned.bin');
+    const entry = (await tg.lfsLsFiles(clone)).find((f) => f.path === `${dir}/planned.bin`);
     if (!entry) {
       throw new Error('planned.bin is not tracked by LFS');
     }
 
     const planned = await tg.lfsPush(clone, { remote: 'origin', ref: 'main', dryRun: true });
-    expect(planned).toEqual([{ oid: entry.oid, path: 'dir => x/planned.bin' }]);
+    expect(planned).toEqual([{ oid: entry.oid, path: `${dir}/planned.bin` }]);
     expect(server.objects.has(entry.oid)).toBe(false);
     expect(await tg.lfsPush(clone, { remote: 'origin', ref: 'main' })).toBeUndefined();
     expect(server.objects.has(entry.oid)).toBe(true);
