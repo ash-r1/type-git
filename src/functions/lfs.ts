@@ -53,6 +53,7 @@ import {
   refusedKeys,
   snapshotOptions,
 } from '../internal/options-snapshot.js';
+import { pathText } from '../internal/path-bytes.js';
 import {
   checkedLfsMode,
   isGitContext,
@@ -233,9 +234,11 @@ export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts)
 
 /**
  * `push <oid> => <path>`, matched against one line of output; the first word is Git LFS's own
- * (translatable) word for push. The path runs to the end of the line, U+2028 and U+2029 included.
+ * (translatable) word for push. Git LFS prints the path as it is and ends the line with a line
+ * feed alone, so the path runs to the end of the line, carriage returns, U+2028 and U+2029
+ * included.
  */
-const LFS_PUSH_DRY_RUN = /^\S+ ([0-9a-f]{64}) => ([^\r\n]*)$/;
+const LFS_PUSH_DRY_RUN = /^\S+ ([0-9a-f]{64}) => (.*)$/s;
 
 /**
  * Push LFS objects. With `dryRun`, return the objects Git LFS lists instead.
@@ -309,7 +312,10 @@ export async function lfsPush(
     return undefined;
   }
 
-  const result = await runner.runOrThrow(context, args, {
+  // With dryRun stdout holds paths, read as bytes so that a name that is not valid UTF-8 keeps
+  // them (see `runNamesOrThrow`).
+  const run = dryRun ? runner.runNamesOrThrow.bind(runner) : runner.runOrThrow.bind(runner);
+  const result = await run(context, args, {
     stdin: opts?.stdin ? (values.length > 0 ? `${values.join('\n')}\n` : '') : undefined,
     // `git lfs push --stdin` reads every line: an unread OID list must not pass as success.
     failOnStdinError: opts?.stdin === true,
@@ -321,8 +327,8 @@ export async function lfsPush(
     return undefined;
   }
   return result.stdout.split('\n').flatMap((line) => {
-    const match = LFS_PUSH_DRY_RUN.exec(line.endsWith('\r') ? line.slice(0, -1) : line);
-    return match ? [{ oid: match[1] ?? '', path: match[2] ?? '' }] : [];
+    const match = LFS_PUSH_DRY_RUN.exec(line);
+    return match ? [{ oid: match[1] ?? '', path: pathText(match[2] ?? '') }] : [];
   });
 }
 

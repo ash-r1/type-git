@@ -117,8 +117,8 @@ if (saved) {
 
 With no local changes, `stashPush()` resolves without creating an entry, like `git stash push`,
 and returns `saved: false`: check it before you pop, or `stashPop()` fails or pops an older entry.
-With `quiet`, Git does not say, and `saved` is `undefined`: an entry may exist, so look at
-`stashList()` rather than treat it as `false`. `stashPop()` and `stashDrop()` return
+With `quiet`, Git does not say, and `saved` is `undefined`: an entry may exist, so compare
+`stashList()` before and after the push rather than treat it as `false`. `stashPop()` and `stashDrop()` return
 the object ID of the entry Git dropped, which `stashStore()` can store again. Git saves the entry
 before it cleans the work tree; if that step fails, `stashPush()` throws with the entry stored, and
 `error.stashSaved()` is `true`. With `quiet` Git prints nothing to read, so it is `false` either

@@ -101,7 +101,7 @@ const STASH_NOTHING = 'No local changes to save';
  *
  * `saved` is read from Git's untranslated message, and is `undefined` when Git printed neither
  * message (with `quiet`, or other output): an entry may have been saved, so do not read it as
- * `false`; look at `stashList()` instead. Git saves the entry before it cleans the work tree with
+ * `false`; compare `stashList()` before and after the push instead. Git saves the entry before it cleans the work tree with
  * other commands; when one of those fails, the call throws although the entry exists, and
  * `GitError.stashSaved()` on the error says so, except with `quiet`, where Git prints nothing to
  * read and it is `false` either way.

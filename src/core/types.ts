@@ -785,8 +785,8 @@ export class GitError extends Error {
    * tree (`clean`, `reset`, `checkout`, ...); when one of them fails, the call throws although
    * `stash@{0}` is the new entry. `false` for any other error, and when Git printed no
    * `Saved working directory and index state` line. With `quiet` Git prints none even when it
-   * saved the entry, so there `false` does not show that nothing was saved: look at
-   * `stashList()` instead.
+   * saved the entry, so there `false` does not show that nothing was saved: compare
+   * `stashList()` before and after the push instead.
    *
    * @example
    * ```typescript

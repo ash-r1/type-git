@@ -413,14 +413,36 @@ describe.skipIf(!HAS_GIT_LFS).sequential('Git LFS against real git-lfs', () => {
     await mkdir(join(clonePath, dir));
     await writeFile(join(clonePath, dir, 'planned.bin'), payload(8_000, 0xd1d1));
     await tg.add(clone, `${dir}/planned.bin`);
+    // A name that is not valid UTF-8 (Linux only: macOS and Windows refuse one) comes back in
+    // Git's quoted form, its byte kept.
+    const latin1 = process.platform === 'linux';
+    if (latin1) {
+      await writeFile(
+        Buffer.concat([Buffer.from(`${clonePath}/caf`), Buffer.from([0xe9]), Buffer.from('.bin')]),
+        payload(8_000, 0xe9e9),
+      );
+      await tg.raw(clone, ['add', '--all']);
+    }
     await tg.commit(clone, { message: 'Add planned LFS file' });
-    const entry = (await tg.lfsLsFiles(clone)).find((f) => f.path === `${dir}/planned.bin`);
+    const files = await tg.lfsLsFiles(clone);
+    const entry = files.find((f) => f.path === `${dir}/planned.bin`);
     if (!entry) {
       throw new Error('planned.bin is not tracked by LFS');
     }
+    // lfsLsFiles reads its output as text, so only the start of that name is matched here.
+    const quoted = files.find((f) => f.path.startsWith('caf'));
+    if (latin1 && !quoted) {
+      throw new Error('the Latin-1 name is not tracked by LFS');
+    }
 
     const planned = await tg.lfsPush(clone, { remote: 'origin', ref: 'main', dryRun: true });
-    expect(planned).toEqual([{ oid: entry.oid, path: `${dir}/planned.bin` }]);
+    expect(planned).toEqual(
+      expect.arrayContaining([{ oid: entry.oid, path: `${dir}/planned.bin` }]),
+    );
+    if (quoted) {
+      expect(planned).toContainEqual({ oid: quoted.oid, path: '"caf\\351.bin"' });
+    }
+    expect(planned).toHaveLength(latin1 ? 2 : 1);
     expect(server.objects.has(entry.oid)).toBe(false);
     expect(await tg.lfsPush(clone, { remote: 'origin', ref: 'main' })).toBeUndefined();
     expect(server.objects.has(entry.oid)).toBe(true);

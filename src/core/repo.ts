@@ -3675,7 +3675,8 @@ export type LfsPushObject = {
   /**
    * One path that points at the object in the pushed commits, the first Git LFS saw (Git LFS
    * lists each object once, so files with the same content give one entry); with `objectId`, the
-   * object's file in the local LFS store
+   * object's file in the local LFS store. A path that is not valid UTF-8 comes in Git's
+   * C-quoted form (`"caf\351.bin"`), as `lsFiles()` returns it.
    */
   path: string;
 };
