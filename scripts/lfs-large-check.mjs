@@ -92,8 +92,18 @@ let serverExit;
 server.on('exit', (code, signal) => {
   serverExit = signal ?? code;
 });
+server.on('error', (error) => {
+  serverExit = error.message;
+});
 for (const deadline = Date.now() + 30_000; ; ) {
-  if (existsSync(portFile) && readFileSync(portFile, 'utf8') !== '') {
+  // The server writes the file in one call; a read that fails while it does is tried again.
+  let text = '';
+  try {
+    text = readFileSync(portFile, 'utf8');
+  } catch {
+    // not written yet
+  }
+  if (text !== '') {
     break;
   }
   if (serverExit !== undefined || Date.now() > deadline) {
