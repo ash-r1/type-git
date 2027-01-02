@@ -88,6 +88,15 @@ const portFile = path.join(WORK, 'port');
 const server = spawn(process.execPath, [path.join(HERE, 'lfs-large-server.mjs'), store, portFile], {
   stdio: 'inherit',
 });
+// A failure before the main try below (setting up Git, a failed read) still stops the server
+// and writes the results.
+process.on('uncaughtException', (error) => {
+  server.kill();
+  check('the check ran to the end', false, { error: String(error?.stack ?? error) });
+  writeFileSync(path.join(WORK, 'results.json'), `${JSON.stringify(results, null, 1)}\n`);
+  console.log('FAILED', path.join(WORK, 'results.json'));
+  process.exit(1);
+});
 let serverExit;
 server.on('exit', (code, signal) => {
   serverExit = signal ?? code;
@@ -95,9 +104,9 @@ server.on('exit', (code, signal) => {
 server.on('error', (error) => {
   serverExit = error.message;
 });
+let text = '';
 for (const deadline = Date.now() + 30_000; ; ) {
   // The server writes the file in one call; a read that fails while it does is tried again.
-  let text = '';
   try {
     text = readFileSync(portFile, 'utf8');
   } catch {
@@ -115,7 +124,7 @@ for (const deadline = Date.now() + 30_000; ; ) {
   }
   await sleep(50);
 }
-const base = `http://127.0.0.1:${readFileSync(portFile, 'utf8')}`;
+const base = `http://127.0.0.1:${text}`;
 const control = (rate) => fetch(`${base}/ctl?rate=${rate}`).then((r) => r.text());
 const stats = () => fetch(`${base}/stats`).then((r) => r.json());
 
