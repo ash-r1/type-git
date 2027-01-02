@@ -19,6 +19,7 @@ const IDENTITY_UNKNOWN = /^((?:Author|Committer) identity unknown)\r?$/m;
 const IDENTITY_REFUSAL =
   /^(?:unable to auto-detect email address|empty ident name|no email was given)/i;
 // Git 2.27 and later: `hint:   git config pull.rebase false  # merge` (the comment translated).
+const DIVERGENT_PULL = /^Need to specify how to reconcile divergent branches\.\r?$/m;
 const PULL_SETTING = /^hint:\s+(git config pull\.(?:rebase|ff) \S+.*?)\r?$/gm;
 
 /** `message` with the details of `stdout` and `stderr` that it leaves out. */
@@ -45,7 +46,11 @@ export function withMessageDetails(message: string, stdout: unknown, stderr: str
   if (identity !== undefined && IDENTITY_REFUSAL.test(result)) {
     result = `${identity}: ${result}`;
   }
-  const settings = [...stderr.matchAll(PULL_SETTING)].map(([, line]) => (line as string).trimEnd());
+  // Only for Git's refusal of a pull of divergent branches (Git 2.33 and later), whose hint they
+  // are: a hook can print such lines too.
+  const settings = DIVERGENT_PULL.test(result)
+    ? [...stderr.matchAll(PULL_SETTING)].map(([, line]) => (line as string).trimEnd())
+    : [];
   if (settings.length > 0 && !result.includes('\ngit config pull.')) {
     result = [result, ...settings].join('\n');
   }

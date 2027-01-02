@@ -1120,6 +1120,29 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
     expect(reported).toContain('\nLocking a.bin failed: Authentication required\n');
   });
 
+  it('keeps the lines after git-lfs reports a failure it traced', () => {
+    const traced = [
+      `${t(2)} trace git-lfs: api error: denied`,
+      'Locking a.bin failed: denied',
+      'detail',
+      'detail',
+      '',
+    ].join('\n');
+    expect(messageLines(traced)).toEqual(['Locking a.bin failed: denied', 'detail', 'detail']);
+  });
+
+  it('compares the lines after a traced error in time that grows with their number', () => {
+    const lines = Array.from({ length: 20000 }, (_, index) => `line ${index}`);
+    const same = Array.from({ length: 20000 }, () => 'same');
+    for (const rest of [lines, same]) {
+      const started = performance.now();
+      const result = messageLines([`${t(2)} trace git-lfs: api error: x`, ...rest, ''].join('\n'));
+      // Each line of the same run follows again later but the last (as with any number of lines).
+      expect(result).toHaveLength(rest === lines ? 20000 : 1);
+      expect(performance.now() - started).toBeLessThan(5000);
+    }
+  });
+
   it('hides a body whatever the times of the trace lines and what comes before them', () => {
     const answer = (status: string, piece: string) => [
       `${status} trace git-lfs: HTTP: POST http://127.0.0.1:1/r/info/lfs/objects/batch`,

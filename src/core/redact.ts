@@ -866,6 +866,10 @@ export function messageLines(text: string): string[] {
   const entries: { text: string; trace: boolean; glued: boolean; afterLfsTrace: boolean }[] = [];
   let afterLfsTrace = false;
   const add = (part: string, trace: boolean, glued: boolean): void => {
+    if (!trace && LFS_OWN_LINE.test(part)) {
+      // git-lfs's own report of the failure ends what a traced error can go on with.
+      afterLfsTrace = false;
+    }
     entries.push({ text: part, trace, glued, afterLfsTrace: !trace && afterLfsTrace });
     if (trace) {
       afterLfsTrace = LFS_TRACE_START.test(part) && !LFS_HTTP_TRACE.test(part);
@@ -905,6 +909,7 @@ export function messageLines(text: string): string[] {
   // in lines without the trace prefix (`trace git-lfs: api error: ...` then `credential fill
   // errors:`): such lines are left out when the same lines follow later.
   const lines = kept.map(({ text: line }) => line);
+  const later = linePositions(lines);
   const result: string[] = [];
   for (let index = 0; index < kept.length; index++) {
     if ((kept[index] as (typeof kept)[number]).afterLfsTrace) {
@@ -913,13 +918,7 @@ export function messageLines(text: string): string[] {
         end++;
       }
       // The longest first lines of the run that follow again later.
-      let length = end + 1 - index;
-      while (
-        length > 0 &&
-        !repeatsLater(lines, lines.slice(index, index + length), index + length)
-      ) {
-        length--;
-      }
+      const length = repeatedLength(lines, later, index, end + 1 - index);
       if (lines.slice(index, index + length).some((line) => line.trim() !== '')) {
         index += length - 1;
         continue;
@@ -1008,14 +1007,66 @@ function nextText(entries: readonly { text: string }[], index: number): string {
   return '';
 }
 
-/** Whether `run` appears as consecutive entries of `lines` at or after `from`. */
-function repeatsLater(lines: readonly string[], run: readonly string[], from: number): boolean {
-  for (let start = from; start + run.length <= lines.length; start++) {
-    if (run.every((line, offset) => lines[start + offset] === line)) {
-      return true;
+/** Where each line of `lines` stands, in order. */
+function linePositions(lines: readonly string[]): Map<string, number[]> {
+  const positions = new Map<string, number[]>();
+  lines.forEach((line, index) => {
+    const list = positions.get(line);
+    if (list === undefined) {
+      positions.set(line, [index]);
+    } else {
+      list.push(index);
+    }
+  });
+  return positions;
+}
+
+/** The longest run of lines compared for a traced error git-lfs prints again. */
+const MAX_REPEATED_LINES = 200;
+
+/**
+ * How many of the first `limit` lines from `start` (at most MAX_REPEATED_LINES) follow again, in
+ * the same order, at a later position at or after their own end. Only the positions where the
+ * first line stands again are tried, and the search stops at the longest possible length, so the
+ * cost grows with the number of lines rather than its cube.
+ */
+function repeatedLength(
+  lines: readonly string[],
+  positions: ReadonlyMap<string, readonly number[]>,
+  start: number,
+  limit: number,
+): number {
+  const most = Math.min(limit, MAX_REPEATED_LINES);
+  const list = positions.get(lines[start] as string) ?? [];
+  // The first position after `start` (the list is in order).
+  let low = 0;
+  let high = list.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if ((list[middle] as number) <= start) {
+      low = middle + 1;
+    } else {
+      high = middle;
     }
   }
-  return false;
+  let best = 0;
+  for (let next = low; next < list.length; next++) {
+    const at = list[next] as number;
+    // A repeat at `at` can be at most `at - start` lines long, not to overlap the lines it repeats.
+    const reach = Math.min(most, at - start, lines.length - at);
+    if (reach <= best) {
+      continue;
+    }
+    let length = 1;
+    while (length < reach && lines[start + length] === lines[at + length]) {
+      length++;
+    }
+    best = Math.max(best, length);
+    if (best === most) {
+      break;
+    }
+  }
+  return best;
 }
 
 /** The start of a git-lfs trace line. */

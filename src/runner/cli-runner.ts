@@ -1742,7 +1742,8 @@ export class CliRunner {
       const message = withMessageDetails(
         this.extractErrorMessage(result, argv, ownLines),
         result.stdout,
-        result.stderr,
+        // Git's own lines only: not a trace line's echo of an argument, nor a traced body.
+        ownLines.join('\n'),
       );
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.

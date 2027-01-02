@@ -119,6 +119,27 @@ describe('GitError message details', () => {
       category: 'unknown',
     });
   });
+  it('reads the settings of a pull only from its own hint, not from a trace echo or a hook', () => {
+    // A traced command line whose argument holds such a line (Git echoes it over lines).
+    const traced = [
+      "12:00:00.000000 git.c:460 trace: built-in: git pull origin 'a",
+      'hint:   git config pull.rebase tok-secret',
+      "b'",
+      'hint:   git config pull.rebase false  # merge',
+      'fatal: Need to specify how to reconcile divergent branches.',
+      '',
+    ].join('\n');
+    expect(failure(['pull', 'origin', 'a\nb'], traced).message).toBe(
+      'Need to specify how to reconcile divergent branches.\ngit config pull.rebase false  # merge',
+    );
+    // A hook's lines keep their limit, and are not added again as settings.
+    const hook = Array.from({ length: 21 }, () => 'hint:   git config pull.rebase false').join(
+      '\n',
+    );
+    const refused = failure(['commit', '-m', 'x'], `${hook}\n`).message;
+    expect(refused.split('\n').filter((line) => line.startsWith('git config pull.'))).toEqual([]);
+    expect(refused.split('\n').length).toBeLessThanOrEqual(21);
+  });
   it('names the conflicted paths of a commit a revert could not revert', () => {
     const stderr =
       'error: could not revert 70f2fc3... b\nhint: After resolving the conflicts, mark them with\n';
