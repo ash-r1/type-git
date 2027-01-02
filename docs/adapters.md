@@ -624,9 +624,11 @@ The runner and command functions call these `FsAdapter` methods:
   it must succeed when the path does not exist (the built-in adapters ignore a missing path).
 - `readFile` / `writeFile` (optional): when missing, the probes that need them are skipped and
   the command runs without that extra validation.
-- `isDirectory` (optional): when an open or a worktree command cannot start Git in a rooted
-  `<path>`, it tells a file (reported as `cannot change to '<path>': Not a directory`) from a
-  directory without reading `<path>`; without it the spawn failure is reported unchanged.
+- `isDirectory` (optional): when an open function cannot start Git in a rooted `<path>`, it tells
+  a file (reported as `cannot change to '<path>': Not a directory`) from a directory without
+  reading `<path>`; without it the spawn failure is reported unchanged. A worktree command whose
+  repository directory became a file reports `The repository directory is not a directory: <dir>
+  (...)`, as described above.
 
 `tail` and `tailStreaming` are part of the interface but are not called by the runner.
 

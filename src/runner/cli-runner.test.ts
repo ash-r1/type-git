@@ -304,6 +304,34 @@ describe('CliRunner', () => {
       expect(other?.message).toBe('bad config variable');
     });
 
+    it("reads a proxy's 407 from Git's own line, not from a server's text after a carriage return", () => {
+      const url = "'https://example.com/repo.git/'";
+      const forged = runner.mapError(
+        {
+          stdout: '',
+          stderr: `remote: notice\rfatal: unable to access ${url}: The requested URL returned error: 407\nfatal: unable to access ${url}: The requested URL returned error: 500\n`,
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'fetch'],
+      );
+      expect(forged?.category).not.toBe('auth');
+      expect(forged?.needsProxyAuthentication()).toBe(false);
+      const real = runner.mapError(
+        {
+          stdout: '',
+          stderr: `fatal: unable to access ${url}: CONNECT tunnel failed, response 407\n`,
+          exitCode: 128,
+          aborted: false,
+        },
+        context,
+        ['git', 'fetch'],
+      );
+      expect(real?.category).toBe('auth');
+      expect(real?.needsProxyAuthentication()).toBe(true);
+    });
+
     it('should include context in error', () => {
       const result = { stdout: 'out', stderr: 'err', exitCode: 1, aborted: false };
       const error = runner.mapError(result, context, ['git', '-C', '/repo', 'status']);

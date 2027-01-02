@@ -369,8 +369,10 @@ Only code that names the old `void` type needs a change.
 ## Error messages carry more of Git's output
 
 Later 0.12 releases keep more of what Git prints in `GitError.message`. `kind` and `category` do not
-change except in the tracing and open-function items, and none of this is a type error, so look for
-code that compares `message` with a fixed string or takes it as one line:
+change except in the tracing and open-function items and for an HTTP proxy's 407 (a `fetch`,
+`clone`, `push` or other Git HTTP(S) failure with a 407 is now `category` `auth`, not `unknown`),
+and none of this is a type error, so look for code that compares `message` with a fixed string or
+takes it as one line:
 
 - When ssh cannot connect, log in or verify the server, or the hosting service refuses the
   repository, the message of `clone`, `fetch`, `pull`, `push` and `lsRemote` starts with the lines

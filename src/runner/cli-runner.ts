@@ -26,6 +26,7 @@ import {
   rebaseUnresolved,
   unresolvedConflictReason,
 } from '../core/error-states.js';
+import { hasProxyAuthenticationRequired } from '../core/http-failure.js';
 import { lfsLockFailure, lfsSubcommand } from '../core/lfs-lock-failure.js';
 import {
   listsSecretConfig,
@@ -60,6 +61,7 @@ import { decodeEscaped, plainText } from '../internal/path-bytes.js';
 import {
   detectErrorCategory,
   LFS_UNLOCK_REQUEST_NETWORK,
+  PROXY_AUTHENTICATION_LINE,
   parseGitProgress,
   parseLfsStderrProgress,
 } from '../parsers/index.js';
@@ -1749,7 +1751,14 @@ export class CliRunner {
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
       const messages = ownLines.join('\n');
-      const detected = detectErrorCategory(messages);
+      // A server's text (`remote: ` lines) can hold a proxy's 407 line after a carriage return,
+      // which the lines above split off: a 407 counts only where Git's own line says it.
+      const detected =
+        PROXY_AUTHENTICATION_LINE.test(messages) && !hasProxyAuthenticationRequired(result.stderr)
+          ? detectErrorCategory(
+              ownLines.filter((line) => !PROXY_AUTHENTICATION_LINE.test(line)).join('\n'),
+            )
+          : detectErrorCategory(messages);
       const fromStderr =
         detected === 'unknown' &&
         lfsSubcommand(argv) === 'unlock' &&

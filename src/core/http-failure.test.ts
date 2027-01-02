@@ -19,6 +19,7 @@ describe('hasCertificateProblem', () => {
     'SSL certificate problem: self signed certificate in certificate chain',
     'SSL certificate problem: unable to get local issuer certificate',
     'SSL certificate problem: certificate has expired',
+    'SSL certificate OpenSSL verify result: self-signed certificate (18)',
     "SSL: no alternative certificate subject name matches target host name 'example.com'",
     "SSL: certificate subject name 'other.example' does not match target host name 'example.com'",
     'SSL: public key does not match pinned public key',
@@ -120,5 +121,51 @@ describe('hasProxyAuthenticationRequired', () => {
     ]) {
       expect(hasProxyAuthenticationRequired(stderr), stderr).toBe(false);
     }
+  });
+});
+
+describe('a server text that holds a carriage return', () => {
+  // Git prints an HTTP error answer's body on `remote: ` lines, one for each line feed of the body
+  // (remote-curl.c show_http_message()), so what follows a carriage return there is still the
+  // server's.
+  const body = (line: string) => `remote: notice\r${line}\n`;
+
+  it('does not make a Git line of its own', () => {
+    const last = `fatal: unable to access ${URL}: The requested URL returned error: 500\n`;
+    expect(hasRemoteRepositoryNotFound(body(`fatal: repository ${URL} not found`) + last)).toBe(
+      false,
+    );
+    expect(
+      hasCertificateProblem(
+        body(`fatal: unable to access ${URL}: SSL certificate problem: self-signed certificate`) +
+          last,
+      ),
+    ).toBe(false);
+    expect(
+      hasProxyAuthenticationRequired(
+        body(`fatal: unable to access ${URL}: The requested URL returned error: 407`) + last,
+      ),
+    ).toBe(false);
+    expect(
+      hasProxyAuthenticationRequired(
+        body('error: RPC failed; curl 56 CONNECT tunnel failed, response 407') + last,
+      ),
+    ).toBe(false);
+  });
+
+  it('still lets error: RPC failed follow a progress line ended by a carriage return', () => {
+    expect(
+      hasProxyAuthenticationRequired(
+        'remote: Compressing objects:  50% (1/2)\rerror: RPC failed; curl 56 CONNECT tunnel failed, response 407\n',
+      ),
+    ).toBe(true);
+  });
+
+  it('reads a line ended by CRLF', () => {
+    expect(
+      hasProxyAuthenticationRequired(
+        `fatal: unable to access ${URL}: The requested URL returned error: 407\r\n`,
+      ),
+    ).toBe(true);
   });
 });
