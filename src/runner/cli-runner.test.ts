@@ -2180,6 +2180,19 @@ describe('CliRunner audit end event: credentials in stdout', () => {
     expect(
       await endStdout(['config', '--list'], 'credential.foo bar.helper=!echo\npassword=tok\n'),
     ).toBe('***');
+    // A key whose value can hold a secret, read by name: the output is its bare value.
+    for (const args of [
+      ['config', 'core.sshCommand'],
+      ['config', 'get', 'imap.pass'],
+      ['config', '--get', 'imap.tunnel'],
+      ['config', '--get-all', 'core.gitProxy'],
+      ['config', '--show-origin', '--get', 'http.proxy'],
+      ['config', 'remote.origin.proxy'],
+      ['config', 'http.https://h.test/.proxy'],
+    ]) {
+      expect(await endStdout(args, 'sshpass -p tok ssh\n')).toBe('***');
+    }
+    expect(await endStdout(['config', 'http.proxyAuthMethod'], 'basic\n')).toBe('basic\n');
     // `config get` by a pattern or URL prints bare values unless `--show-names` is given.
     expect(await endStdout(['config', 'get', '--all', '--regexp', 'cred'], 'store\n')).toBe('***');
     expect(await endStdout(['config', 'get', '--url=https://h.test', 'http'], 'x\n')).toBe('***');
