@@ -1,7 +1,8 @@
 /**
- * `GitError.isCertificateProblem()` and `isRemoteRepositoryNotFound()` against real Git: an HTTPS
- * server with a certificate Git does not trust, one that names another host, a pinned key that
- * does not match, and HTTP status codes. The certificate is made with the `openssl` command when
+ * `GitError.isCertificateProblem()`, `isRemoteRepositoryNotFound()` and
+ * `needsProxyAuthentication()` against real Git: an HTTPS server with a certificate Git does not
+ * trust, one that names another host, a pinned key that does not match, HTTP status codes (also
+ * with a text the server wrote that looks like Git's lines), and a proxy that answers 407. The certificate is made with the `openssl` command when
  * the test starts; without it the certificate tests are skipped, with the reason.
  */
 
@@ -9,7 +10,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http';
 import { createServer as createHttpsServer, type Server as HttpsServer } from 'node:https';
-import type { AddressInfo } from 'node:net';
+import {
+  type AddressInfo,
+  createServer as createTcpServer,
+  type Server as TcpServer,
+} from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -42,21 +47,46 @@ const NO_OPENSSL =
 const httpIt = it.skipIf(NO_HTTP);
 const httpsIt = it.skipIf(NO_HTTP || NO_OPENSSL !== undefined);
 
-function listen(server: HttpServer | HttpsServer): Promise<number> {
+function listen(server: HttpServer | HttpsServer | TcpServer): Promise<number> {
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => resolve((server.address() as AddressInfo).port));
   });
 }
 
-function close(server: HttpServer | HttpsServer | undefined): Promise<void> {
+function close(server: HttpServer | HttpsServer | TcpServer | undefined): Promise<void> {
   return new Promise((resolve) => (server ? server.close(() => resolve()) : resolve()));
 }
 
-/** `/<status>/repo.git` answers every request with that HTTP status. */
+/**
+ * `/<status>/repo.git` answers every request with that HTTP status; `/text<status>/repo.git` with a
+ * `text/plain` body that looks like Git's own failure lines, which Git prints on `remote: ` lines.
+ */
 function answerStatus(req: { url?: string }, res: import('node:http').ServerResponse): void {
-  const status = Number((req.url ?? '').split('/')[1]);
+  const first = (req.url ?? '').split('/')[1] ?? '';
+  const status = Number(first.replace(/^text/, ''));
+  if (first.startsWith('text')) {
+    res.writeHead(status, { 'Content-Type': 'text/plain' });
+    res.end(
+      "fatal: repository 'https://example.com/other.git/' not found\n" +
+        "error: unable to access 'x': SSL certificate problem: self-signed certificate\n",
+    );
+    return;
+  }
   res.writeHead(status, status === 401 ? { 'WWW-Authenticate': 'Basic realm="test"' } : {});
   res.end('refused\n');
+}
+
+/** A proxy that answers every request, CONNECT included, with 407 Proxy Authentication Required. */
+function proxyAsking(): TcpServer {
+  return createTcpServer((socket) => {
+    socket.on('error', () => undefined);
+    socket.once('data', () => {
+      socket.end(
+        'HTTP/1.1 407 Proxy Authentication Required\r\n' +
+          'Proxy-Authenticate: Basic realm="proxy"\r\nContent-Length: 0\r\n\r\n',
+      );
+    });
+  });
 }
 
 describe('HTTP failure checks against real Git', () => {
@@ -66,6 +96,8 @@ describe('HTTP failure checks against real Git', () => {
   let httpBase: string;
   let httpsServer: HttpsServer | undefined;
   let httpsPort = 0;
+  let proxy: TcpServer;
+  let proxyUrl: string;
 
   function context(home: string, env: Record<string, string> = {}): GitContext {
     return {
@@ -93,6 +125,7 @@ describe('HTTP failure checks against real Git', () => {
     expect(error.isRemoteRepositoryNotFound(), why).toBe(notFound);
     expect(error.isRetryable(), why).toBe(false);
     expect(error.needsAuthentication(), why).toBe(false);
+    expect(error.needsProxyAuthentication(), why).toBe(false);
   }
 
   beforeAll(async () => {
@@ -100,6 +133,8 @@ describe('HTTP failure checks against real Git', () => {
     await mkdir(join(tempDir, 'home'));
     httpServer = createHttpServer(answerStatus);
     httpBase = `http://127.0.0.1:${await listen(httpServer)}`;
+    proxy = proxyAsking();
+    proxyUrl = `http://127.0.0.1:${await listen(proxy)}`;
     if (NO_OPENSSL === undefined) {
       // A self-signed certificate for 127.0.0.1 only, which Git trusts only with http.sslCAInfo.
       const keyFile = join(tempDir, 'key.pem');
@@ -134,7 +169,7 @@ describe('HTTP failure checks against real Git', () => {
   });
 
   afterAll(async () => {
-    await Promise.all([close(httpServer), close(httpsServer)]);
+    await Promise.all([close(httpServer), close(httpsServer), close(proxy)]);
     await rm(tempDir, { recursive: true, force: true });
   });
 
@@ -183,4 +218,55 @@ describe('HTTP failure checks against real Git', () => {
     expect(forbidden.isCertificateProblem()).toBe(false);
     expect(forbidden.isRemoteRepositoryNotFound()).toBe(false);
   });
+
+  httpIt("names Git's own line before a server text that looks like Git's", async () => {
+    const git = context(join(tempDir, 'home'));
+    for (const [status, notFound] of [
+      [404, true],
+      [500, false],
+    ] as const) {
+      const error = await failure(git, `${httpBase}/text${status}/repo.git`);
+      const why = `stderr: ${error.context.stderr}`;
+      const own =
+        status === 404
+          ? `repository '${httpBase}/text404/repo.git/' not found`
+          : `unable to access '${httpBase}/text500/repo.git/': The requested URL returned error: 500`;
+      expect(error.message, why).toBe(
+        `${own}\nremote: fatal: repository 'https://example.com/other.git/' not found\n` +
+          "remote: error: unable to access 'x': SSL certificate problem: self-signed certificate",
+      );
+      expectChecks(error, false, notFound);
+    }
+  });
+
+  httpIt(
+    'recognizes a proxy that asks for credentials, for http:// and https:// URLs',
+    async () => {
+      // http.proxy (curl reads only the lowercase http_proxy variable, which the linter refuses as a
+      // property name) for a host the proxy is asked for: it never answers for it.
+      const home = join(tempDir, 'proxied');
+      await mkdir(home, { recursive: true });
+      await writeFile(join(home, '.gitconfig'), `[http]\n\tproxy = ${proxyUrl}\n`);
+      for (const url of [
+        'http://git.example.invalid/repo.git',
+        'https://git.example.invalid/repo.git',
+      ]) {
+        const error = await failure(context(home), url);
+        const why = `stderr: ${error.context.stderr}`;
+        expect(error.needsProxyAuthentication(), why).toBe(true);
+        expect(error.needsAuthentication(), why).toBe(true);
+        expect(error.category, why).toBe('auth');
+        expect(error.isRetryable(), why).toBe(false);
+        expect(error.isCertificateProblem(), why).toBe(false);
+        expect(error.isRemoteRepositoryNotFound(), why).toBe(false);
+      }
+      // The server's own 401 and 403 are not the proxy's.
+      const git = context(join(tempDir, 'home'));
+      for (const status of [401, 403]) {
+        const error = await failure(git, `${httpBase}/${status}/repo.git`);
+        expect(error.needsProxyAuthentication(), error.context.stderr).toBe(false);
+        expect(error.needsAuthentication(), error.context.stderr).toBe(true);
+      }
+    },
+  );
 });

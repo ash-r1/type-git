@@ -17,7 +17,11 @@ import {
   hasRevisionNotFound,
   hasUnresolvedConflict,
 } from './error-states.js';
-import { hasCertificateProblem, hasRemoteRepositoryNotFound } from './http-failure.js';
+import {
+  hasCertificateProblem,
+  hasProxyAuthenticationRequired,
+  hasRemoteRepositoryNotFound,
+} from './http-failure.js';
 import { type LfsLockFailure, lfsLockFailure, lfsSubcommand } from './lfs-lock-failure.js';
 import { hasPermanentLfsFailure } from './lfs-permanent.js';
 import type { NonEmptyRevision } from './literal-values.js';
@@ -377,7 +381,7 @@ export type GitErrorKind =
  * Categorizes errors by their nature to enable appropriate handling strategies.
  */
 export type GitErrorCategory =
-  /** Authentication errors (401, credential related, an ssh key refused) */
+  /** Authentication errors (401, credential related, an ssh key refused, an HTTP proxy's 407) */
   | 'auth'
   /** Network errors (timeout, DNS resolution failure, a connection that broke off, etc.) */
   | 'network'
@@ -514,6 +518,21 @@ export class GitError extends Error {
    */
   public needsAuthentication(): boolean {
     return this.category === 'auth';
+  }
+
+  /**
+   * Whether an HTTP proxy refused the request for want of credentials (HTTP 407, Proxy
+   * Authentication Required): curl's `The requested URL returned error: 407` for an `http://`
+   * URL, or `CONNECT tunnel failed, response 407` (curl before 7.87: `Received HTTP code 407 from
+   * proxy after CONNECT`) for `https://`, on Git's own `fatal: unable to access '<url>': ` or
+   * `error: RPC failed; ...` line. Such errors have `category` `'auth'`, so
+   * {@link GitError.needsAuthentication} is `true` too; this check tells that the credentials the
+   * proxy wants are missing or wrong (give them in `http.proxy`, such as
+   * `http://<user>@proxy:8080` with a credential helper, or in the proxy environment variables),
+   * not the repository's. git-lfs's own proxy failures are `false`.
+   */
+  public needsProxyAuthentication(): boolean {
+    return hasProxyAuthenticationRequired(rawStderr(this));
   }
 
   /**

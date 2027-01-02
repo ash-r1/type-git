@@ -5,7 +5,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { hasCertificateProblem, hasRemoteRepositoryNotFound } from './http-failure.js';
+import {
+  hasCertificateProblem,
+  hasProxyAuthenticationRequired,
+  hasRemoteRepositoryNotFound,
+} from './http-failure.js';
 
 const URL = "'https://example.com/team/repo.git/'";
 
@@ -83,5 +87,34 @@ describe('hasRemoteRepositoryNotFound', () => {
         `fatal: unable to access ${URL}: The requested URL returned error: 404\n`,
       ),
     ).toBe(false);
+  });
+});
+
+describe('hasProxyAuthenticationRequired', () => {
+  it.each([
+    // An http:// URL through the proxy, and CONNECT for https:// (curl 7.87 and later, and before).
+    'The requested URL returned error: 407',
+    'CONNECT tunnel failed, response 407',
+    'Received HTTP code 407 from proxy after CONNECT',
+  ])('recognizes %s', (reason) => {
+    expect(hasProxyAuthenticationRequired(`fatal: unable to access ${URL}: ${reason}\n`)).toBe(
+      true,
+    );
+    expect(hasProxyAuthenticationRequired(`error: RPC failed; HTTP 407 curl 22 ${reason}\n`)).toBe(
+      true,
+    );
+  });
+
+  it("does not read other statuses, the server's text or git-lfs", () => {
+    for (const stderr of [
+      `fatal: unable to access ${URL}: The requested URL returned error: 401\n`,
+      `fatal: unable to access ${URL}: The requested URL returned error: 4070\n`,
+      `fatal: unable to access ${URL}: CONNECT tunnel failed, response 403\n`,
+      `remote: fatal: unable to access ${URL}: The requested URL returned error: 407\n`,
+      `fatal: could not read Username for ${URL}: terminal prompts disabled\n`,
+      'batch response: Proxy Authentication Required\n',
+    ]) {
+      expect(hasProxyAuthenticationRequired(stderr), stderr).toBe(false);
+    }
   });
 });

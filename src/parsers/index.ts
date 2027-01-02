@@ -1151,6 +1151,16 @@ const ERROR_PATTERNS: Array<{
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
     category: 'auth',
   },
+  // An HTTP proxy that wants credentials (407): the answer to a request for an http:// URL, or to
+  // CONNECT for https:// (curl 7.87 and later; `Received HTTP code 407 from proxy after CONNECT`
+  // before). Git asks a credential helper for the proxy only when `http.proxy` names a user.
+  {
+    pattern: new RegExp(
+      `${CURL_ERROR_LINE}(?:The requested URL returned error: 407\\b|CONNECT tunnel failed, response 407\\b|Received HTTP code 407 from proxy after CONNECT\\b)`,
+      'm',
+    ),
+    category: 'auth',
+  },
   // ssh servers that refuse the key or user: GitHub (a key that may not push or read the repository,
   // or a read-only deploy key), GitLab (gitlab-shell prints the refusal on `remote: ` lines; the
   // Ruby gitlab-shell of older releases printed it after a `GitLab: ` prefix instead) and Bitbucket

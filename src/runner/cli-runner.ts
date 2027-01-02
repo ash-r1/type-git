@@ -507,7 +507,8 @@ export type CliRunnerOptions = {
    * (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from Git's English
    * messages, so a translated message would leave it `unknown`; `isLockConflict()`,
    * `isUnresolvedConflict()`, `wouldOverwriteLocalChanges()`, `isNotRepository()`,
-   * `isRevisionNotFound()`, `isCertificateProblem()` and `isRemoteRepositoryNotFound()` read them
+   * `isRevisionNotFound()`, `isCertificateProblem()`, `isRemoteRepositoryNotFound()` and
+   * `needsProxyAuthentication()` read them
    * too. `pushRejections()` is not affected: Git does not translate the ` ! [rejected]` lines.
    * Functions whose result is parsed from Git's messages
    * (`branchList`, `clean`, `commitDryRun`, `grep`, `nameRev`, ...) and type-git's own probes keep them
@@ -1842,6 +1843,12 @@ export class CliRunner {
         : `${submodule.slice('fatal: '.length)}\n${overwrite}`;
     }
 
+    // An HTTP(S) failure whose answer held text: Git's own line, then the server's (see there).
+    const http = httpFailureMessage(ownLines);
+    if (http !== undefined) {
+      return http;
+    }
+
     // Look for "fatal:" or "error:" prefixed messages
     const fatalMatch = stderr.match(FATAL_ERROR_PATTERN);
     const fatalMessage = fatalMatch?.[1];
@@ -2098,6 +2105,42 @@ function withPushReasons(message: string, lines: readonly string[], stdout: stri
 }
 
 /** An `error:` line Git printed itself, not one of the remote's lines (`remote: error: ...`). */
+/**
+ * remote-curl's own line for a failed first request: `fatal: unable to access '<url>': <reason>`,
+ * `fatal: repository '<url>' not found` (HTTP 404) or `fatal: Authentication failed for '<url>'`.
+ */
+const HTTP_FAILURE_LINE =
+  /^fatal: (?:unable to access '.*'(?: with http\.pinnedPubkey configuration)?: |repository '.*' not found$|Authentication failed for ')/;
+
+/**
+ * The message of a failed HTTP(S) request whose answer held text: remote-curl prints that text
+ * (http.c show_http_message(), the body of a `text/plain` answer) on `remote: ` lines right before
+ * its own `fatal:` line. The server writes that text, and it may hold `fatal:` or `error:` lines
+ * of its own that would otherwise be taken for Git's, so Git's line comes first and the server's
+ * lines follow it as they were printed, with their `remote: `. `undefined` where no such lines
+ * come before remote-curl's own line.
+ */
+function httpFailureMessage(lines: readonly string[]): string | undefined {
+  const own = lines.findIndex((line) => HTTP_FAILURE_LINE.test(line));
+  if (own === -1) {
+    return undefined;
+  }
+  let start = own;
+  while (start > 0 && (lines[start - 1] as string).startsWith('remote:')) {
+    start--;
+  }
+  const server = lines
+    .slice(start, own)
+    .map((line) => line.trimEnd())
+    .filter((line) => line !== 'remote:');
+  if (!server.some((line) => FATAL_ERROR_PATTERN.test(line) || ERROR_PATTERN.test(line))) {
+    // Only a server's text that could pass for Git's own lines changes the message.
+    return undefined;
+  }
+  const message = (lines[own] as string).trim().slice('fatal: '.length);
+  return [message, ...limitedList(server)].join('\n');
+}
+
 function isOwnErrorLine(line: string): boolean {
   return !line.startsWith('remote:') && ERROR_PATTERN.test(line);
 }

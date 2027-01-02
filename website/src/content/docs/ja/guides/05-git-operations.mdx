@@ -72,6 +72,7 @@ class GitError extends Error {
   };
   isRetryable(): boolean;
   needsAuthentication(): boolean;
+  needsProxyAuthentication(): boolean; // an HTTP proxy asked for credentials (407)
   isLockConflict(): boolean;
   isCertificateProblem(): boolean; // HTTPS: a server certificate Git could not verify
   isRemoteRepositoryNotFound(): boolean; // HTTP(S) 404: no repository (or no access) at the URL

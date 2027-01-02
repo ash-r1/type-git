@@ -24,9 +24,21 @@ const CERTIFICATE_REASON =
 // remote-curl.c discover_refs(), for HTTP 404 on `info/refs`: `die(_("repository '%s' not
 // found"), url)`.
 const REPOSITORY_NOT_FOUND = /^fatal: repository '.*' not found$/;
+// http.c handle_curl_result() keeps curl's words for a proxy's 407 (Proxy Authentication Required):
+// for an http:// URL the proxy's answer is the answer (`The requested URL returned error: 407`);
+// for https:// it is the proxy's answer to CONNECT (`CONNECT tunnel failed, response 407` from
+// curl 7.87, `Received HTTP code 407 from proxy after CONNECT` before).
+const PROXY_AUTHENTICATION_REASON =
+  /^(?:The requested URL returned error: 407\b|CONNECT tunnel failed, response 407\b|Received HTTP code 407 from proxy after CONNECT\b)/;
+// The same reasons after the first request (remote-curl.c rpc_service()).
+const RPC_FAILED = /^error: RPC failed; (?:HTTP \d+ )?curl \d+ (.*)$/;
+
+function lines(stderr: string): string[] {
+  return stderr.split(/\r\n|\r|\n/);
+}
 
 function gitLines(stderr: string): string[] {
-  return stderr.split(/\r\n|\r|\n/).filter((line) => line.startsWith('fatal: '));
+  return lines(stderr).filter((line) => line.startsWith('fatal: '));
 }
 
 /** Whether Git's HTTPS transport could not verify the server's certificate. */
@@ -43,4 +55,12 @@ export function hasCertificateProblem(stderr: string): boolean {
 /** Whether Git's HTTP(S) transport found no repository at the URL (HTTP 404). */
 export function hasRemoteRepositoryNotFound(stderr: string): boolean {
   return gitLines(stderr).some((line) => REPOSITORY_NOT_FOUND.test(line));
+}
+
+/** Whether an HTTP proxy asked for credentials Git did not have or that it refused (HTTP 407). */
+export function hasProxyAuthenticationRequired(stderr: string): boolean {
+  return lines(stderr).some((line) => {
+    const reason = UNABLE_TO_ACCESS.exec(line)?.[1] ?? RPC_FAILED.exec(line)?.[1];
+    return reason !== undefined && PROXY_AUTHENTICATION_REASON.test(reason);
+  });
 }
