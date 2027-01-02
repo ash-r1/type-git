@@ -1,5 +1,140 @@
 # type-git
 
+## 0.12.29
+
+### Patch Changes
+
+- [#681](https://github.com/ash-r1/type-git/pull/681) [`53a4569`](https://github.com/ash-r1/type-git/commit/53a45695b1402f21d2ca47b2bd80a99d7fff2fda) Thanks [@ash-r1](https://github.com/ash-r1)! - **Behavior change:** a `GitError` message keeps more of what Git prints beside the line it is read from. A merge, pull, `stash pop` or `stash apply` that stops on conflicts names every conflicted path (one `CONFLICT (...)` line each, up to 20 and then a line that counts the rest; `error.context.stdout` holds them all), not only the first, also where ort's hint about a submodule's conflict was the message; a rebase, cherry-pick or revert that `could not apply` (or `could not revert`) a commit, and Git 2.25's rebase that `Failed to merge in the changes.`, add the `CONFLICT (...)` lines of the paths behind it (up to 20 too); a `stash pop` that fails adds Git's `The stash entry is kept in case you need it again.`; a commit refused for want of a name or email starts with `Author identity unknown: ` (or `Committer identity unknown: `); a `pull` refused over divergent branches adds the `git config pull.rebase false`, `pull.rebase true` and `pull.ff only` lines of Git's hint; and a commit (or merge) that a hook refused keeps every line the hook printed, up to 20, not only the first. A path with a line feed in it stays cut at the line feed, as Git prints it. The `category` and the refusal checks do not change.
+
+- [#677](https://github.com/ash-r1/type-git/pull/677) [`a174faf`](https://github.com/ash-r1/type-git/commit/a174faf75df146bc8e82c3f3208afc2312072644) Thanks [@ash-r1](https://github.com/ash-r1)! - `init(ctx, path, { initialBranch })` runs one Git process (behavior change). On Git before 2.28,
+  which has no `--initial-branch`, it no longer creates the repository again without the option and
+  points `HEAD` with `git symbolic-ref`; Git's refusal (exit 129) throws `GitError`. When the first
+  line of Git's message names the option, whatever quotes the locale puts around it, the error's
+  message also names the replacement below. To migrate on
+  such a Git, call `init(ctx, path)` and then `symbolicRef(repo, 'HEAD', 'refs/heads/<branch>')`.
+
+- [#680](https://github.com/ash-r1/type-git/pull/680) [`5aea118`](https://github.com/ash-r1/type-git/commit/5aea118dc3c0614cad2d12f2e1d7c84afafdce0a) Thanks [@ash-r1](https://github.com/ash-r1)! - Return what Git already prints instead of `void`, still from one Git process:
+
+  - `stashPush()` returns `{ saved }`: `true` when Git saved an entry, `false` when there were no
+    local changes to save (Git exits with 0 then, and popping `stash@{0}` would take an older entry),
+    and `undefined` when Git printed neither message (with `quiet`, for one), which does not mean
+    nothing was saved. Git saves the entry before it cleans the work tree; when that fails, the call
+    throws with the entry stored, and the new `GitError.stashSaved()` says so. With `quiet` Git
+    prints nothing to read, so there `stashSaved()` is `false` whether or not the entry was saved.
+  - `stashPop()` and `stashDrop()` return `{ dropped }`, the object ID of the stash commit Git
+    dropped, which `stashStore()` can store again until it is garbage-collected.
+  - `lfsPush()` with `dryRun` returns the objects Git LFS lists (`{ oid, path }`, one path per
+    object), and `undefined` without it. Git LFS lists them without asking the server which it
+    already has.
+
+  The stash results are read from Git's untranslated messages, whatever the context's translation
+  setting is.
+
+- [#680](https://github.com/ash-r1/type-git/pull/680) [`5aea118`](https://github.com/ash-r1/type-git/commit/5aea118dc3c0614cad2d12f2e1d7c84afafdce0a) Thanks [@ash-r1](https://github.com/ash-r1)! - `lfsPrune` now returns what Git LFS reports instead of `void`: `localObjects`, `retained` and
+  `pruned` (with `dryRun`, the objects that would go, plus their size as `prunedSize`), and with
+  `verifyRemote` the `verifiedWithRemote` and `notOnRemote` counts. This lets a caller count with
+  `dryRun: true, verifyRemote: true` before it deletes anything. The summary is read from both the
+  Git LFS 2.x and 3.x output. A count Git LFS does not print is `undefined` rather than guessed:
+  with `dryRun` and `verbose` the object list replaces the count line, and output with no summary
+  leaves every count `undefined`. A run that prints nothing (no local object) counts 0.
+
+  New options `noVerifyRemote` (`--no-verify-remote`) and `noVerifyUnreachable`
+  (`--no-verify-unreachable`, Git LFS 3.5 or later) override `lfs.pruneverifyremotealways` and
+  `lfs.pruneverifyunreachablealways`. `verifyRemote` with `noVerifyRemote` is refused, as Git LFS
+  refuses it. The documentation now says what a prune keeps by default, that it takes "pushed"
+  from the remote-tracking refs without asking the server, and which options need Git LFS 3.0 or
+  3.5.
+
+- [#677](https://github.com/ash-r1/type-git/pull/677) [`a174faf`](https://github.com/ash-r1/type-git/commit/a174faf75df146bc8e82c3f3208afc2312072644) Thanks [@ash-r1](https://github.com/ash-r1)! - `mergeBaseForkPoint()` (`type-git/plumbing`) runs one Git process and returns Git's answer as it
+  is (behavior change). Git's `--fork-point` also answers "none" when it cannot read `commit` or a
+  commit in its walk, so `undefined` no longer tells "no fork point" from a damaged repository. The
+  new `mergeBaseForkPointEx()` keeps the earlier behavior: it asks `git merge-base <ref> <commit>`
+  when Git finds no fork point, and throws for history it cannot read.
+
+- [#677](https://github.com/ash-r1/type-git/pull/677) [`a174faf`](https://github.com/ash-r1/type-git/commit/a174faf75df146bc8e82c3f3208afc2312072644) Thanks [@ash-r1](https://github.com/ash-r1)! - `clone`, `fetch`, `submoduleUpdate`, `cherryPick` and `revert` start no Git process to learn how
+  the installed Git reads numbers (behavior change). A value that some Git build refuses or reads
+  differently is refused with `GitArgumentError` before Git runs, even where the installed Git
+  accepts it: a `depth` or `mainline` outside 1 to 2147483647 (a 64-bit `long` narrows 4294967297
+  to 1 where a 32-bit one saturates it), a filter size of 4 GiB or more (`blob:limit=4g`,
+  `tree:4294967296`), which a 32-bit `long` cannot hold, and a negative size such as
+  `blob:limit=-0`, which some builds read as 0 and others refuse. Pass such a value with `raw()` or
+  `type-git/strict`. Before, the light API probed the installed Git (`clone --depth` into a
+  temporary file, `pack-objects --max-pack-size=-0 -h`, `version --build-options`) and accepted the
+  value when that build did. `type-git/strict` keeps its probes.
+
+  `fetch({ filter })` is now checked against Git's filter grammar, as `clone` and `submoduleUpdate`
+  already were; before, any text was passed on.
+
+  The other numeric options (`deepen`, `depth` and `jobs` of `fetch` and `pull`, `jobs` of `clone`,
+  `depth` and `jobs` of `submoduleUpdate`, `maxCount` and `skip` of `log`, `context`, `renameLimit`
+  and `abbrev` of `diff`, `abbrev` of `lsTree`, `findRenames` of `status`, `lines` of `tagList`,
+  `log` of `merge` and `pull`, `limit` of `submoduleSummary`, `short` of `revParse`, `top` of
+  `lfsMigrateInfo` and `limit` of `lfsLocks`) also accept only integers from -2147483648 to
+  2147483647, the range of a C `int` that every build reads alike; before, any safe integer passed,
+  and Git read a larger one according to its build (`fetch({ deepen: 4294967297 })` deepened by 1
+  on some and failed on others).
+
+  The error for a filter size that a 64-bit C `long` accepts but a 32-bit one refuses (such as
+  `blob:limit=4g`) says so. `init({ shared })` also refuses a mode
+  outside the range of a C `int` (such as `2 ** 32 + 0o660`), which a 64-bit `long` cuts to its low
+  32 bits and a 32-bit one saturates.
+
+- [#674](https://github.com/ash-r1/type-git/pull/674) [`62c0ebb`](https://github.com/ash-r1/type-git/commit/62c0ebb4f0034ed3fac3ebd53ec5f66935f369bf) Thanks [@ash-r1](https://github.com/ash-r1)! - `openRepo()`, `openBareRepo()` and `openAnyRepo()` run one Git process each (behavior change). What
+  ran more moved to functions of its own:
+
+  - `{ untrusted: true }` is replaced by `openUntrustedRepo()`, `openUntrustedBareRepo()` and
+    `openUntrustedAnyRepo()`, which make the same checks and give the handle the same `-c`
+    overrides. The `untrusted` option is refused, never ignored: its type names the new functions,
+    and any value but `undefined` throws `GitArgumentError` before Git runs. Migrate with
+    `openRepo(ctx, path, { untrusted: true })` → `openUntrustedRepo(ctx, path)` (and the same for
+    the bare and any variants).
+  - `probeBare` is removed; any value but `undefined` throws `GitArgumentError`. `openBareRepo()` runs
+    `git -c safe.bareRepository=all -C <path> rev-parse --is-bare-repository --is-inside-git-dir
+--show-cdup --is-bare-repository --git-dir`, which opens a bare repository under
+    `safe.bareRepository=explicit` in one process and keeps Git's other checks, such as the owner's.
+    `openAnyRepo()` no longer asks again when Git refuses a bare repository under that setting;
+    `openAnyRepoEx()` keeps that retry.
+    `openRepo()` does not ask again either: it throws `NonZeroExit` with Git's `cannot use bare
+repository` line (before, a bare repository gave `NotWorktreeRepo`). `probeBare` defaulted to
+    `true`, so a call that did not pass it also retried: an `openAnyRepo()` of a bare repository under
+    `safe.bareRepository=explicit` now fails without a type error. The message of that refusal names
+    `openBareRepo()` and `openAnyRepoEx()` (`openBareRepo()` for `openRepo()`).
+  - A rooted path that is a file fails with the same `Not a git repository: <path> (cannot change to
+'<path>': Not a directory)` message, found with the file system adapter instead of a second
+    Git process; the error no longer carries that process's `exitCode` and `stderr`. The adapter
+    needs the new optional `FsAdapter.isDirectory()` (the Node, Bun and Deno adapters have it),
+    which tells a file from a directory without reading it; without it the spawn failure is
+    reported unchanged. Worktree commands on Windows, which told a file from a directory by
+    listing and reading it, use `isDirectory()` too.
+  - A worktree's Git directory (`<worktree>/.git`, or a directory inside it) is refused by
+    `openRepo()` and `openAnyRepo()` with `NonZeroExit` (before, they returned a worktree handle
+    there, on which commands failed; `openBareRepo()` keeps `NotBareRepo`, whose message now says to
+    open the worktree directory; a Git directory with `core.worktree`, such as a submodule's, still
+    opens), and a directory inside a bare repository (such as `<repo>.git/refs`) gives a handle whose
+    `gitDir` is the repository Git found (absolute, with `\` on Windows) instead of the path, on which
+    commands failed. The one probe asks `--is-inside-git-dir`, `--show-cdup` and `--git-dir` for this.
+
+- [#677](https://github.com/ash-r1/type-git/pull/677) [`a174faf`](https://github.com/ash-r1/type-git/commit/a174faf75df146bc8e82c3f3208afc2312072644) Thanks [@ash-r1](https://github.com/ash-r1)! - `remoteGetUrl(repo, name, { allowMissing: true })` runs one Git process (behavior change). It
+  resolves `undefined` when Git exits with 2, which Git 2.30 and later do only for a remote that is
+  not configured. Git before 2.30 exits with 128 for a missing remote as for any other failure, and
+  the call no longer asks `git remote` to tell them apart: it throws. On such a Git, `remoteList()`
+  tells whether the remote is configured (a remote defined only in global or system configuration
+  is listed there, but `get-url` still fails for it).
+
+- [#681](https://github.com/ash-r1/type-git/pull/681) [`53a4569`](https://github.com/ash-r1/type-git/commit/53a45695b1402f21d2ca47b2bd80a99d7fff2fda) Thanks [@ash-r1](https://github.com/ash-r1)! - **Behavior change:** when ssh cannot connect, log in or verify the server, or the hosting service refuses the repository, the `GitError` message of `clone`, `fetch`, `pull`, `push` and `lsRemote` now starts with the lines ssh printed for the reason (`<user>@<host>: Permission denied (publickey).`, `ssh: connect to host ...: Connection refused`, `ssh: Could not resolve hostname ...`, `Host key for <host> has changed ...` or `No <type> host key is known for <host> ...` with `Host key verification failed.`, plink's `FATAL ERROR: ...`) or the server's refusal (`ERROR: Repository not found.`, GitLab's `The project you were looking for could not be found ...`, Bitbucket's and Azure DevOps' own sentences, `ERROR: Permission to ... denied to ...`), followed by Git's `Could not read from remote repository.`, which was the whole message before. ssh's warnings, other `remote:` lines and a server's banner are not taken for the reason (ssh's own lines count only from the start of a line and ending with CRLF, as ssh writes them), and the `category` does not change. The error handling guide describes the ssh failures and why a host key ssh cannot verify is `unknown`.
+
+- [#679](https://github.com/ash-r1/type-git/pull/679) [`e926c8f`](https://github.com/ash-r1/type-git/commit/e926c8f8d907fad382291dca0f36463793b35875) Thanks [@ash-r1](https://github.com/ash-r1)! - `type-git/strict`: more refused argument lists name their cause in the type error, instead of the
+  general "a word out of place, …" reason. The error names an option value that the option refuses
+  (with the values or range it takes), a second option that selects another mode, a bare `--contains`,
+  `--merged`, `--points-at` (and their negations) of `branch` or `tag` followed by another word, an
+  option word after `--end-of-options`, and, for a command such as `config` that also dispatches
+  subcommands, the rule of the words it parses itself. The legacy `config` actions now say how many
+  operands each takes, in the type error and in the runtime `GitArgumentError`. Which argument
+  lists are accepted is unchanged.
+
+- [#681](https://github.com/ash-r1/type-git/pull/681) [`53a4569`](https://github.com/ash-r1/type-git/commit/53a45695b1402f21d2ca47b2bd80a99d7fff2fda) Thanks [@ash-r1](https://github.com/ash-r1)! - - **Behavior change:** with tracing on (`GIT_TRACE`, an `onTrace` callback, `GIT_CURL_VERBOSE`, `GIT_TRANSFER_TRACE`, `GIT_TRACE_PERFORMANCE`, ...), a failed git-lfs command gives the same `GitError` message, `category` and `lfsLockFailure()` as without it. Before, git-lfs's own trace lines (`<time> trace git-lfs: ...`, `<time> performance <step>: <seconds> s`) were read as messages, so the message of `lfsPush`, `lfsFetch`, `lfsPull`, `lfsLock` and `lfsUnlock` was a trace line, and under `GIT_CURL_VERBOSE` the category of `lfsLock` and `lfsUnlock` could change. The request and answer lines that `GIT_CURL_VERBOSE` writes (`> POST ...`, `< HTTP/1.1 500 ...`), the request and answer bodies, and the lines of an error git-lfs traces before it prints the same error are left out too. Git's own commands (`push`, `fetch`, `pull`, `clone`, `lsRemote`) already gave the same messages. Lines that only look like trace output are still messages: a server's message that holds `> ...`, `< HTTP/1.1 ...` or timed `trace git-lfs:` lines keeps them, with or without tracing (a traced line has to come before git-lfs reports the failure or near the time of Git's own trace lines, and go forward in time; a curl-style line has to follow git-lfs's trace of the same request or status).
+  - An answer body that git-lfs traces is hidden in `GitError.stderr` and audit output up to its end even when it holds text like a git-lfs trace line: in a piece, the rest of the piece; in the lines of a JSON body, up to where its brackets close; in the lines of any other body, up to the next request or status git-lfs traces or a line it writes of its own (`Locking ... failed: ...`, `batch response: ...`). Before, such text ended the hidden part. Other trace lines inside such a body are hidden with it.
+
 ## 0.12.28
 
 ### Patch Changes
