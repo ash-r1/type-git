@@ -909,7 +909,8 @@ export function messageLines(text: string): string[] {
   // in lines without the trace prefix (`trace git-lfs: api error: ...` then `credential fill
   // errors:`): such lines are left out when the same lines follow later.
   const lines = kept.map(({ text: line }) => line);
-  const later = linePositions(lines);
+  // Built for the first such line only: most failures have none.
+  let later: ReadonlyMap<string, readonly number[]> | undefined;
   const result: string[] = [];
   // The last line of the run of such lines that holds `index`, found once per run.
   let end = -1;
@@ -922,6 +923,7 @@ export function messageLines(text: string): string[] {
         }
       }
       // The longest first lines of the run that follow again later.
+      later ??= linePositions(lines);
       const length = repeatedLength(lines, later, index, end + 1 - index);
       if (lines.slice(index, index + length).some((line) => line.trim() !== '')) {
         index += length - 1;
