@@ -99,6 +99,31 @@ describe('command functions', () => {
     ]);
   });
 
+  it('names the replacement whatever quotes the locale puts around the option', async () => {
+    const hint = 'Git before 2.28 has no --initial-branch: call init without initialBranch';
+    const refusal = async (stderr: string) => {
+      const runtime = createNodeAdapters();
+      runtime.exec.spawn = async () => ({ stdout: '', stderr, exitCode: 129, aborted: false });
+      const error: unknown = await tg
+        .init({ runtime }, join(tempDir, 'quotes'), { initialBranch: 'trunk' })
+        .then(
+          () => undefined,
+          (failure: unknown) => failure,
+        );
+      expect(error).toBeInstanceOf(Error);
+      return error as Error;
+    };
+    // Git 2.27's French translation uses guillemets.
+    expect(
+      (await refusal('erreur : option inconnue « initial-branch »\nusage: git init\n')).message,
+    ).toContain(hint);
+    // A later Git refusing another option lists --initial-branch only in its usage.
+    const other = await refusal(
+      "error: unknown option `other'\nusage: git init\n    -b, --initial-branch <name>\n",
+    );
+    expect(other.message).not.toContain(hint);
+  });
+
   it('follows setLfsMode through the shared state', () => {
     tg.setLfsMode(repo, 'disabled');
     expect(repoStateOf(repo).lfsMode).toBe('disabled');

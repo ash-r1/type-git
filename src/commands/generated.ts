@@ -99858,7 +99858,8 @@ const commandSpec313 = {
         test: 'inactive',
       },
       origin: 'git',
-      reason: 'Without an action selector, one to three operands select get, set or set-all.',
+      reason:
+        'Without an action option, config takes 1 to 3 operands: <name> [<value> [<value-pattern>]].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -99877,7 +99878,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--get takes 1 or 2 operands: <name> [<value-pattern>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -99920,7 +99921,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates208 as typeof sharedPredicates208,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--get-all takes 1 or 2 operands: <name> [<value-pattern>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -99972,7 +99973,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates210 as typeof sharedPredicates210,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--get-regexp takes 1 or 2 operands: <name-regex> [<value-pattern>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100015,7 +100016,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates211 as typeof sharedPredicates211,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--get-urlmatch takes 2 operands: <name> <URL>.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100071,7 +100072,7 @@ const commandSpec313 = {
       max: 3,
       guard: sharedPredicates214 as typeof sharedPredicates214,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--replace-all takes 2 or 3 operands: <name> <value> [<value-pattern>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100141,7 +100142,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates215 as typeof sharedPredicates215,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--add takes 2 operands: <name> <value>.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100206,7 +100207,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates216 as typeof sharedPredicates216,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--unset takes 1 or 2 operands: <name> [<value-pattern>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100285,7 +100286,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates217 as typeof sharedPredicates217,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--unset-all takes 1 or 2 operands: <name> [<value-pattern>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100364,7 +100365,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates218 as typeof sharedPredicates218,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--rename-section takes 2 operands: <old-name> <new-name>.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100438,7 +100439,7 @@ const commandSpec313 = {
       max: 1,
       guard: sharedPredicates219 as typeof sharedPredicates219,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--remove-section takes 1 operand: <name>.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100512,7 +100513,7 @@ const commandSpec313 = {
       max: 0,
       guard: sharedPredicates220 as typeof sharedPredicates220,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--list takes no operands.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100613,7 +100614,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates222 as typeof sharedPredicates222,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--get-color takes 1 or 2 operands: <slot> [<default>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
@@ -100678,7 +100679,7 @@ const commandSpec313 = {
       max: 2,
       guard: sharedPredicates224 as typeof sharedPredicates224,
       origin: 'git',
-      reason: 'The selected legacy action restricts positional argument count.',
+      reason: '--get-colorbool takes 1 or 2 operands: <name> [<stdout-is-tty>].',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {

@@ -28,10 +28,12 @@ const INIT_OPTION_KEYS = [
 type InitPath<P> = NonEmptyLiteral<P, 'Git cannot create an empty path'>;
 
 /**
- * Git's usage error for `--initial-branch` before 2.28, which names the option in English and most
- * locales.
+ * Git's usage error for `--initial-branch` before 2.28: the first line of stderr names the option,
+ * with the locale's own quotes (`` `initial-branch' `` in English, `« initial-branch »` in French).
+ * A later Git that refuses another option names that one there, though its usage lists
+ * `--initial-branch`.
  */
-const INITIAL_BRANCH_REFUSAL = /[`']initial-branch'/;
+const INITIAL_BRANCH_REFUSAL = /^[^\n]*\binitial-branch\b/;
 
 /**
  * Initialize a new repository
@@ -162,8 +164,8 @@ export async function init(
     ) {
       await removeAbortedDestination(ctx.runtime.fs, path);
     }
-    // Git before 2.28 has no --initial-branch (usage error 129, naming the option in English and
-    // most locales); name what does the same there.
+    // Git before 2.28 has no --initial-branch (usage error 129, naming the option on its first
+    // line); name what does the same there.
     if (
       initialBranch &&
       error instanceof GitError &&

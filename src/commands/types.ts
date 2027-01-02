@@ -3669,20 +3669,230 @@ type FirstBrokenRule<S, R extends readonly Constraint[]> = R extends readonly [
         ? H
         : FirstBrokenRule<S, Rest>
   : never;
-type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [Dispatch<C>] extends [
+/**
+ * The first word that Git refuses as soon as it reads it, for the error message only: an option
+ * that selects a second mode, a bare LASTARG_DEFAULT option of branch or tag followed by another
+ * word, or a value that the option refuses after the words before it. The walk stops at `--`,
+ * --end-of-options, a parser exit, an option that takes the rest, or a word that is refused for
+ * another reason. never when no word is named.
+ */
+type WordRefusal<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+  Before extends readonly unknown[] = readonly [],
+  Modes = {},
+> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--' | '--end-of-options' | ExitFlag<C, false>, ...unknown[]]
+    ? never
+    : H extends readonly [infer K extends keyof Options<C> & string, ...infer V]
+      ? Options<C>[K] extends infer D extends OptionSpec
+        ? ModeRefusal<K, D, Modes> extends infer M extends string
+          ? [M] extends [never]
+            ? BareLastArgRefusal<C, K, D, V, R> extends infer B extends string
+              ? [B] extends [never]
+                ? ValueRefusal<C, K, D, V, R, Before> extends infer X
+                  ? [X] extends [never]
+                    ? D extends { consumesRest: true }
+                      ? never
+                      : WordRefusal<C, R, readonly [...Before, H], SelectMode<K, D, V, Modes>>
+                    : X extends string
+                      ? X
+                      : never // Refused here for a reason not named.
+                  : never
+                : B
+              : never
+            : M
+          : never
+        : never
+      : WordRefusal<C, R, readonly [...Before, H], Modes>
+  : never;
+/** The option words that selected each mode group so far, keyed by group. */
+type SelectMode<K extends string, D extends OptionSpec, V, Modes> = D extends {
+  modeGroup: infer G extends string;
+  modeValue: infer M;
+}
+  ? D extends { modeFromValue: true } | { set: false }
+    ? Modes
+    : V extends readonly [] | readonly [undefined]
+      ? G extends keyof Modes
+        ? Modes
+        : Modes & { [P in G]: { word: K; mode: M } }
+      : Modes
+  : Modes;
+type ModeRefusal<K extends string, D extends OptionSpec, Modes> = D extends {
+  modeGroup: infer G extends string;
+  modeValue: infer M;
+}
+  ? D extends { modeFromValue: true } | { set: false }
+    ? never
+    : G extends keyof Modes
+      ? Modes[G] extends { word: infer P extends string; mode: infer Q }
+        ? [Q] extends [M]
+          ? never
+          : `${K} and ${P} select different modes; give only one of them`
+        : never
+      : never
+  : never;
+type BareLastArgRefusal<
+  C extends GitCommandName,
+  K extends string,
+  D extends OptionSpec,
+  V extends readonly unknown[],
+  R extends readonly unknown[],
+> = C extends 'branch' | 'tag'
+  ? D extends { lastArgDefault: true; value: `optional-${string}` }
+    ? BareValue<V> extends true
+      ? R extends readonly []
+        ? never
+        : `${K} takes the next word as its value; give the value in the same tuple, as in ["${K}", "HEAD"]`
+      : never
+    : never
+  : never;
+/**
+ * Whether an option word is refused after the words before it: the reason of the option's first
+ * broken check, or else, when the value alone is refused too, the value; a non-string marks a
+ * word refused for a reason not named. never when the words before it already fail.
+ */
+type ValueRefusal<
+  C extends GitCommandName,
+  K extends string,
+  D extends OptionSpec,
+  V extends readonly unknown[],
+  R extends readonly unknown[],
+  Before extends readonly unknown[],
+> = V extends readonly [] | readonly [undefined]
+  ? never // A word without a value is checked with the next word that has one.
+  : CommandState<C, Before> extends infer P
+    ? [P] extends [never]
+      ? never
+      : [CommandState<C, readonly [...Before, readonly [K, ...V]]>] extends [never]
+        ? CheckRefusal<
+            D,
+            Put<Put<P, '$value', TokenValue<readonly [K, ...V], D>>, '$remaining', R>
+          > extends infer X extends string
+          ? [X] extends [never]
+            ? V extends readonly [infer L extends string | number]
+              ? string extends L
+                ? false
+                : number extends L
+                  ? false
+                  : [CommandState<C, readonly [readonly [K, L]]>] extends [never]
+                    ? `the value "${L}" of ${K} is not accepted${ValueHint<D>}`
+                    : false
+              : false
+            : `${K}: ${X}`
+          : false
+        : never
+    : never;
+type CheckRefusal<D extends OptionSpec, S> = D extends {
+  checks: infer Q extends readonly Constraint[];
+}
+  ? FirstBrokenRule<S, Q> extends infer H
+    ? H extends { reason: infer X extends string }
+      ? X
+      : never
+    : never
+  : never;
+type ValueHint<D extends OptionSpec> = D extends { allowed: infer L extends readonly unknown[] }
+  ? ` (it takes one of: ${Joined<L>})`
+  : D extends { parser: { kind: 'decimal'; bits: 32; signed: true; positive: true } }
+    ? ' (it takes a whole number from 1 to 2147483647)'
+    : D extends { parser: { kind: 'decimal'; bits: 32; signed: true } }
+      ? ' (it takes a whole number from -2147483648 to 2147483647)'
+      : '';
+type Joined<L extends readonly unknown[]> = L extends readonly [
+  infer H extends string | number | boolean,
+  ...infer R,
+]
+  ? R extends readonly []
+    ? `${H}`
+    : `${H}, ${Joined<R>}`
+  : '';
+/**
+ * Whether the command parses the words itself rather than handing them to a dispatched command:
+ * the first word after the dispatcher's global options is not the name of a dispatched command.
+ */
+type LocallyParsed<C extends GitCommandName, A extends readonly unknown[]> = [Dispatch<C>] extends [
   never,
 ]
-  ? CommandState<C, A> extends infer S
-    ? [S] extends [never]
-      ? GenericRefusal
-      : FirstBrokenRule<S, Spec<C>['rules']> extends infer H
-        ? [H] extends [never]
-          ? GenericRefusal
-          : H extends { reason: infer R extends string }
-            ? R
-            : GenericRefusal
-        : GenericRefusal
+  ? true
+  : A extends readonly [infer H, ...infer R]
+    ? H extends { readonly operand: infer W extends string }
+      ? W extends keyof Dispatch<C>
+        ? false
+        : true
+      : H extends readonly [infer K, ...unknown[]]
+        ? K extends DispatchOption<C>
+          ? LocallyParsed<C, R>
+          : true
+        : false
+    : true;
+/**
+ * What Git makes of the words after --end-of-options, for the error message only: an option tuple
+ * there is an operand word to every parser, so it is named first; a `--` there is named only where
+ * Git reads it as an operand word in any position (`laterDashDash: 'operand'`). Elsewhere a `--`
+ * can still be the separator, and never is returned.
+ */
+type EndOfOptionsRefusal<
+  C extends GitCommandName,
+  A extends readonly unknown[],
+> = AfterEndOfOptions<A> extends infer T extends readonly unknown[]
+  ? FirstOptionTuple<T> extends infer K extends string
+    ? [K] extends [never]
+      ? Extract<T[number], readonly ['--']> extends never
+        ? never
+        : Options<C> extends { '--end-of-options': { laterDashDash: 'operand' } }
+          ? "Git reads this -- after --end-of-options as an operand word, not as a separator; spell a literal word as { operand: '--' }"
+          : never
+      : `options cannot follow --end-of-options; Git reads ${K} as an operand word there`
+    : never
+  : never;
+type AfterEndOfOptions<A extends readonly unknown[]> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--end-of-options']
+    ? R
+    : AfterEndOfOptions<R>
+  : readonly [];
+type FirstOptionTuple<A extends readonly unknown[]> = A extends readonly [infer H, ...infer R]
+  ? H extends readonly ['--']
+    ? FirstOptionTuple<R>
+    : H extends readonly [infer K extends string, ...unknown[]]
+      ? K
+      : FirstOptionTuple<R>
+  : never;
+type RefusalReason<C extends GitCommandName, A extends readonly unknown[]> = [
+  Extract<A[number], readonly ['--end-of-options']>,
+] extends [never]
+  ? LocalRefusalReason<C, A>
+  : EndOfOptionsRejected<C, A> extends true
+    ? EndOfOptionsRefusal<C, A> extends infer E extends string
+      ? [E] extends [never]
+        ? LocalRefusalReason<C, A>
+        : E
+      : GenericRefusal
+    : LocalRefusalReason<C, A>;
+type LocalRefusalReason<C extends GitCommandName, A extends readonly unknown[]> = LocallyParsed<
+  C,
+  A
+> extends true
+  ? WordRefusal<C, A> extends infer W extends string
+    ? [W] extends [never]
+      ? RuleRefusal<C, A>
+      : W
     : GenericRefusal
+  : GenericRefusal;
+type RuleRefusal<C extends GitCommandName, A extends readonly unknown[]> = CommandState<
+  C,
+  A
+> extends infer S
+  ? [S] extends [never]
+    ? GenericRefusal
+    : FirstBrokenRule<S, Spec<C>['rules']> extends infer H
+      ? [H] extends [never]
+        ? GenericRefusal
+        : H extends { reason: infer R extends string }
+          ? R
+          : GenericRefusal
+      : GenericRefusal
   : GenericRefusal;
 /**
  * Signature of `command()` from `type-git/strict`.
