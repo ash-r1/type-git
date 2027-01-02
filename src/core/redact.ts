@@ -496,6 +496,11 @@ function lfsBodyMask(lines: readonly ClassifiedLine[]): MaskedLine[] {
     });
     return { parts, end, trace };
   });
+  // A body starts only at a piece git-lfs traces, so without a git-lfs trace there is none (a
+  // long message, such as a hook's report, is not walked again).
+  if (masked.every((entry) => entry.parts === undefined)) {
+    return masked;
+  }
   // Every part in order, with the line it is in (a line without git-lfs trace is one part).
   // `lineStart`: the part starts a line that starts with a trace; `cut`: a trace line that follows
   // other text on its line; `blank`: the stand-in for an echo or its continuation.

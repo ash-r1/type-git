@@ -1735,16 +1735,18 @@ export class CliRunner {
 
     if (result.exitCode !== 0) {
       const kind = this.classifyError(result);
+      // Read from the lines Git and git-lfs wrote as messages: trace output (GIT_TRACE, onTrace,
+      // GIT_CURL_VERBOSE, ...) quotes requests, answers and bodies that would change the category.
+      // Worked out once, since stderr can be long (a hook's report).
+      const ownLines = messageLines(result.stderr);
       const message = withMessageDetails(
-        this.extractErrorMessage(result, argv),
+        this.extractErrorMessage(result, argv, ownLines),
         result.stdout,
         result.stderr,
       );
       // merge, rebase, cherry-pick and revert report a conflict on stdout (see STDOUT_CONFLICT)
       // and only `error: could not apply ...` (or nothing about it) on stderr.
-      // Read from the lines Git and git-lfs wrote as messages: trace output (GIT_TRACE, onTrace,
-      // GIT_CURL_VERBOSE, ...) quotes requests, answers and bodies that would change the category.
-      const messages = messageLines(result.stderr).join('\n');
+      const messages = ownLines.join('\n');
       const detected = detectErrorCategory(messages);
       const fromStderr =
         detected === 'unknown' &&
@@ -1821,9 +1823,12 @@ export class CliRunner {
   /**
    * Extract user-friendly error message from stderr
    */
-  private extractErrorMessage(result: RawResult, argv: readonly string[] = []): string {
+  private extractErrorMessage(
+    result: RawResult,
+    argv: readonly string[] = [],
     // Trace lines and the commands they echo are not messages.
-    const ownLines = messageLines(result.stderr);
+    ownLines: readonly string[] = messageLines(result.stderr),
+  ): string {
     const stderr = ownLines.join('\n').trim();
     // A refusal to overwrite local changes keeps the paths Git lists after it, also where a later
     // line (`fatal: cherry-pick failed`, rebase's `Could not detach HEAD`) would be the message.
