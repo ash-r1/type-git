@@ -825,6 +825,17 @@ describe('lfsTrackList', () => {
       ['lfs', 'track'],
     ]);
   });
+  it('throws a failure of `git lfs track --json` without running the text listing', async () => {
+    const adapters = createMockAdapters([
+      { stderr: 'bad config line 1 in file .git/config\n', exitCode: 2 },
+    ]);
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await expect(tg.lfsTrackList(repo)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: expect.stringContaining('bad config line 1'),
+    });
+    expect(argvOf(adapters)).toEqual([['lfs', 'track', '--json']]);
+  });
 });
 
 describe('lfs lock commands', () => {
