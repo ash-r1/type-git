@@ -67,7 +67,17 @@ function upload(req, res, oid) {
     });
   });
   req.on('end', () => {
-    out.end(() => {
+    out.end((error) => {
+      if (error) {
+        try {
+          unlinkSync(temporary);
+        } catch {
+          // already gone
+        }
+        res.writeHead(507);
+        res.end(`write failed: ${error.message}`);
+        return;
+      }
       if (hash.digest('hex') !== oid) {
         unlinkSync(temporary);
         res.writeHead(422);
@@ -97,6 +107,11 @@ async function download(res, oid) {
   for await (const chunk of stream) {
     stats.tx += chunk.length;
     await throttle(chunk.length);
+    // A 'close' during the wait has fired already, so the wait below would never end.
+    if (res.destroyed) {
+      stream.destroy();
+      return;
+    }
     if (!res.write(chunk)) {
       await new Promise((resolve) => {
         const done = () => {

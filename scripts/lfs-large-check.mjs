@@ -25,6 +25,7 @@ import {
   mkdirSync,
   readFileSync,
   rmSync,
+  statfsSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
@@ -68,13 +69,40 @@ rmSync(WORK, { recursive: true, force: true });
 const home = path.join(WORK, 'home');
 mkdirSync(home, { recursive: true });
 
+// The file, the source's LFS store, the server's copy, and the pulled object and file.
+const disk = statfsSync(WORK);
+const available = Number(disk.bavail) * Number(disk.bsize);
+if (available < 5 * SIZE) {
+  check('the work directory has room for five copies of the object', false, {
+    available,
+    needed: 5 * SIZE,
+  });
+  writeFileSync(path.join(WORK, 'results.json'), `${JSON.stringify(results, null, 1)}\n`);
+  console.log('FAILED', path.join(WORK, 'results.json'));
+  process.exit(1);
+}
+
 // --- the LFS server -------------------------------------------------------------------------
 const store = path.join(WORK, 'store');
 const portFile = path.join(WORK, 'port');
 const server = spawn(process.execPath, [path.join(HERE, 'lfs-large-server.mjs'), store, portFile], {
   stdio: 'inherit',
 });
-while (!existsSync(portFile) || readFileSync(portFile, 'utf8') === '') {
+let serverExit;
+server.on('exit', (code, signal) => {
+  serverExit = signal ?? code;
+});
+for (const deadline = Date.now() + 30_000; ; ) {
+  if (existsSync(portFile) && readFileSync(portFile, 'utf8') !== '') {
+    break;
+  }
+  if (serverExit !== undefined || Date.now() > deadline) {
+    server.kill();
+    check('the LFS server listens', false, { exit: serverExit ?? 'no answer in 30 seconds' });
+    writeFileSync(path.join(WORK, 'results.json'), `${JSON.stringify(results, null, 1)}\n`);
+    console.log('FAILED', path.join(WORK, 'results.json'));
+    process.exit(1);
+  }
   await sleep(50);
 }
 const base = `http://127.0.0.1:${readFileSync(portFile, 'utf8')}`;
@@ -128,16 +156,39 @@ async function writeLargeFile(file) {
   const block = randomBytes(64 * 1024 * 1024);
   const hash = createHash('sha256');
   const out = createWriteStream(file);
+  // A write error (a full disk) rejects the wait in progress instead of ending the process.
+  let failure;
+  out.on('error', (error) => {
+    failure = error;
+  });
+  const wait = (event) =>
+    new Promise((resolve, reject) => {
+      if (failure) {
+        reject(failure);
+        return;
+      }
+      const done = () => {
+        out.off('error', fail);
+        resolve();
+      };
+      const fail = (error) => {
+        out.off(event, done);
+        reject(error);
+      };
+      out.once(event, done);
+      out.once('error', fail);
+    });
   for (let written = 0, n = 0; written < SIZE; n++) {
+    block.writeUInt32BE(n, 0);
     const chunk = Buffer.from(block.subarray(0, Math.min(block.length, SIZE - written)));
-    chunk.writeUInt32BE(n, 0);
     hash.update(chunk);
     if (!out.write(chunk)) {
-      await new Promise((resolve) => out.once('drain', resolve));
+      await wait('drain');
     }
     written += chunk.length;
   }
-  await new Promise((resolve, reject) => out.end((error) => (error ? reject(error) : resolve())));
+  out.end();
+  await wait('finish');
   return hash.digest('hex');
 }
 
