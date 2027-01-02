@@ -1135,6 +1135,35 @@ describe('bodies of HTTP answers that git-lfs traces', () => {
     expect(redactText([...back, ''].join('\n'))).not.toMatch(secret);
   });
 
+  it('leaves out the verbose lines of parallel transfers whose trace lines come between', () => {
+    const stderr = [
+      `${t(2)} trace git-lfs: HTTP: GET http://127.0.0.1:1/bucket/a`,
+      `${t(2)} trace git-lfs: xfer: adapter "basic" worker 1 starting`,
+      `${t(2)} trace git-lfs: HTTP: GET http://127.0.0.1:1/bucket/b`,
+      `${t(2)} trace git-lfs: xfer: adapter "basic" worker 1 waiting for Auth`,
+      '> GET /bucket/a HTTP/1.1',
+      '> Host: 127.0.0.1:1',
+      '> ',
+      `${t(3)} trace git-lfs: HTTP: 500`,
+      '< HTTP/1.1 500 Internal Server Error',
+      '< ',
+      `${t(3)} trace git-lfs: xfer: adapter "basic" worker 0 finished job`,
+      '> GET /bucket/b HTTP/1.1',
+      '> ',
+      `${t(3)} trace git-lfs: HTTP: 500`,
+      '< HTTP/1.1 500 Internal Server Error',
+      '< ',
+      'Fatal error: Server error: http://127.0.0.1:1/bucket/a',
+      '> GET /fake HTTP/1.1',
+      '',
+    ].join('\n');
+    // A line like a request after git-lfs's own message has no trace to follow: it is a message.
+    expect(messageLines(stderr)).toEqual([
+      'Fatal error: Server error: http://127.0.0.1:1/bucket/a',
+      '> GET /fake HTTP/1.1',
+    ]);
+  });
+
   it('hides a JSON body, with lines like trace lines in it, until its brackets close', () => {
     const stderr = [
       `${t(2)} trace git-lfs: HTTP: 200`,

@@ -932,15 +932,20 @@ export function messageLines(text: string): string[] {
 
 /**
  * Which entries are lines of libcurl-style verbose output (CURL_VERBOSE_LINE and the empty `> `),
- * as opposed to a message that holds such lines: a run of them starts with the request line right
- * after git-lfs's trace of the same request (`HTTP: POST <url>`, then `> POST <path> HTTP/1.1`), or
- * with the status line after its trace of the same status (`HTTP: 500`, then `< HTTP/1.1 500 ...`),
- * and goes on while such lines follow (empty lines between them do not end it).
+ * as opposed to a message that holds such lines: a run of them starts with the request line after
+ * git-lfs's trace of the same request (`HTTP: POST <url>`, then `> POST <path> HTTP/1.1`), or with
+ * the status line after its trace of the same status (`HTTP: 500`, then `< HTTP/1.1 500 ...`), with
+ * only trace lines and verbose output between them (the trace lines of other transfers), each trace
+ * starting one run; a run goes on while such lines follow (empty lines between them do not end it).
  */
 function curlVerboseEntries(
   entries: readonly { text: string; trace: boolean; glued: boolean }[],
 ): boolean[] {
   const verbose: boolean[] = [];
+  // git-lfs's traces of requests and statuses (`POST <url>`, `500`) whose verbose lines have not
+  // come yet, since the last message: transfers run in parallel workers, whose trace lines come
+  // between a trace and its verbose lines.
+  let pending: string[] = [];
   let previous = -1;
   entries.forEach((entry, index) => {
     const { text } = entry;
@@ -960,16 +965,32 @@ function curlVerboseEntries(
       // answer follows it on its line, or the answer's status line comes next.
       verbose[index] = true;
     } else if (CURL_VERBOSE_LINE.test(text) || CURL_VERBOSE_END_OF_REQUEST.test(text)) {
-      if (verbose[previous]) {
-        verbose[index] = true;
-      } else if (before?.trace) {
-        const traced = LFS_HTTP_TRACE.exec(before.text)?.[2]?.trim() ?? '';
-        const request = /^\s*> ([A-Z]+) \S+ HTTP\/[\d.]+\s*$/.exec(text);
-        const status = /^\s*< HTTP\/[\d.]+ (\d{3})/.exec(text);
-        verbose[index] =
-          (request !== null && traced.startsWith(`${request[1]} `)) ||
-          (status !== null && traced === status[1]);
+      const request = /^\s*> ([A-Z]+) \S+ HTTP\/[\d.]+\s*$/.exec(text);
+      const status = /^\s*< HTTP\/[\d.]+ (\d{3})/.exec(text);
+      let at = pending.length - 1;
+      while (
+        at >= 0 &&
+        !(
+          (request !== null && (pending[at] as string).startsWith(`${request[1]} `)) ||
+          (status !== null && pending[at] === status[1])
+        )
+      ) {
+        at--;
       }
+      if (at >= 0) {
+        pending.splice(at, 1);
+        verbose[index] = true;
+      } else {
+        verbose[index] = verbose[previous] === true;
+      }
+    }
+    if (entry.trace) {
+      const traced = LFS_HTTP_TRACE.exec(text)?.[2]?.trim();
+      if (traced !== undefined) {
+        pending.push(traced);
+      }
+    } else if (!verbose[index]) {
+      pending = [];
     }
     previous = index;
   });
