@@ -235,14 +235,19 @@ function tools(server: SshServer, runtime: RuntimeAdapters) {
     existsSync(stallPids) ? readFileSync(stallPids, 'utf8').split('\n').filter(Boolean).length : 0;
 
   /** Aborts once the server has started one more stalled command than `before` (or after 20 s). */
-  async function abortWhenStalled(controller: AbortController, before: number): Promise<number> {
+  /** Aborts once the server has started one more stalled command; returns its count and when. */
+  async function abortWhenStalled(
+    controller: AbortController,
+    before: number,
+  ): Promise<{ count: number; abortedAt: number }> {
     const deadline = Date.now() + 20_000;
     while (stalled() <= before && Date.now() < deadline) {
       await sleep(50);
     }
     const count = stalled();
+    const abortedAt = Date.now();
     controller.abort();
-    return count;
+    return { count, abortedAt };
   }
 
   /** Commits `files` in a new repository and makes a bare copy of it. */
@@ -269,35 +274,54 @@ function tools(server: SshServer, runtime: RuntimeAdapters) {
   }
 
   /**
-   * The processes below this one, other than `sshd` and what it runs, that are still there after
-   * up to two seconds: Git and the ssh client it started must be gone once an abort settles.
+   * The processes of the test, other than `sshd` and what it runs, that are still there after up
+   * to two seconds: Git and the ssh client it started must be gone once an abort settles. A process
+   * is the test's when it runs below this one, or when its command line names the test's temporary
+   * directory (the ssh client's key, Git's `-C` path): a client that outlives Git is reparented
+   * and no longer runs below this process.
    */
   async function leftovers(): Promise<string[]> {
+    const server = (args: string) => /^sshd\b|\/sshd\b/.test(args);
     let left: string[] = [];
     for (let i = 0; i < 20; i++) {
       const rows = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,stat=,args='], { encoding: 'utf8' })
         .split('\n')
         .map((line) => line.trim().match(/^(\d+)\s+(\d+)\s+(\S+)\s+(.*)$/))
         .filter((match): match is RegExpMatchArray => match !== null)
-        .map(([, pid, ppid, stat, args]) => ({ pid, ppid, stat, args: args as string }));
-      const children = new Map<string, typeof rows>();
-      for (const row of rows) {
-        children.set(row.ppid as string, [...(children.get(row.ppid as string) ?? []), row]);
-      }
-      left = [];
-      const walk = (pid: string): void => {
-        for (const row of children.get(pid) ?? []) {
-          // `sshd` and its sessions are the server's; `ps` itself is this check's.
-          if (/^sshd\b|\/sshd\b/.test(row.args) || /^(?:\S*\/)?ps\s/.test(row.args)) {
-            continue;
-          }
-          if (!row.stat?.startsWith('Z')) {
-            left.push(`${row.pid} ${row.args}`);
-          }
-          walk(row.pid as string);
+        .map(([, pid, ppid, stat, args]) => ({
+          pid: pid as string,
+          ppid: ppid as string,
+          stat: stat as string,
+          args: args as string,
+        }));
+      const byPid = new Map(rows.map((row) => [row.pid, row]));
+      // `sshd` and its sessions are the server's; `ps` itself is this check's.
+      const ignored = (row: (typeof rows)[number]): boolean => {
+        if (/^(?:\S*\/)?ps\s/.test(row.args)) {
+          return true;
         }
+        for (let at: typeof row | undefined = row, n = 0; at && n < 64; n++) {
+          if (server(at.args)) {
+            return true;
+          }
+          at = byPid.get(at.ppid);
+        }
+        return false;
       };
-      walk(String(process.pid));
+      const below = (row: (typeof rows)[number]): boolean => {
+        for (let at = byPid.get(row.ppid), n = 0; at && n < 64; n++) {
+          if (at.pid === String(process.pid)) {
+            return true;
+          }
+          at = byPid.get(at.ppid);
+        }
+        return row.ppid === String(process.pid);
+      };
+      left = rows
+        .filter((row) => row.pid !== String(process.pid) && !row.stat.startsWith('Z'))
+        .filter((row) => below(row) || row.args.includes(tempDir))
+        .filter((row) => !ignored(row))
+        .map((row) => `${row.pid} ${row.args}`);
       if (left.length === 0) {
         return left;
       }
@@ -390,10 +414,10 @@ export const SSH_CHECKS: readonly SshCheck[] = [
         const waiting = abortWhenStalled(controller, before);
         const error = await rejection(() => run(controller.signal));
         const settled = Date.now();
-        const count = await waiting;
+        const { count, abortedAt } = await waiting;
         checkError(error, 'Aborted');
         check(count > before, `${name}: the server had not started the command`);
-        check(Date.now() - settled < 10_000, `${name}: the abort settled late`);
+        check(settled - abortedAt < 10_000, `${name}: the abort settled late`);
         await checkNoLeftovers();
       }
       check(!existsSync(dest), 'the aborted clone left its directory');
@@ -460,7 +484,7 @@ export const SSH_CHECKS: readonly SshCheck[] = [
           tg.fetch(clone, { remote: 'stall', signal: controller.signal }),
         );
         checkError(error, 'Aborted');
-        check((await waiting) > before, 'the server had not started the command');
+        check((await waiting).count > before, 'the server had not started the command');
         master('check');
         await tg.fetch(clone, { remote: 'origin' });
       } finally {
