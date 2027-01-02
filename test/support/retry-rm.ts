@@ -15,7 +15,7 @@ import { syncBuiltinESMExports } from 'node:module';
 /** Node waits `retryDelay` longer on each retry: 10 retries wait 5.5 seconds in all. */
 const RETRY = { maxRetries: 10, retryDelay: 100 } as const;
 
-function withRetry<T>(options: T): T {
+export function withRetry<T>(options: T): T {
   if (
     options !== null &&
     typeof options === 'object' &&

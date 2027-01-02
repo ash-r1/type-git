@@ -125,9 +125,11 @@ export async function startSshServer(): Promise<SshServer | undefined> {
   const clientPub = execFileSync('ssh-keygen', ['-y', '-f', join(tempDir, 'client_key')], {
     encoding: 'utf8',
   }).trim();
+  // The forced command runs through the user's shell, inside a double-quoted option value.
+  const forced = shellQuote(dispatch).replace(/["\\]/g, '\\$&');
   await writeFile(
     join(tempDir, 'authorized_keys'),
-    `command="${dispatch}",no-pty,no-port-forwarding ${clientPub}\n`,
+    `command="${forced}",no-pty,no-port-forwarding ${clientPub}\n`,
   );
   const port = await freePort();
   const config = join(tempDir, 'sshd_config');
@@ -136,9 +138,9 @@ export async function startSshServer(): Promise<SshServer | undefined> {
     [
       `Port ${port}`,
       'ListenAddress 127.0.0.1',
-      `HostKey ${join(tempDir, 'host_key')}`,
-      `PidFile ${join(tempDir, 'sshd.pid')}`,
-      `AuthorizedKeysFile ${join(tempDir, 'authorized_keys')}`,
+      `HostKey "${join(tempDir, 'host_key')}"`,
+      `PidFile "${join(tempDir, 'sshd.pid')}"`,
+      `AuthorizedKeysFile "${join(tempDir, 'authorized_keys')}"`,
       'StrictModes no',
       'PasswordAuthentication no',
       'KbdInteractiveAuthentication no',
@@ -218,7 +220,8 @@ function tools(server: SshServer, runtime: RuntimeAdapters) {
       '-i',
       shellQuote(key),
       '-o IdentitiesOnly=yes -o BatchMode=yes',
-      `-o UserKnownHostsFile=${shellQuote(hosts)}`,
+      // ssh splits the option's value at spaces (it takes several files) unless it is quoted.
+      `-o ${shellQuote(`UserKnownHostsFile="${hosts}"`)}`,
       ...extra,
     ].join(' ');
   }
