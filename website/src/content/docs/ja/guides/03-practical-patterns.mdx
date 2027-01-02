@@ -58,8 +58,9 @@ if (plan.pruned !== 0) {
 
 `verifyRemote` を付けると、リモートにないオブジェクトがあれば何も削除せずに `GitError`（終了コード 2）で
 止まります。`whenUnverified: 'continue'` なら、それらを残してほかを削除します。
-どの版の Git LFS でも、止まるのは到達可能なオブジェクトがないときだけで、削除したブランチにしかなかったオブジェクトなどは
-確かめずに削除します。それも確かめるには、両方の呼び出しに `verifyUnreachable: true` を足します。`file://` のリモートでは
+どの版の Git LFS でも、止まるのはリモートにない到達可能なオブジェクトがあるときだけで、削除したブランチにしか
+なかったオブジェクトなどは確かめずに削除します。それも確かめるには、両方の呼び出しに `verifyUnreachable: true` を
+足します（`lfs.pruneverifyunreachablealways` の設定でも同じです）。`file://` のリモートでは
 Git LFS がすべてのオブジェクトをあると答えるので、この確認は意味を持ちません。`force` と `recent` には
 Git LFS 3.0、`verifyUnreachable`・`noVerifyUnreachable`・`whenUnverified` には Git LFS 3.5 が必要です。
 
