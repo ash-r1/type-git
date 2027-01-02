@@ -838,7 +838,8 @@ describe('open with an absolute path that is not a directory', () => {
     await writeFile(file, 'not a repository\n');
     // Windows resolves `<file>/.` to the file itself, so it exists.
     const exists = vi.fn(async (path: string) => path === file || path === `${file}/.`);
-    const git = { runtime: failingIn(file, { exists }) };
+    const readFile = vi.fn(async () => 'not read');
+    const git = { runtime: failingIn(file, { exists, readFile }) };
 
     for (const open of [tg.openRepo, tg.openBareRepo, tg.openAnyRepo]) {
       await expect(open(git, file)).rejects.toMatchObject({
@@ -851,13 +852,15 @@ describe('open with an absolute path that is not a directory', () => {
       });
     }
     expect(exists).toHaveBeenCalledWith(`${file}/.`);
+    // The file is told from a directory without reading it.
+    expect(readFile).not.toHaveBeenCalled();
   });
 
-  it('keeps SpawnFailed for a file when the adapter cannot read files', async () => {
+  it('keeps SpawnFailed for a file when the adapter has no isDirectory', async () => {
     const file = join(base, 'file.txt');
     await writeFile(file, 'not a repository\n');
     const exists = vi.fn(async (path: string) => path === file || path === `${file}/.`);
-    const git = { runtime: failingIn(file, { exists, readFile: undefined }) };
+    const git = { runtime: failingIn(file, { exists, isDirectory: undefined }) };
 
     await expect(tg.openRepo(git, file)).rejects.toMatchObject({ kind: 'SpawnFailed' });
   });

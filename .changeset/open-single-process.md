@@ -25,8 +25,10 @@ ran more moved to functions of its own:
 - A rooted path that is a file fails with the same `Not a git repository: <path> (cannot change to
   '<path>': Not a directory)` message, found with the file system adapter instead of a second
   Git process; the error no longer carries that process's `exitCode` and `stderr`. The adapter
-  needs `readDirectory` and `readFile` for this message; without them the spawn failure is
-  reported unchanged.
+  needs the new optional `FsAdapter.isDirectory()` (the Node, Bun and Deno adapters have it),
+  which tells a file from a directory without reading it; without it the spawn failure is
+  reported unchanged. Worktree commands on Windows, which told a file from a directory by
+  listing and reading it, use `isDirectory()` too.
 - A worktree's Git directory (`<worktree>/.git`, or a directory inside it) is refused by
   `openRepo()` and `openAnyRepo()` with `NonZeroExit` (before, they returned a worktree handle
   there, on which commands failed; `openBareRepo()` keeps `NotBareRepo`, whose message now says to

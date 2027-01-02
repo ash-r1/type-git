@@ -4,7 +4,7 @@
  * Uses Bun's native file APIs for optimal performance.
  */
 
-import { access, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { access, mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FsAdapter, TailHandle, TailOptions } from '../../core/adapters.js';
@@ -95,6 +95,14 @@ export class BunFsAdapter implements FsAdapter {
         return [];
       }
       throw error;
+    }
+  }
+
+  public async isDirectory(path: string): Promise<boolean> {
+    try {
+      return (await stat(path)).isDirectory();
+    } catch {
+      return false;
     }
   }
 

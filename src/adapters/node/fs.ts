@@ -3,7 +3,7 @@
  */
 
 import type { FileHandle } from 'node:fs/promises';
-import { access, mkdtemp, open, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FsAdapter, TailHandle, TailOptions } from '../../core/adapters.js';
@@ -88,6 +88,14 @@ export class NodeFsAdapter implements FsAdapter {
         return [];
       }
       throw error;
+    }
+  }
+
+  public async isDirectory(path: string): Promise<boolean> {
+    try {
+      return (await stat(path)).isDirectory();
+    } catch {
+      return false;
     }
   }
 

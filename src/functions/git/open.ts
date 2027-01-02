@@ -665,25 +665,23 @@ async function unopenablePath(
 
 /**
  * `path` exists but could not be the probe's working directory. Without starting another Git
- * process, tell a file (which Git's `-C` would refuse with `cannot change to '<path>': Not a
- * directory`) from a directory (then Git itself could not start, and the spawn failure
- * propagates unchanged). A directory with entries lists them; an empty listing (which adapters
- * also give for a file) is told apart by reading `path` as a file, which fails for a directory.
- * Returns `undefined` when the adapter cannot tell, or `path` is a directory.
+ * process or reading `path`, tell a file (which Git's `-C` would refuse with `cannot change to
+ * '<path>': Not a directory`) from a directory (then Git itself could not start, and the spawn
+ * failure propagates unchanged). Returns `undefined` when the adapter has no `isDirectory`, or
+ * `path` is a directory.
  */
 async function changeDirectoryRefusal(
   error: GitError,
   path: string,
   fs: FsAdapter,
 ): Promise<GitError | undefined> {
-  if (fs.readDirectory === undefined || fs.readFile === undefined) {
+  if (fs.isDirectory === undefined) {
     return undefined;
   }
   try {
-    if ((await fs.readDirectory(path)).length > 0) {
+    if (await fs.isDirectory(path)) {
       return undefined;
     }
-    await fs.readFile(path);
   } catch {
     return undefined;
   }

@@ -16,7 +16,7 @@ import {
 declare const Deno: {
   makeTempDir(options?: { prefix?: string }): Promise<string>;
   remove(path: string, options?: { recursive?: boolean }): Promise<void>;
-  stat(path: string): Promise<{ isFile: boolean; size: number }>;
+  stat(path: string): Promise<{ isFile: boolean; isDirectory: boolean; size: number }>;
   open(
     path: string,
     options?: { read?: boolean; write?: boolean; create?: boolean },
@@ -145,6 +145,14 @@ export class DenoFsAdapter implements FsAdapter {
       throw error;
     }
     return names;
+  }
+
+  public async isDirectory(path: string): Promise<boolean> {
+    try {
+      return (await Deno.stat(path)).isDirectory;
+    } catch {
+      return false;
+    }
   }
 
   public async exists(filePath: string): Promise<boolean> {

@@ -218,8 +218,8 @@ directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to a
   step 2 does not run. On Linux and macOS an absolute `<path>` that is a file, or that has a
   file along it, is reported the same way with `Not a directory`. When `<path>` exists but
   the start failed anyway (Windows reports a file used as the working directory as `ENOENT`,
-  and `fs.exists('<path>/.')` finds the file), opening starts no other Git process: it reads
-  `<path>` with the adapter's `readDirectory` and `readFile`, and a file is reported with the
+  and `fs.exists('<path>/.')` finds the file), opening starts no other Git process: it asks the
+  adapter's `isDirectory` (which does not read `<path>`), and a file is reported with the
   same `NonZeroExit` error and `Not a directory`, with the failed step 1's `context.argv` and no
   `exitCode` or `stderr`. A directory, or an adapter without those methods, leaves the start
   failure as it was (`SpawnFailed`). Only `ENOENT` and `ENOTDIR` start failures are converted,
@@ -590,9 +590,10 @@ The runner and command functions call these `FsAdapter` methods:
   it must succeed when the path does not exist (the built-in adapters ignore a missing path).
 - `readFile` / `writeFile` (optional): when missing, the probes that need them are skipped and
   the command runs without that extra validation.
-- `readDirectory` and `readFile` (optional): when an open cannot start Git in a rooted `<path>`,
-  they tell a file (reported as `Not a git repository: <path> (cannot change to '<path>': Not a
-  directory)`) from a directory; without them the spawn failure is reported unchanged.
+- `isDirectory` (optional): when an open or a worktree command cannot start Git in a rooted
+  `<path>`, it tells a file (reported as `Not a git repository: <path> (cannot change to
+  '<path>': Not a directory)`) from a directory without reading `<path>`; without it the spawn
+  failure is reported unchanged.
 
 `tail` and `tailStreaming` are part of the interface but are not called by the runner.
 
