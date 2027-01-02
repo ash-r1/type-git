@@ -438,8 +438,11 @@ describe.runIf(SUPPORTS_UNTRUSTED)('openUntrustedRepo and openUntrustedBareRepo'
         (reason: unknown) => reason,
       );
       expect(error).toBeInstanceOf(GitError);
-      // Older Git cannot resolve a path inside .git under `explicit` at all.
-      expect((error as GitError).message).toMatch(/top-level directory|Not a git repository/);
+      // Older Git cannot resolve a path inside .git under `explicit` at all, and Git 2.38 to 2.44
+      // refuse the .git directory itself as a bare repository (Git 2.45 allows a worktree's .git).
+      expect((error as GitError).message).toMatch(
+        /top-level directory|Not a git repository|cannot use bare repository/,
+      );
     }
     // The other open functions refuse it too: commands of a handle there would run outside the
     // worktree.

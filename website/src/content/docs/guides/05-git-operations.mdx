@@ -80,6 +80,7 @@ class GitError extends Error {
   pushRefUpdates(): PushRefUpdate[]; // a failed push with porcelain: true
   fetchRefUpdates(): FetchRefUpdate[]; // a failed fetch with porcelain: true
   stashSaved(): boolean; // a failed stashPush stored its entry first (false with quiet)
+  lfsLockFailure(): LfsLockFailure | undefined; // why lfsLock or lfsUnlock failed
   // ...
 }
 ```
@@ -146,6 +147,32 @@ await lfs.lfsPreDownloadEx(repo, { ref: 'main' });
 
 `git.setLfsMode(repo, mode)` stays in the main entry because it changes how `switch`, `restore`,
 `reset`, `merge`, `pull`, `rebase` and the other commands that check out files treat LFS files.
+
+A lock or unlock that fails rejects with a `GitError`. `error.lfsLockFailure()` says why, when the
+lock server answered or git-lfs refused on its own: `'lock-refused'` (the path is already locked,
+or the user may not lock it), `'unlock-refused'` (the lock is someone else's and `force` was not
+set, the ID names no lock, or the user may not unlock), `'no-matching-lock'` (`lfsUnlock` by path
+found no lock) and `'uncommitted-changes'` (the file has uncommitted changes; `force` unlocks it
+anyway). The two refusals have `category` `'permission'`, and why the server refused (such as
+`already created lock`) is the server's own wording in `message`. It is `undefined` for a server
+git-lfs could not reach (`'network'`), authenticate with (`'auth'`) or get a usable answer from
+(`'lfs'`, such as a 5xx answer, or a 404 from a server without the locks API):
+
+```typescript
+try {
+  await lfs.lfsLock(repo, 'design.psd');
+} catch (error) {
+  if (!(error instanceof git.GitError)) throw error;
+  if (error.lfsLockFailure() === 'lock-refused') {
+    console.log('Not locked:', error.message); // e.g. 'Locking design.psd failed: already created lock'
+  } else {
+    throw error;
+  }
+}
+```
+
+A 5xx or 429 answer that carries the server's own message is printed by git-lfs like a refusal,
+so it also gives `'lock-refused'` or `'unlock-refused'`.
 
 ### worktree
 

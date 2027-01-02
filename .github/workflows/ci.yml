@@ -270,6 +270,9 @@ jobs:
         run: bun install
       - name: Run smoke tests
         run: bun test --timeout 30000 test/bun/
+        env:
+          # The image ships OpenSSH's sshd; fail instead of skipping test/bun/ssh-real.test.ts.
+          TYPE_GIT_REQUIRE_SSHD: 'true'
 
   test-deno:
     name: Test (Deno)
@@ -284,6 +287,9 @@ jobs:
         run: deno install
       - name: Run smoke tests
         run: deno test --allow-run --allow-read --allow-write --allow-env --allow-net --config deno.json test/deno/
+        env:
+          # The image ships OpenSSH's sshd; fail instead of skipping test/deno/ssh-real.test.ts.
+          TYPE_GIT_REQUIRE_SSHD: 'true'
 
   # Windows and macOS behavior the Linux smoke tests cannot show: how Bun and Deno report a file
   # used as the working directory, whether an aborted Git leaves its lock files behind, and that
@@ -335,6 +341,20 @@ jobs:
         run: >-
           deno test --allow-run --allow-read --allow-write --allow-env --allow-net
           --config deno.json test/deno/smoke.test.ts
+      # Transfers over a real OpenSSH server (macOS ships sshd). Not on Windows, where the server
+      # needs the registry setup of the Node.js job and the tests list processes with `ps`.
+      - name: Run ssh tests (Bun)
+        if: matrix.runtime == 'Bun' && matrix.platform == 'macOS'
+        run: bun test --timeout 30000 test/bun/ssh-real.test.ts
+        env:
+          TYPE_GIT_REQUIRE_SSHD: 'true'
+      - name: Run ssh tests (Deno)
+        if: matrix.runtime == 'Deno' && matrix.platform == 'macOS'
+        run: >-
+          deno test --allow-run --allow-read --allow-write --allow-env --allow-net
+          --config deno.json test/deno/ssh-real.test.ts
+        env:
+          TYPE_GIT_REQUIRE_SSHD: 'true'
 
   build:
     name: Build

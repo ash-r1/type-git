@@ -9,7 +9,8 @@ export default defineConfig({
     // graph, so watch mode reruns on a fixture change only through this trigger.
     forceRerunTriggers: [...configDefaults.forceRerunTriggers, '**/test/fixtures/**'],
     // Real-Git tests run with an empty home directory, not the developer's ~/.gitconfig.
-    setupFiles: ['test/support/isolated-home.ts'],
+    // Removals retry a directory Windows keeps busy for a moment (test/support/retry-rm.ts).
+    setupFiles: ['test/support/retry-rm.ts', 'test/support/isolated-home.ts'],
     // Most tests spawn real Git/Perl/LFS process chains while test files run in parallel. On
     // hosted CI workers (macOS especially, also Linux) a spawn-heavy test often takes 4-5s, so
     // the 5s default made them flake. Native process chains are slowest on Windows, so its

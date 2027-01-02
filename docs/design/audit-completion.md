@@ -130,7 +130,7 @@ Exclusions are declared once in `completion.exclusions` and are deliberately few
 
 ```json
 "closure": {
-  "git": "2.55.0",
+  "git": "2.56.1",
   "entry": "cmd_status",
   "sources": { "builtin/commit.c": ["cmd_status", "finalize_deferred_config"] },
   "waived": { "status_init_config": "Reads configuration only; see the configuration obligation." },

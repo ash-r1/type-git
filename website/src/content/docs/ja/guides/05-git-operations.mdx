@@ -77,6 +77,7 @@ class GitError extends Error {
   pushRefUpdates(): PushRefUpdate[]; // a failed push with porcelain: true
   fetchRefUpdates(): FetchRefUpdate[]; // a failed fetch with porcelain: true
   stashSaved(): boolean; // 失敗した stashPush が先にエントリーを保存した（quiet では常に false）
+  lfsLockFailure(): LfsLockFailure | undefined; // why lfsLock or lfsUnlock failed
   // ...
 }
 ```
@@ -141,6 +142,23 @@ await lfs.lfsPreDownloadEx(repo, { ref: 'main' });
 ```
 
 `git.setLfsMode(repo, mode)` は、`switch`・`restore`・`reset`・`merge`・`pull`・`rebase` などファイルをチェックアウトするコマンドがLFSファイルを扱う方法を変えるため、メインエントリーにあります。
+
+lock や unlock に失敗すると `GitError` で失敗します。lock サーバーが答えたとき、または git-lfs が自分で拒否したときは、`error.lfsLockFailure()` が理由を返します。`'lock-refused'`（そのパスはもう lock されている、または lock する権限がない）、`'unlock-refused'`（他人の lock で `force` を付けていない、ID に当たる lock がない、または unlock する権限がない）、`'no-matching-lock'`（パスを指定した `lfsUnlock` で lock が見つからない）、`'uncommitted-changes'`（ファイルにコミットしていない変更がある。`force` を付ければ unlock する）の4つです。2つの拒否は `category` が `'permission'` で、サーバーが拒否した理由（`already created lock` など）はサーバー自身の言葉で `message` に入ります。git-lfs がサーバーに届かなかったとき（`'network'`）、認証できなかったとき（`'auth'`）、使える答えが返らなかったとき（`'lfs'`。5xx の答えや、locks API のないサーバーの 404 など）は `undefined` です。
+
+```typescript
+try {
+  await lfs.lfsLock(repo, 'design.psd');
+} catch (error) {
+  if (!(error instanceof git.GitError)) throw error;
+  if (error.lfsLockFailure() === 'lock-refused') {
+    console.log('lock できませんでした:', error.message); // 例: 'Locking design.psd failed: already created lock'
+  } else {
+    throw error;
+  }
+}
+```
+
+サーバー自身のメッセージ付きの 5xx・429 の答えは、git-lfs が拒否と同じ形で出すため、これも `'lock-refused'` か `'unlock-refused'` になります。
 
 ### worktree
 
